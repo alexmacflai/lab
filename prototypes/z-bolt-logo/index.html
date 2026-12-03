@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive personal logo, drawn from the Z in Alex Cruz’s surname.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400&display=swap">
+<title>Z-bolt logo</title>
+<style>
+  :root { --paper: #e6e6e4; --ink: #33322f; --rule: rgb(51 50 47 / .16); --fg-3: rgb(51 50 47 / .6); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 'Bricolage Grotesque', "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .cap { color: var(--fg-3); }
+  .cap { font-size: 12px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--ink); border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+  @media (hover: hover) { button:hover { background: var(--ink); color: var(--paper); } }
+  /* The box is the whole screen, so a strike flashes all of it. Sideways swipes are left to the page, for the slap;
+     up and down still scrolls. Nothing in it can be selected or long-pressed into a menu. */
+  .box { min-height: 100vh; min-height: 100dvh; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; text-align: center; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .box .cap { max-width: 44ch; font-size: 13px; }
+  .bolt { position: relative; width: min(100%, 360px, 52vh); --ground: var(--paper); }
+  .bolt svg { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; pointer-events: none; }
+  .bolt svg.hit, .bolt svg.sparks { position: absolute; inset: 0; }
+  .bolt svg.sparks { fill: none; }
+  :root.dark { --paper: #33322f; --ink: #e6e6e4; --rule: rgb(230 230 228 / .2); --fg-3: rgb(230 230 228 / .6); }
+  .box.flash { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .box.flash .bolt { --ground: var(--ink); }
+  .box.flash .cap { color: var(--paper); }
+  .box.flash button { border-color: var(--paper); }
+  /* The options. One dark pill sits behind the chosen one and travels to the next: it stretches across the gap, then
+     lands with a little overshoot. It carries its own copy of the words, in the light colour, and shows whichever part
+     of them it is over: so a word turns light exactly where the pill covers it, mid-letter if need be. */
+  .modes { position: relative; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .modes button { position: relative; z-index: 1; padding: 8px 14px; font-size: 14px; border-color: var(--rule); background: none; touch-action: manipulation; transition: color .28s ease, border-color .28s ease, transform .18s ease; }
+  .modes button:active { transform: scale(.96); }
+  .modes button[aria-pressed=true] { border-color: transparent; }
+  @media (hover: hover) { .modes button:hover { background: none; color: var(--ink); border-color: var(--ink); } .modes button[aria-pressed=true]:hover { border-color: transparent; } }
+  .modes .thumb { position: absolute; z-index: 2; left: 0; top: 0; border-radius: 999px; background: var(--ink); pointer-events: none; overflow: hidden; }
+  .thumb .ghost { position: absolute; left: 0; top: 0; color: var(--paper); font-size: 14px; white-space: nowrap; }
+  .thumb .ghost span { position: absolute; display: grid; place-items: center; }
+  .box.flash .thumb .ghost { color: var(--ink); }
+  .box.flash .modes .thumb { background: var(--paper); }
+  /* The line under the options. All three lie in the same place, so the tallest sets the height and nothing above
+     moves when the option changes. Only the chosen one shows. The others wait to one side: the old line leaves the
+     way the pill is going and the new one arrives from where it is coming, a word at a time. */
+  .notes { display: grid; justify-items: center; }
+  .notes > span { grid-area: 1 / 1; }
+  .notes .word { display: inline-block; white-space: pre; opacity: 0; filter: blur(5px); transform: translateX(calc(var(--side, 1) * 14px)); transition: opacity .22s ease, filter .22s ease, transform .22s ease; }
+  .notes > .on .word { opacity: 1; filter: none; transform: none; transition: opacity .34s ease, filter .34s ease, transform .5s cubic-bezier(.2, 1.3, .4, 1); transition-delay: calc(90ms + var(--i) * 28ms); }
+  .notes.still .word, .notes > .still .word { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .notes .word, .modes button { transition: none; } .notes .word { transform: none; filter: none; } }
+  .bolt svg.hit path { cursor: pointer; touch-action: none; }
+  .bolt svg.hit path { fill: transparent; stroke: transparent; stroke-width: 14; pointer-events: all; }
+  #debug { position: fixed; left: 12px; top: 12px; margin: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); font: 12px/1.5 ui-monospace, Menlo, monospace; pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="box">
+    <div class="bolt"><svg id="boltSvg" viewBox="-110 -110 220 220" role="img" aria-label="Z-bolt"></svg><svg class="sparks" id="sparks" viewBox="-110 -110 220 220" aria-hidden="true"></svg><svg class="hit" viewBox="-110 -110 220 220" aria-hidden="true"><path id="boltHit" d="M120.6,65.89c-.28-.51-.84-.82-1.43-.77l-48.49,3.69c4.37-7.57,18.82-32.19,41.45-66.48.31-.47.33-1.07.06-1.55s-.81-.8-1.35-.77c-32.7.84-56.25,1.9-70.25,2.64-26.16,1.39-26.21,1.6-26.51,2.9L3.65,43.32c-.13.47-.02.98.29,1.36s.79.58,1.29.53c.19-.02,18.02-1.63,35.61-2.61C23.17,68.32.4,112.3.17,112.75c-.25.48-.22,1.05.07,1.5.29.45.79.71,1.33.69l35.56-1.65-19.08,67.36c-.18.65.09,1.35.67,1.7.24.14.5.21.77.21.38,0,.76-.14,1.04-.42.52-.51,52.86-51.36,99.96-114.62.35-.47.39-1.1.11-1.62Z" transform="translate(-60.395 -91.275)"/></svg></div>
+    <span class="cap" id="how"></span>
+    <div class="modes" id="modes" role="group" aria-label="What a click does"></div>
+    <div class="cap notes" id="notes" aria-live="polite"></div>
+  </div>
+</main>
+<pre id="debug" hidden></pre>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
