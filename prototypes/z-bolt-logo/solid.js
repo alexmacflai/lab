@@ -27,7 +27,7 @@ function flatten(segs, n = 8) {
   return pts;
 }
 
-export const state = { bolt: { depth: 40, line: 4, speed: .9, pickup: .35, slap: 2500, travel: 60, kick: 3, top: 7, drag: 1.2, brake: .5, coast: .06, soft: 2.4, longest: 2.4, flash: 90, charge: 1.5, click: 3, spark: 40, back: 2.2, sparks: 1, fly: 90, life: 450, arcs: 1, reach: 160, static: 700 } };
+export const state = { bolt: { depth: 40, line: 4, speed: .9, pickup: .35, slap: 2500, travel: 60, kick: 3, top: 7, drag: 1.2, brake: .5, coast: .06, soft: 2.4, longest: 2.4, flash: 90, charge: 1.5, click: 3, tap: 1.8, spark: 40, sparks: 1, fly: 90, life: 450, arcs: 1, reach: 160, static: 700 } };
 /* The bolt as a solid, turned about its upright axis by `th` and drawn as it is, with nothing adjusted by angle.
    Alex's path is the front and the back face. The faces are ink; the sides are ground-coloured. Every edge of the solid
    carries one line of one weight: the outline of both faces, and each edge that joins them, at a real corner of the

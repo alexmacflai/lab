@@ -54,6 +54,20 @@
   @media (prefers-reduced-motion: reduce) { .notes .word, .modes button { transition: none; } .notes .word { transform: none; filter: none; } }
   .bolt svg.hit path { cursor: pointer; touch-action: none; }
   .bolt svg.hit path { fill: transparent; stroke: transparent; stroke-width: 14; pointer-events: all; }
+  /* The pointers: drawn by the page in place of the system's, which is hidden once a mouse moves. */
+  html.own-pointer, html.own-pointer * { cursor: none !important; }
+  #pointer { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; visibility: hidden; will-change: transform; }
+  #pointer.on { visibility: visible; }
+  #pointer .hand { position: absolute; width: 32px; height: 32px; }
+  #pointer .hand[hidden] { display: none; }
+  #pointer span, #pointer svg { display: block; }
+  #pointer svg { overflow: visible; transition: scale .09s ease; }
+  #pointer.down svg { scale: .9; }
+  #pointer path { stroke-linecap: round; stroke-linejoin: round; }
+  #pointer .edge { fill: var(--paper); stroke: var(--paper); }
+  #pointer .body { fill: var(--ink); stroke: var(--ink); }
+  #pointer .slit { fill: none; stroke: var(--paper); }
+  @media (prefers-reduced-motion: reduce) { #pointer svg { transition: none; } }
   #debug { position: fixed; left: 12px; top: 12px; margin: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); font: 12px/1.5 ui-monospace, Menlo, monospace; pointer-events: none; }
 </style>
 </head>

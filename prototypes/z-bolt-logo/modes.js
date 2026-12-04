@@ -1,16 +1,18 @@
 /* What a click does, one of three, chosen under the bolt.
-   strike: hold and it winds up; let go and it discharges, the box flashing to its opposite colours for a moment. A plain
-           click is the short version: the flash and a fast turn. Either way it then fades to hover speed, or winds down
-           to face you if the pointer has left.
-   theme:  the same, and when the flash clears the whole page has changed between light and dark.
-   flip:   a click throws the spin the other way at once and harder than it was going, with a shorter flash; sparks fly
-           from where it was hit, the way that part of the bolt was moving. The extra speed fades to hover speed. */
+   slap:   a click hits the bolt the way it is already turning, as a flick that way would: much faster at once, with
+           sparks from where it was hit. The extra speed fades to hover speed. Holding does nothing more.
+   charge: hold and it winds up; let go and it discharges, the box flashing to its opposite colours for a moment.
+           Charged past halfway, about eight tenths of a second, it flickers twice and the whole page has then changed
+           between light and dark. A plain click is no strike: a few sparks and a little more speed.
+   flip:   a click throws the spin the other way at once, at the speed it had, with a short flash; sparks fly from
+           where it was hit, the way that part of the bolt was moving. Holding does nothing more.
+   After any of them it fades to hover speed, or winds down to face you if the pointer has left. */
 // The words fit how the screen is used: a pointer that hovers, or a finger.
 const TOUCH = matchMedia('(hover: none)').matches;
 document.getElementById('how').textContent = TOUCH ? 'Touch to spin. Swipe across to slap.' : 'Hover to spin. Flick across to slap.';
-const MODES = [['strike', 'Strike', TOUCH ? 'Tap to strike. Hold to charge.' : 'Click to strike. Hold to charge.'], ['theme', 'Flip theme', 'A strike switches light and dark.'], ['flip', 'Reverse', TOUCH ? 'Tap to reverse the spin.' : 'Click to reverse the spin.']];
-export let mode = 'strike'; try { mode = localStorage.getItem('bolt-click') || mode; } catch {}
-if (!MODES.some((m) => m[0] === mode)) mode = 'strike';
+const MODES = [['slap', 'Slap', TOUCH ? 'Tap to slap it faster.' : 'Click to slap it faster.'], ['charge', 'Charge', 'Hold to charge, then let go. A second or so switches light and dark.'], ['flip', 'Reverse', TOUCH ? 'Tap to reverse the spin.' : 'Click to reverse the spin.']];
+export let mode = 'slap'; try { mode = localStorage.getItem('bolt-click') || mode; } catch {}
+if (!MODES.some((m) => m[0] === mode)) mode = 'slap';
 export const box = document.querySelector('.box');
 export function flash(ms, then) { box.classList.add('flash'); clearTimeout(flash.t); flash.t = setTimeout(() => { box.classList.remove('flash'); then?.(); }, ms); }
 const modesEl = document.getElementById('modes'), notesEl = document.getElementById('notes'), thumb = document.createElement('span');
