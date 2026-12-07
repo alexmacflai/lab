@@ -20,6 +20,7 @@ Write in British English.
 |-------------------------------------------|--------------------------------------------------------|----------|
 | Setting up the project's knowledge        | —                                                      | [set-up-project](.agents/skills/set-up-project/SKILL.md) |
 | Starting or picking up a task             | [knowledge/agents/](knowledge/agents/README.md)        | [start-task](.agents/skills/start-task/SKILL.md) |
+| Working with tickets                      | [tickets.md](knowledge/agents/tickets.md)              | [ticket skills](.agents/skills/README.md#by-stage) |
 | Investigating a problem                   | [knowledge/setup.md](knowledge/setup.md)               | [investigate-problem](.agents/skills/investigate-problem/SKILL.md) |
 | Verifying work                            | [verification.md](knowledge/agents/verification.md)    | [verify-work](.agents/skills/verify-work/SKILL.md) |
 | Planning work that needs a spec           | [writing/specs.md](knowledge/meta/writing/specs.md)    | [write-spec](.agents/skills/write-spec/SKILL.md) |
