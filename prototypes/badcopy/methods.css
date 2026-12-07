@@ -1,0 +1,96 @@
+/* What each copy method draws on the page. */
+
+.captures-drag .body { touch-action: none; }
+[data-method='draw'] .body { cursor: crosshair; }
+[data-method='exclude'] .body { cursor: pointer; }
+[data-method='rubber'] .body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect x='4' y='10' width='24' height='13' rx='3' fill='%23f4f5f7' stroke='%230b0c0e' stroke-width='1.5'/%3E%3Cpath d='M12 10v13' stroke='%230b0c0e' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, cell;
+}
+[data-method='type'] .body,
+[data-method='range'] .body,
+[data-method='ecount'] .body { cursor: pointer; }
+[data-method='dpad'] .body { cursor: default; }
+
+.ch.is-range { background: var(--surface-2); }
+.ch.is-anchor { box-shadow: inset 2px 0 0 var(--ink); background: var(--surface-2); }
+.ch.is-cut { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.ch.is-marking { background: var(--surface-2); color: var(--ink-3); }
+.ch.is-erased { visibility: hidden; }
+
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ink path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink.is-done path { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+.ink.is-failed path { stroke: var(--ink-3); stroke-dasharray: 4 6; }
+
+.popover {
+  position: fixed;
+  width: min(320px, 100vw - 24px);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--edge);
+  animation: pop 250ms var(--ease-out);
+}
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+.field { display: grid; gap: 6px; font-size: var(--text-sm); color: var(--ink-2); }
+.field input, .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 17px / 1.4 var(--serif);
+}
+.field textarea { min-height: 84px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: none; box-shadow: var(--focus); }
+.popover-message { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
+.stepper { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: var(--space-xs); }
+.btn.round { width: var(--control); padding: 0; font-size: 20px; }
+
+.dpad {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-areas: '. up copy' 'left switch right' '. down .';
+  gap: 4px;
+  z-index: 2;
+}
+.dpad button {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 13px / 1 var(--sans);
+  cursor: pointer;
+}
+.dpad button:active { transform: scale(0.94); }
+.dpad button:focus-visible { outline: none; box-shadow: var(--focus); }
+.dpad [data-dir='up'] { grid-area: up; }
+.dpad [data-dir='down'] { grid-area: down; }
+.dpad [data-dir='left'] { grid-area: left; }
+.dpad [data-dir='right'] { grid-area: right; }
+.dpad .dpad-switch { grid-area: switch; border-radius: var(--pill); background: var(--ink); color: var(--surface); font-size: 11px; }
+.dpad .dpad-copy { grid-area: copy; font-size: 12px; }
+[data-method='dpad'] .body { bottom: 176px; }
+
+/* Fill the gap between lines, so a click there still lands on a character. */
+.ch { padding-block: 0.2em; }

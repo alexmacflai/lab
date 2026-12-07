@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badcopy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="methods.css">
+</head>
+<body>
+<main class="reader">
+  <article class="book" aria-roledescription="book">
+    <p class="head head-left"></p>
+    <p class="head head-right"></p>
+    <div class="body"></div>
+    <p class="folio folio-left"></p>
+    <p class="folio folio-right"></p>
+    <button class="edge edge-prev" type="button" aria-label="Previous book"><span aria-hidden="true">‹</span></button>
+    <button class="edge edge-next" type="button" aria-label="Next book"><span aria-hidden="true">›</span></button>
+  </article>
+  <div class="under">
+    <p class="counter"></p>
+    <p class="hint" role="status"></p>
+    <div class="tray"></div>
+  </div>
+</main>
+<div class="layer"></div>
+<aside class="slip" hidden aria-live="polite">
+  <p class="slip-label">Copied</p>
+  <p class="slip-text"></p>
+  <p class="slip-note"></p>
+  <button class="slip-close" type="button" aria-label="Close">×</button>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>
