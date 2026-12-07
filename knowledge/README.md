@@ -14,5 +14,6 @@ This project's guidance and documents, for people and agents: how files here are
 | [product/](product/README.md) | What the product is, who it is for and how it works. | principles, structure |
 | [references/](references/README.md) | Evidence and source material supporting the lab's reports. |  |
 | [reports/](reports/README.md) | Findings, evidence and handoffs for work in the lab. |  |
+| [specs/](specs/README.md) | Planned work, agreed before it is built. |  |
 | [tools/](tools/README.md) | Scripts that keep `AGENTS.md`, `knowledge/` and `.agents/skills/` consistent with the conventions in `meta/`. |  |
 <!-- routing:end -->
