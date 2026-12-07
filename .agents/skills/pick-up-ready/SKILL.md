@@ -21,7 +21,7 @@ Takes Ready issues from the Lab board and delivers them through branches and pul
 
 ## Steps
 
-1. List open Lab issues with Status Ready, paging through all of them. Skip any that are claimed or have a branch or pull request. Order by Priority, then board order.
+1. List open Lab issues with Status Ready, paging through all of them. Skip any that are claimed or have a branch or pull request. Skip any blocked by an open issue, unless that issue is in the same batch and delivered first. Order by Priority, then board order.
 2. Before starting each, recheck it is still Ready and unclaimed, then set In progress.
 3. Work in its own worktree and branch. Bugs never share a branch with other types. Follow [start-task](../start-task/SKILL.md), the rules for the work it changes, and [verify-work](../verify-work/SKILL.md).
 4. Go as far as the instruction allows. Link each pull request to the issues it completes, with `Closes #n`, and set In review when it enters checks or review.
