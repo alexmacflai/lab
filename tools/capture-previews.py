@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Capture a preview still for each prototype that has none: prototypes/<name>/preview.jpg.
+
+    python3 tools/capture-previews.py            # prototypes without a preview.jpg
+    python3 tools/capture-previews.py keyhole    # only these, replacing their stills
+
+Each still is the prototype's first screen, taken with headless Chrome at 1280 x 800 after 15 seconds of page
+time, and saved as a 960 x 600 JPEG. A still added or replaced by hand is kept: only missing ones are captured, unless named.
+Run python3 tools/update-index.py afterwards, so lab.json lists them. Needs Google Chrome and macOS's sips.
+"""
+import functools
+import http.server
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PROTOTYPES = ROOT / "prototypes"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+PREVIEW = "preview.jpg"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def serve():
+    handler = functools.partial(Quiet, directory=str(ROOT))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def capture(port, name):
+    with tempfile.TemporaryDirectory() as tmp:
+        png = pathlib.Path(tmp, "shot.png")
+        subprocess.run(
+            [CHROME, "--headless", "--hide-scrollbars", "--mute-audio", "--window-size=1280,800",
+             "--virtual-time-budget=15000",
+             # WebGL in headless Chrome needs the software renderer.
+             "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+             "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+             f"--screenshot={png}", f"http://127.0.0.1:{port}/prototypes/{name}/index.html"],
+            check=True, capture_output=True, timeout=60,
+        )
+        out = PROTOTYPES / name / PREVIEW
+        subprocess.run(
+            ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "80", "-z", "600", "960", str(png), "--out", str(out)],
+            check=True, capture_output=True,
+        )
+    return out
+
+
+def main():
+    named = sys.argv[1:]
+    folders = sorted(p.name for p in PROTOTYPES.iterdir() if (p / "index.html").is_file())
+    unknown = [n for n in named if n not in folders]
+    if unknown:
+        print(f"error: no prototype named {', '.join(unknown)}", file=sys.stderr)
+        return 1
+    todo = named or [n for n in folders if not (PROTOTYPES / n / PREVIEW).is_file()]
+    if not todo:
+        print("Every prototype has a preview.")
+        return 0
+    server = serve()
+    try:
+        for name in todo:
+            print(f"Captured {capture(server.server_address[1], name).relative_to(ROOT)}")
+    finally:
+        server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

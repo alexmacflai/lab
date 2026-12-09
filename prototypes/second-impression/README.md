@@ -2,6 +2,8 @@
 title: Second impression
 description: A delayed camera portrait printed onto receipts, library cards and found paper.
 date: 2026-11-18
+listed: true
+tags: Camera, Materiality, Print, Realism
 ---
 
 # Second impression

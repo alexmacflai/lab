@@ -1,0 +1,91 @@
+{
+  "prototypes": [
+    {
+      "slug": "badcopy",
+      "title": "Badcopy",
+      "description": "An e-reader where every book makes copying text absurdly hard in its own way.",
+      "date": "2026-12-07",
+      "listed": true,
+      "tags": [
+        "Pointer",
+        "Usability",
+        "Anti-patterns"
+      ],
+      "url": "prototypes/badcopy/index.html",
+      "preview": "prototypes/badcopy/preview.jpg"
+    },
+    {
+      "slug": "z-bolt-logo",
+      "title": "Z-bolt logo",
+      "description": "An interactive personal logo, a lightning bolt drawn from the Z in my surname, that spins, sparks and strikes.",
+      "date": "2026-12-03",
+      "listed": true,
+      "tags": [
+        "Gesture",
+        "Motion",
+        "Branding"
+      ],
+      "url": "prototypes/z-bolt-logo/index.html",
+      "preview": "prototypes/z-bolt-logo/preview.jpg"
+    },
+    {
+      "slug": "second-impression",
+      "title": "Second impression",
+      "description": "A delayed camera portrait printed onto receipts, library cards and found paper.",
+      "date": "2026-11-18",
+      "listed": true,
+      "tags": [
+        "Camera",
+        "Materiality",
+        "Print",
+        "Realism"
+      ],
+      "url": "prototypes/second-impression/index.html",
+      "preview": "prototypes/second-impression/preview.jpg"
+    },
+    {
+      "slug": "keyhole",
+      "title": "Keyhole",
+      "description": "A black screen with a keyhole you approach by scrolling, until you are looking through it into a video with sound.",
+      "date": "2026-11-04",
+      "listed": true,
+      "tags": [
+        "Scroll",
+        "Motion",
+        "Sound"
+      ],
+      "url": "prototypes/keyhole/index.html",
+      "preview": "prototypes/keyhole/preview.jpg"
+    },
+    {
+      "slug": "micro-thoughts",
+      "title": "Micro-thoughts",
+      "description": "A short poem whose layout changes as you move the pointer or blink.",
+      "date": "2026-11-03",
+      "listed": true,
+      "tags": [
+        "Camera",
+        "Pointer",
+        "Typography",
+        "Layout",
+        "Behaviour"
+      ],
+      "url": "prototypes/micro-thoughts/index.html",
+      "preview": "prototypes/micro-thoughts/preview.jpg"
+    },
+    {
+      "slug": "pen-pals",
+      "title": "Pen Pals",
+      "description": "Autonomous pens draw on a small DOS-style canvas, and you can draw alongside them.",
+      "date": "2026-11-03",
+      "listed": true,
+      "tags": [
+        "Drawing",
+        "Generative",
+        "Behaviour"
+      ],
+      "url": "prototypes/pen-pals/index.html",
+      "preview": "prototypes/pen-pals/preview.jpg"
+    }
+  ]
+}

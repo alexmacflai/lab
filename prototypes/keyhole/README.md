@@ -2,6 +2,8 @@
 title: Keyhole
 description: A black screen with a keyhole you approach by scrolling, until you are looking through it into a video with sound.
 date: 2026-11-04
+listed: true
+tags: Scroll, Motion, Sound
 ---
 
 # Keyhole
