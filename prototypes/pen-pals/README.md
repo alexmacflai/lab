@@ -2,6 +2,8 @@
 title: Pen Pals
 description: Autonomous pens draw on a small DOS-style canvas, and you can draw alongside them.
 date: 2026-11-03
+listed: true
+tags: Drawing, Generative, Behaviour
 ---
 
 # Pen Pals

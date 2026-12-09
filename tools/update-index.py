@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Write the list of prototypes in the root index.html from each prototype's README.
+"""Write the list of prototypes in the root index.html, and lab.json, from each prototype's README.
 
-    python3 tools/update-index.py           # regenerate the list
-    python3 tools/update-index.py --check   # exit 1 if the list is out of date or metadata is invalid
+    python3 tools/update-index.py           # regenerate both
+    python3 tools/update-index.py --check   # exit 1 if either is out of date or metadata is invalid
+
+lab.json is what other sites read, such as alexcruz.design/lab: every prototype with its metadata, tags, `listed`
+and the path of its preview still, when its folder has one.
 """
 import datetime
 import html
+import json
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTOTYPES = ROOT / "prototypes"
 INDEX = ROOT / "index.html"
+MANIFEST = ROOT / "lab.json"
+PREVIEW = "preview.jpg"
 START = "<!-- prototypes:start (generated, do not edit) -->"
 END = "<!-- prototypes:end -->"
-FIELDS = ("title", "description", "date")
+FIELDS = ("title", "description", "date", "listed")
 
 
 def read_front_matter(path):
@@ -47,7 +53,11 @@ def read_prototype(folder):
         datetime.date.fromisoformat(meta.get("date", ""))
     except ValueError:
         problems.append("README.md 'date' must be YYYY-MM-DD")
-    return {**meta, "folder": folder.name}, problems
+    if meta.get("listed") and meta["listed"] not in ("true", "false"):
+        problems.append("README.md 'listed' must be true or false")
+    tags = [t.strip() for t in meta.get("tags", "").strip("[]").split(",") if t.strip()]
+    preview = f"prototypes/{folder.name}/{PREVIEW}" if (folder / PREVIEW).is_file() else None
+    return {**meta, "folder": folder.name, "tags": tags, "preview": preview}, problems
 
 
 def collect():
@@ -77,6 +87,24 @@ def render(prototypes):
     return "\n".join(rows)
 
 
+def manifest(prototypes):
+    """lab.json: every prototype, newest first. Paths are relative to the lab's root."""
+    items = [
+        {
+            "slug": m["folder"],
+            "title": m["title"],
+            "description": m["description"],
+            "date": m["date"],
+            "listed": m["listed"] == "true",
+            "tags": m["tags"],
+            "url": f"prototypes/{m['folder']}/index.html",
+            "preview": m["preview"],
+        }
+        for m in prototypes
+    ]
+    return json.dumps({"prototypes": items}, ensure_ascii=False, indent=2) + "\n"
+
+
 def main():
     check = "--check" in sys.argv[1:]
     prototypes, problems = collect()
@@ -90,15 +118,21 @@ def main():
         return 1
     before = page[: page.index(START) + len(START)]
     after = page[page.index(END) :]
-    updated = f"{before}\n{render(prototypes)}\n      {after}"
-    if updated == page:
-        print(f"Index is up to date: {len(prototypes)} prototypes.")
+    outputs = {
+        INDEX: f"{before}\n{render(prototypes)}\n      {after}",
+        MANIFEST: manifest(prototypes),
+    }
+    stale = [path for path, text in outputs.items() if not path.is_file() or path.read_text(encoding="utf-8") != text]
+    if not stale:
+        print(f"Index and lab.json are up to date: {len(prototypes)} prototypes.")
         return 0
+    names = " and ".join(path.name for path in stale)
     if check:
-        print("error: index.html is out of date. Run: python3 tools/update-index.py", file=sys.stderr)
+        print(f"error: {names} out of date. Run: python3 tools/update-index.py", file=sys.stderr)
         return 1
-    INDEX.write_text(updated, encoding="utf-8")
-    print(f"Updated index.html: {len(prototypes)} prototypes.")
+    for path in stale:
+        path.write_text(outputs[path], encoding="utf-8")
+    print(f"Updated {names}: {len(prototypes)} prototypes.")
     return 0
 
 

@@ -2,6 +2,8 @@
 title: Z-bolt logo
 description: An interactive personal logo, a lightning bolt drawn from the Z in my surname, that spins, sparks and strikes.
 date: 2026-12-03
+listed: true
+tags: Gesture, Motion, Branding
 ---
 
 # Z-bolt logo

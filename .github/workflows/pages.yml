@@ -25,7 +25,7 @@ jobs:
       - name: Prepare the site
         run: |
           mkdir _site
-          cp index.html _site/
+          cp index.html lab.json _site/
           cp -R prototypes _site/prototypes
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4
