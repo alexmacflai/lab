@@ -13,15 +13,18 @@
 }
 .preview-toggle {
   position: fixed;
+  z-index: 10;
   right: 16px;
   bottom: 16px;
-  opacity: 0.4;
+  opacity: 0.6;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
   transition: opacity 0.2s var(--ease);
 }
 .preview-toggle:hover, .preview-toggle:focus-visible, .preview-toggle[aria-expanded="true"] { opacity: 1; }
 
 .preview {
   position: fixed;
+  z-index: 10;
   right: 16px;
   bottom: 64px;
   width: min(300px, calc(100vw - 32px));

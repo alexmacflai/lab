@@ -37,7 +37,7 @@ body {
 .cords { z-index: 2; pointer-events: none; }
 .stage {
   position: relative;
-  z-index: 1;
+  z-index: 2; /* above the shop, so the light panel opens over it */
   height: var(--stage, 62svh);
 }
 
