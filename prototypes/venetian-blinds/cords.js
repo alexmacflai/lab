@@ -179,19 +179,25 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     idle = 0;
   });
 
-  // A pointer brushing past sets the cords swaying.
+  // A pointer brushing quickly past sets the cords swaying. Slow movement and hovering over a
+  // grab handle leave them alone, so they can be picked up without being knocked away.
+  const BRUSH_SPEED = 400; // px/s below which the pointer doesn't push
   let lp = null;
   addEventListener('pointermove', (e) => {
-    if (lp && !drag && mode !== 'none') {
-      const vx = (e.clientX - lp[0]) * 60;
-      const vy = (e.clientY - lp[1]) * 60;
+    const over = e.target.classList?.contains('handle');
+    if (lp && !drag && !over && mode !== 'none') {
+      const dt = Math.max((e.timeStamp - lp[2]) / 1000, 1 / 240);
+      const speed = Math.hypot(e.clientX - lp[0], e.clientY - lp[1]) / dt;
+      const k = speed > BRUSH_SPEED ? (speed - BRUSH_SPEED) / speed / dt / 60 : 0;
+      const vx = (e.clientX - lp[0]) * 60 * k;
+      const vy = (e.clientY - lp[1]) * 60 * k;
       pull.brush(e.clientX, e.clientY, vx, vy, 22);
       tiltCord.brush(e.clientX, e.clientY, vx, vy, 22);
       const [tx, ty] = tiltEnd();
       if (mode === 'wand' && Math.hypot(e.clientX - tx, e.clientY - ty) < 26) wand.speed += vx * 0.0006;
       idle = 0;
     }
-    lp = [e.clientX, e.clientY];
+    lp = [e.clientX, e.clientY, e.timeStamp];
   });
   addEventListener('resize', () => { measure(); idle = 0; });
 
