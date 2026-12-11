@@ -9,6 +9,8 @@ import { moonPhaseName, moonPosition } from './sun.js';
 import { applyBrand } from './brand.js';
 import { createCords } from './cords.js';
 import { createVisitorControls } from './visitor.js';
+import './shop.js';
+import { watchScroll, scrollState } from './scroll.js';
 
 const REDRAW_MS = 20000;   // the sun moves slowly: redraw a still sky every 20 s
 const DAY_SECONDS = 40;    // "Play a day" runs 24 hours in this many seconds
@@ -147,7 +149,7 @@ function moonText(moon) {
 
 function frame(ms) {
   requestAnimationFrame(frame);
-  if (!renderer || scrollY > canvas.clientHeight) return;
+  if (!renderer || scrollState.progress >= 1) return;
   const blindsMoving = moveBlinds(ms);
   const t = reducedMotion.matches ? 0 : ms / 1000;
   const now = new Date();
@@ -193,6 +195,7 @@ document.addEventListener('visibilitychange', () => { dirty = true; });
 reducedMotion.addEventListener('change', () => { dirty = true; });
 requestAnimationFrame(frame);
 cords.start();
+watchScroll({ onStow: cords.setStow });
 
 locate().then(async (where) => {
   live.place = where;

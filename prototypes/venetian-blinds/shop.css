@@ -1,17 +1,23 @@
-/* Product grid. Plain white page, grey tiles, small gutters, light grotesque type. Three rows at every width. */
+/* Product grid. Plain white page, grey tiles, small gutters, light grotesque type. Three rows at every width.
+   The heading has no background: it sits on the wall, hidden, and fades in as the wall fades out. */
 .shop {
   position: relative;
-  background: #fff;
+  z-index: 1;
   color: #1d1b19;
-  padding: clamp(56px, 9vw, 120px) var(--pad) clamp(56px, 8vw, 100px);
 }
 .shop-head {
+  opacity: var(--head, 0);
+  visibility: var(--head-vis, hidden);
+  padding: calc(var(--nav, 72px) + clamp(8px, 2vw, 24px)) var(--pad) clamp(20px, 2.6vw, 36px);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px 48px;
-  margin-bottom: clamp(24px, 3.5vw, 44px);
+}
+.shop-body {
+  background: #fff;
+  padding: 0 var(--pad) clamp(56px, 8vw, 100px);
 }
 .shop-head h2 {
   margin: 0;

@@ -27,6 +27,7 @@ shop.innerHTML = `
       <a href="#">See all ${BLINDS.length}</a>
     </div>
   </header>
+  <div class="shop-body">
   <ul class="shop-grid">
     ${BLINDS.map(([name, colour, from, c, mm]) => `
       <li class="product">
@@ -36,4 +37,5 @@ shop.innerHTML = `
           <span class="product-colour">${colour}</span>
         </a>
       </li>`).join('')}
-  </ul>`;
+  </ul>
+  </div>`;

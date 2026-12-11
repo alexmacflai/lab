@@ -33,6 +33,8 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
   const tiltHandle = handle('Tilt the slats', -80, 80);
   let mode = 'wand';
   let drag = null;
+  let stow = 0; // 0 hanging, 1 drawn up into the logo as the page scrolls
+  const wandLen = () => WAND * (1 - stow) + 2;
   let anchors = null;
   let last = 0;
   let acc = 0;
@@ -40,7 +42,7 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
 
   function measure() {
     const r = logo.getBoundingClientRect();
-    const x = r.left + scrollX, y = r.bottom + scrollY + 3;
+    const x = r.left, y = r.bottom + 3;
     anchors = { pull: [x + 7, y], tilt: [x + 19, y] };
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(canvas.clientWidth * scale);
@@ -49,13 +51,13 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
   }
 
   function lengths() {
-    pull.length = PULL_BASE + PULL_EXTRA * getBlinds().raised;
-    tiltCord.length = TILT_CORD;
+    pull.length = (PULL_BASE + PULL_EXTRA * getBlinds().raised) * (1 - stow) + 2;
+    tiltCord.length = TILT_CORD * (1 - stow) + 2;
   }
 
   function tiltEnd() {
     const [x, y] = anchors.tilt;
-    return [x + Math.sin(wand.angle) * WAND, y + Math.cos(wand.angle) * WAND];
+    return [x + Math.sin(wand.angle) * wandLen(), y + Math.cos(wand.angle) * wandLen()];
   }
 
   function step(dt) {
@@ -68,7 +70,7 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
       tiltCord.step(...anchors.tilt, dt, damping, tpin);
     } else {
       // The wand is a stiff rod on a hook: a damped pendulum, or follows the hand while held.
-      const target = drag?.kind === 'tilt' ? Math.max(-0.6, Math.min(0.6, (drag.x - anchors.tilt[0]) / WAND)) : 0;
+      const target = drag?.kind === 'tilt' ? Math.max(-0.6, Math.min(0.6, (drag.x - anchors.tilt[0]) / wandLen())) : 0;
       wand.speed += ((target - wand.angle) * 140 - wand.speed * (drag ? 18 : 2.2)) * dt;
       wand.angle += wand.speed * dt;
     }
@@ -76,7 +78,7 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
 
   function draw() {
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    const ink = getComputedStyle(document.body).color;
+    const ink = getComputedStyle(logo).color;
     ctx.strokeStyle = ink;
     ctx.fillStyle = ink;
     ctx.lineCap = 'round';
@@ -141,12 +143,12 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const b = getBlinds();
-    drag = { kind, x: e.pageX, y: e.pageY, x0: e.pageX, y0: e.pageY, raised: b.raised, tilt: b.tilt };
+    drag = { kind, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, raised: b.raised, tilt: b.tilt };
   }
   function moveDrag(e) {
     if (!drag) return;
-    drag.x = e.pageX;
-    drag.y = e.pageY;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
     if (drag.kind === 'pull') {
       setBlinds({ raised: Math.min(Math.max(drag.raised + (drag.y - drag.y0) / PULL_EXTRA, 0), 1) });
     } else {
@@ -188,17 +190,17 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     const over = e.target.classList?.contains('handle');
     if (lp && !drag && !over && mode !== 'none') {
       const dt = Math.max((e.timeStamp - lp[2]) / 1000, 1 / 240);
-      const speed = Math.hypot(e.pageX - lp[0], e.pageY - lp[1]) / dt;
+      const speed = Math.hypot(e.clientX - lp[0], e.clientY - lp[1]) / dt;
       const k = speed > BRUSH_SPEED ? (speed - BRUSH_SPEED) / speed / dt / 60 : 0;
-      const vx = (e.pageX - lp[0]) * 60 * k;
-      const vy = (e.pageY - lp[1]) * 60 * k;
-      pull.brush(e.pageX, e.pageY, vx, vy, 22);
-      tiltCord.brush(e.pageX, e.pageY, vx, vy, 22);
+      const vx = (e.clientX - lp[0]) * 60 * k;
+      const vy = (e.clientY - lp[1]) * 60 * k;
+      pull.brush(e.clientX, e.clientY, vx, vy, 22);
+      tiltCord.brush(e.clientX, e.clientY, vx, vy, 22);
       const [tx, ty] = tiltEnd();
-      if (mode === 'wand' && Math.hypot(e.pageX - tx, e.pageY - ty) < 26) wand.speed += vx * 0.0006;
+      if (mode === 'wand' && Math.hypot(e.clientX - tx, e.clientY - ty) < 26) wand.speed += vx * 0.0006;
       idle = 0;
     }
-    lp = [e.pageX, e.pageY, e.timeStamp];
+    lp = [e.clientX, e.clientY, e.timeStamp];
   });
   addEventListener('resize', () => { measure(); idle = 0; });
 
@@ -206,8 +208,8 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     mode = next;
     const on = mode !== 'none';
     canvas.hidden = !on;
-    pullHandle.hidden = !on;
-    tiltHandle.hidden = !on;
+    pullHandle.hidden = !on || stow > 0.5;
+    tiltHandle.hidden = !on || stow > 0.5;
     tiltHandle.setAttribute('aria-label', mode === 'cords' ? 'Tilt the slats (cord)' : 'Tilt the slats (wand)');
     if (!on) return;
     measure();
@@ -219,8 +221,21 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     idle = 0;
   }
 
+  function setStow(next) {
+    if (Math.abs(next - stow) < 0.001) return;
+    // Let down again from the logo: give them a little swing, as real cords would have.
+    if (stow > 0.9 && next < stow && !reducedMotion.matches) { wand.speed += 0.5; pull.nudge(3); tiltCord.nudge(-3); }
+    stow = next;
+    canvas.style.opacity = String(Math.min(1, (1 - stow) * 6));
+    const away = stow > 0.5 || mode === 'none';
+    pullHandle.hidden = away;
+    tiltHandle.hidden = away;
+    idle = 0;
+  }
+
   return {
     setMode,
+    setStow,
     // Keep the sliders' values in step with the blinds, and wake the drawing when they move.
     sync() {
       const b = getBlinds();
@@ -228,7 +243,7 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
       pullHandle.setAttribute('aria-valuetext', `${Math.round(b.raised * 100)}% up`);
       tiltHandle.setAttribute('aria-valuenow', String(Math.round(b.tilt)));
       tiltHandle.setAttribute('aria-valuetext', b.tilt === 0 ? 'Flat' : `${Math.abs(Math.round(b.tilt))}° ${b.tilt > 0 ? 'down' : 'up'}`);
-      if (Math.abs(pull.length - (PULL_BASE + PULL_EXTRA * b.raised)) > 0.5) idle = 0;
+      if (Math.abs(pull.length - ((PULL_BASE + PULL_EXTRA * b.raised) * (1 - stow) + 2)) > 0.5) idle = 0;
     },
     start() { document.fonts?.ready.then(() => setMode(mode)); setMode(mode); requestAnimationFrame(frame); },
   };

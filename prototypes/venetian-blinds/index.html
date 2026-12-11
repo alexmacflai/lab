@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="dev.css">
 </head>
 <body>
-<div class="stage">
 <canvas class="wall" aria-hidden="true"></canvas>
 <canvas class="cords" aria-hidden="true"></canvas>
 <header class="top">
@@ -33,6 +32,7 @@
     <a href="#">Showrooms</a>
   </nav>
 </header>
+<div class="stage">
 <main class="hero">
   <div class="live">
     <button class="live-pill" type="button" aria-expanded="false" aria-controls="live-sheet"></button>
@@ -62,8 +62,8 @@
   <p class="caption" aria-live="polite"></p>
   <a class="cta" href="#">Order free samples</a>
 </main>
-<div class="handles"></div>
 </div>
+<div class="handles"></div>
 <section class="shop" id="blinds" aria-labelledby="shop-title"></section>
 <button class="preview-toggle" type="button" aria-expanded="false" aria-controls="preview">Dev</button>
 <aside class="preview" id="preview" hidden>
@@ -113,6 +113,5 @@
 </aside>
 <p class="fallback" hidden>This page needs WebGL to draw the wall.</p>
 <script type="module" src="main.js"></script>
-<script type="module" src="shop.js"></script>
 </body>
 </html>
