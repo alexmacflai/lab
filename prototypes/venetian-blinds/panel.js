@@ -4,6 +4,7 @@ import { CONDITIONS } from './weather.js';
 
 export const PLACES = {
   reykjavik: { city: 'Reykjavík', lat: 64.15, lon: -21.94, tz: 'Atlantic/Reykjavik' },
+  amsterdam: { city: 'Amsterdam', lat: 52.37, lon: 4.9, tz: 'Europe/Amsterdam' },
   madrid: { city: 'Madrid', lat: 40.42, lon: -3.7, tz: 'Europe/Madrid' },
   newyork: { city: 'New York', lat: 40.71, lon: -74.01, tz: 'America/New_York' },
   singapore: { city: 'Singapore', lat: 1.35, lon: 103.82, tz: 'Asia/Singapore' },
