@@ -1,4 +1,4 @@
-// The visitor's way in: a pill that says what light is showing, opening a small sheet to
+// The visitor's way in: a pill that says whether the light is live or a preview, opening a small sheet to
 // change the time, date, weather and place, play a day or go back to live.
 
 import { CONDITIONS } from './weather.js';
@@ -49,7 +49,8 @@ export function createVisitorControls(onChange) {
   return {
     // Show what the wall is showing now, and keep the sheet's controls in step.
     sync({ minutes, dayNumber, dayLabel, city, sky, isLive, condition, placeKey, playing }) {
-      pill.textContent = `${isLive ? 'Live' : 'Preview'} · ${clock(minutes)} · ${city} · ${CONDITIONS[sky].label}`;
+      pill.textContent = isLive ? 'Live' : 'Preview';
+      pill.setAttribute('aria-label', `${isLive ? 'Live' : 'Preview'}: ${clock(minutes)}, ${city}, ${CONDITIONS[sky].label}. Change the light`);
       pill.classList.toggle('is-preview', !isLive);
       if (sheet.hidden) return;
       if (document.activeElement !== time) time.value = String(Math.round(minutes));

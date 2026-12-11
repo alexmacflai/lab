@@ -1,4 +1,4 @@
-/* Visitor controls: the cords' grab handles, and the pill with its sheet. */
+/* Visitor controls: the cords' grab handles, and the live pill above the headline with its sheet. */
 
 .handle {
   position: fixed;
@@ -20,19 +20,14 @@
   border-radius: 999px;
   cursor: pointer;
 }
+.live { position: relative; margin-bottom: 22px; }
 .live-pill {
-  position: fixed;
-  left: var(--pad);
-  bottom: 24px;
-  padding: 9px 15px;
+  padding: 8px 14px;
   background: var(--panel);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  max-width: calc(100vw - 2 * var(--pad) - 70px);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .live-pill::before {
   content: '';
@@ -49,7 +44,10 @@
 .live-sheet {
   position: fixed;
   left: var(--pad);
-  bottom: 70px;
+  bottom: var(--pad);
+  z-index: 3;
+  max-height: calc(100dvh - 2 * var(--pad));
+  overflow-y: auto;
   width: min(340px, calc(100vw - 2 * var(--pad)));
   padding: 18px;
   border-radius: 20px;
