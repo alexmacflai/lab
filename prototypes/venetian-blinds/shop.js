@@ -29,11 +29,11 @@ shop.innerHTML = `
   </header>
   <div class="shop-body">
   <ul class="shop-grid">
-    ${BLINDS.map(([name, colour, from, c, mm]) => `
+    ${BLINDS.map(([name, colour, cost, c, mm]) => `
       <li class="product">
         <a href="#">
           <span class="product-media"><span class="product-blind" style="--c: ${c}; --p: ${Math.round(mm / 4.5)}px"></span></span>
-          <span class="product-line"><span class="product-name">${name}</span><span>From ${price.format(from)}</span></span>
+          <span class="product-line"><span class="product-name">${name}</span><span>${price.format(cost)}</span></span>
           <span class="product-colour">${colour}</span>
         </a>
       </li>`).join('')}
