@@ -1,0 +1,72 @@
+/* Visitor controls: the cords' grab handles, and the pill with its sheet. */
+
+.handle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.handle:active { cursor: grabbing; }
+.handle[hidden] { display: none; }
+
+.live-pill, .live-sheet button, .live-sheet select {
+  font: 13px/1.2 var(--sans);
+  color: var(--panel-ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.live-pill {
+  position: fixed;
+  left: var(--pad);
+  bottom: 24px;
+  padding: 9px 15px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: calc(100vw - 2 * var(--pad) - 70px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.live-pill::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #4f9a5c;
+  vertical-align: 1px;
+}
+.live-pill.is-preview::before { background: #c08a2e; }
+
+.live-sheet {
+  position: fixed;
+  left: var(--pad);
+  bottom: 70px;
+  width: min(340px, calc(100vw - 2 * var(--pad)));
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--panel-ink);
+  font: 13px/1.4 var(--sans);
+  display: grid;
+  gap: 14px;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.14);
+}
+.live-sheet[hidden] { display: none; }
+.live-sheet .row input[type="range"] { width: 100%; accent-color: #2b2723; }
+.live-sheet select { border-radius: 10px; background: #fff; width: 100%; padding: 9px 12px; }
+.chips { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips legend { padding: 0; margin-bottom: 6px; }
+.chips button { padding: 7px 11px; background: #fff; }
+.chips button[aria-pressed="true"], .live-sheet .buttons button[aria-pressed="true"] { background: #2b2723; color: #fff; }
+.live-sheet .buttons button { padding: 9px 14px; background: #fff; }

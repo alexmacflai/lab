@@ -80,15 +80,17 @@ float band(float v, float a, float b, float r) {
 }
 
 // How much of a light, seen from wall point p in direction l, gets past the window, frame and slats.
-// soft is the light's angular radius: the further the occluder, the wider the penumbra.
-float throughWindow(vec3 p, vec3 l, float soft) {
+// soft is the light's angular size, up and across: the further the occluder, the wider the penumbra.
+// A lightning bolt is a tall line, so it blurs the slats' edges but keeps the window bar sharp.
+float throughWindow(vec3 p, vec3 l, vec2 soft) {
   if (l.x > -0.01 || l.z < 0.01) return 0.0;
   float t = (uWin.x - p.x) / l.x;
   vec3 q = p + t * l;
-  float r = 0.0015 + t * soft * 1.4;
+  float r = 0.0015 + t * soft.x * 1.4;
+  float rz = 0.0015 + t * soft.y * 1.4;
 
-  float open = band(q.y, uWin.y, uWin.z, r) * band(q.z, uWinZ.x, uWinZ.y, r);
-  open *= 1.0 - 0.96 * band(q.z, uWin.w - 0.03, uWin.w + 0.03, r);
+  float open = band(q.y, uWin.y, uWin.z, r) * band(q.z, uWinZ.x, uWinZ.y, rz);
+  open *= 1.0 - 0.96 * band(q.z, uWin.w - 0.03, uWin.w + 0.03, rz);
 
   // Each slat is a tilted strip across the window. Project its two edges onto the window
   // plane along the light, and the slat hides the light in between.
@@ -115,8 +117,8 @@ float throughWindow(vec3 p, vec3 l, float soft) {
   float cords = 0.0;
   for (int i = 0; i < 2; i++) {
     float z = uWinZ.x + span * (0.2 + 0.6 * float(i));
-    cords += band(q.z, z - 0.0035, z + 0.0035, r * 0.7) * 0.5;
-    cords += band(q.z, z + 0.022, z + 0.025, r * 0.7) * 0.3;
+    cords += band(q.z, z - 0.0035, z + 0.0035, rz * 0.7) * 0.5;
+    cords += band(q.z, z + 0.022, z + 0.025, rz * 0.7) * 0.3;
   }
   // Slats pass a little light: some through the material, some bounced off the slat below.
   return open * (1.0 - 0.97 * block) * (1.0 - min(cords, 0.6) * slatted);
@@ -148,21 +150,21 @@ void main() {
       float el = 0.14 + 0.3 * float(i);
       float az = 0.35 + 0.45 * float(j);
       vec3 d = vec3(-cos(el) * cos(az), sin(el), cos(el) * sin(az));
-      sky += throughWindow(p, d, 0.05) * max(dot(n, d), 0.0);
+      sky += throughWindow(p, d, vec2(0.05)) * max(dot(n, d), 0.0);
     }
   }
   light += uSkyCol * sky / 6.0;
 
-  float key = throughWindow(p, uKeyDir, uKeySoft);
+  float key = throughWindow(p, uKeyDir, vec2(uKeySoft));
   light += uKeyCol * key * max(dot(n, uKeyDir), 0.0);
 
   vec3 toLamp = uLampPos - p;
   float lampDist = length(toLamp);
   vec3 lampDir = toLamp / lampDist;
-  float lamp = throughWindow(p, lampDir, uLampSoft);
+  float lamp = throughWindow(p, lampDir, vec2(uLampSoft));
   light += uLampCol * lamp * max(dot(n, lampDir), 0.0) * 60.0 / (lampDist * lampDist);
 
-  light += uFlashCol * throughWindow(p, uFlashDir, 0.008) * max(dot(n, uFlashDir), 0.0);
+  light += uFlashCol * throughWindow(p, uFlashDir, vec2(0.03, 0.003)) * max(dot(n, uFlashDir), 0.0);
 
   vec3 col = aces(albedo * light * uExposure);
   col = pow(col, vec3(1.0 / 2.2));

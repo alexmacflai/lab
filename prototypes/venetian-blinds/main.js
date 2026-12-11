@@ -6,6 +6,9 @@ import { CONDITIONS, conditionFromWeather } from './weather.js';
 import { locate, currentWeather, guessFromZone, browserTimeZone, zoneParts, zonedInstant } from './sources.js';
 import { createPanel, PLACES, clock } from './panel.js';
 import { moonPhaseName, moonPosition } from './sun.js';
+import { applyBrand } from './brand.js';
+import { createCords } from './cords.js';
+import { createVisitorControls } from './visitor.js';
 
 const REDRAW_MS = 20000;   // the sun moves slowly: redraw a still sky every 20 s
 const DAY_SECONDS = 40;    // "Play a day" runs 24 hours in this many seconds
@@ -15,6 +18,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const canvas = document.querySelector('.wall');
 const hero = document.querySelector('.hero');
+const topBar = document.querySelector('.top');
 const caption = document.querySelector('.caption');
 
 const live = { place: guessFromZone(browserTimeZone()), weather: null, fetched: false };
@@ -33,14 +37,26 @@ const renderer = (() => {
 })();
 if (!renderer) document.querySelector('.fallback').hidden = false;
 
-const panel = createPanel((change) => {
+function applyChange(change) {
   if (change.playing) playFrom = performance.now() / 1000 - ((preview.minutes ?? currentMinutes()) / 1440) * DAY_SECONDS;
   Object.assign(preview, change);
   if (change.placeKey) loadPresetWeather(change.placeKey);
   if (change.blinds) Object.assign(blindsTarget, change.blinds);
+  if (change.brand) applyBrand(change.brand);
+  if (change.controls) cords.setMode(change.controls);
   hero.classList.toggle('is-hidden', preview.hide);
+  topBar.classList.toggle('is-hidden', preview.hide);
   dirty = true;
+}
+
+const panel = createPanel(applyChange);
+const visitor = createVisitorControls(applyChange);
+const cords = createCords({
+  getBlinds: () => blindsTarget,
+  setBlinds: (b) => applyChange({ blinds: b }),
+  reducedMotion,
 });
+applyBrand('lamel');
 
 function place() {
   return preview.placeKey ? { ...PLACES[preview.placeKey], source: 'preset' } : live.place;
@@ -151,7 +167,7 @@ function frame(ms) {
 
   const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: m.where.tz }).format(m.date);
   panel.sync({
-    minutes: m.minutes, day: m.day, dayLabel: date, playing: preview.playing,
+    minutes: m.minutes, day: m.day, dayLabel: date, playing: preview.playing, blinds: blindsTarget,
     readout: [
       ['Place', `${m.where.city} (${m.where.source})`],
       ['Local time', clock(m.minutes)],
@@ -164,12 +180,19 @@ function frame(ms) {
       ['Street lights', light.lampOn > 0.99 ? 'On' : light.lampOn > 0.01 ? 'Coming on' : 'Off'],
     ],
   });
+  visitor.sync({
+    minutes: m.minutes, dayNumber: m.day, dayLabel: date, city: m.where.city, sky: sky.key,
+    isLive: preview.minutes === null && preview.day === null && !preview.condition && !preview.placeKey,
+    condition: preview.condition, placeKey: preview.placeKey, playing: preview.playing,
+  });
+  cords.sync();
 }
 
 addEventListener('resize', () => { dirty = true; });
 document.addEventListener('visibilitychange', () => { dirty = true; });
 reducedMotion.addEventListener('change', () => { dirty = true; });
 requestAnimationFrame(frame);
+cords.start();
 
 locate().then(async (where) => {
   live.place = where;

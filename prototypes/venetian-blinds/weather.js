@@ -45,36 +45,42 @@ export function cloudShade(t, flicker) {
   return 1 - flicker * covered * covered * (3 - 2 * covered);
 }
 
-// Lightning. Time is split into 2 s slots and most hold a flash, so one comes every few
-// seconds. A ground strike is a faint leader, then two or three return strokes, each a
-// sharp peak and a quick fade; it lights the room through the blinds from its own direction.
-// Other flashes stay inside the clouds and only brighten the sky. At most three peaks
-// fall in any second, the limit for flashing content.
-const SLOT = 2;
+// Lightning, timed from measured flashes. A flash comes every 2 to 5 s, a violent storm's pace.
+// Four in ten reach the ground: a faint leader, then one to three return strokes 30 to 100 ms
+// apart, each a sharp peak fading in a few tens of ms, sometimes held by a continuing glow.
+// The rest stay in the cloud and only light the sky. Real ground flashes average three to
+// five strokes; three is the most that keeps within three flashes a second.
+const SLOT = 3.5;
+const NONE = { direct: 0, diffuse: 0, dir: [-0.9, 0.2, 0.4] };
 
 export function lightning(t) {
   const slot = Math.floor(t / SLOT);
-  const none = { direct: 0, diffuse: 0, dir: [-0.7, 0.5, 0.5] };
-  if (hash(slot + 3.1) < 0.4) return none;
-  const start = slot * SLOT + hash(slot + 9.7) * 0.6;
+  const start = slot * SLOT + hash(slot + 9.7) * 1.5;
   const dt = t - start;
-  if (dt < -0.08 || dt > 0.7) return none;
+  if (dt < -0.03 || dt > 0.6) return NONE;
 
-  const ground = hash(slot + 1.3) > 0.35;
-  const strokes = ground ? 2 + Math.floor(hash(slot + 5.5) * 2) : 1;
-  let level = dt < 0 ? 0.04 * hash(Math.floor(dt * 200) + slot) : 0;
+  const ground = hash(slot + 1.3) < 0.4;
+  const pick = hash(slot + 5.5);
+  const strokes = ground ? (pick < 0.2 ? 1 : pick < 0.55 ? 2 : 3) : 1 + Math.floor(pick * 2);
+  let level = dt < 0 ? 0.05 * (1 + dt / 0.03) : 0; // the leader's faint glow
+  let at = 0;
   for (let i = 0; i < strokes; i++) {
-    const at = i === 0 ? 0 : 0.09 + 0.16 * (i - 1) + 0.06 * hash(slot + i * 7.7);
+    if (i > 0) at += 0.03 + 0.07 * hash(slot + i * 7.7);
     const s = dt - at;
-    if (s >= 0) level += (i === 0 ? 1 : 0.7) * Math.exp(-s * 22) * (1 - Math.exp(-s * 400));
+    if (s < 0) break;
+    const peak = i === 0 ? 1 : 0.6 + 0.3 * hash(slot + i * 3.3);
+    level += peak * Math.exp(-s * 40) * (1 - Math.exp(-s * 600));
+    const held = ground && hash(slot + i * 2.9) < 0.4 ? 0.05 + 0.15 * hash(slot + i * 4.1) : 0;
+    if (held && s < held) level += 0.22 * peak;
   }
   const strength = 0.6 + 0.4 * hash(slot + 4.4);
-  const across = (20 + 40 * hash(slot + 2.2)) * Math.PI / 180;
-  const up = (12 + 30 * hash(slot + 8.8)) * Math.PI / 180;
+  // Strikes a few kilometres away are low in the sky.
+  const across = (15 + 45 * hash(slot + 2.2)) * Math.PI / 180;
+  const up = (5 + 15 * hash(slot + 8.8)) * Math.PI / 180;
   const dir = [-Math.cos(up) * Math.cos(across), Math.sin(up), Math.cos(up) * Math.sin(across)];
   return {
     direct: ground ? level * strength : 0,
-    diffuse: level * strength * (ground ? 0.6 : 0.8),
+    diffuse: level * strength * (ground ? 0.6 : 0.5),
     dir,
   };
 }
