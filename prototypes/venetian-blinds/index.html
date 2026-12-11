@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="dev.css">
+</head>
+<body>
+<canvas class="wall" aria-hidden="true"></canvas>
+<canvas class="cords" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="#">
+    <svg class="logo" viewBox="0 0 26 26" aria-hidden="true" fill="currentColor">
+      <rect x="3" y="3.5" width="20" height="2.6" rx="1" transform="rotate(-12 13 4.8)"/>
+      <rect x="3" y="9" width="20" height="2.6" rx="1" transform="rotate(-12 13 10.3)"/>
+      <rect x="3" y="14.5" width="20" height="2.6" rx="1" transform="rotate(-12 13 15.8)"/>
+      <rect x="3" y="20" width="20" height="2.6" rx="1" transform="rotate(-12 13 21.3)"/>
+    </svg>
+    <span class="wordmark">Lamel</span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#blinds">Blinds</a>
+    <a href="#">Made to measure</a>
+    <a href="#">Samples</a>
+    <a href="#">Showrooms</a>
+  </nav>
+</header>
+<div class="stage">
+<main class="hero">
+  <div class="live">
+    <button class="live-pill" type="button" aria-expanded="false" aria-controls="live-sheet"></button>
+  </div>
+  <h1 class="headline">Light, on your terms.</h1>
+  <p class="caption" aria-live="polite"></p>
+  <a class="cta" href="#">Order free samples</a>
+</main>
+</div>
+<div class="handles"></div>
+  <section class="live-sheet" id="live-sheet" aria-label="Change the light" hidden>
+    <label class="row">
+      <span>Time <output data-live-out="time"></output></span>
+      <input type="range" data-live="time" min="0" max="1439" step="1">
+    </label>
+    <label class="row">
+      <span>Date <output data-live-out="day"></output></span>
+      <input type="range" data-live="day" min="1" max="365" step="1">
+    </label>
+    <fieldset class="chips">
+      <legend>Weather</legend>
+    </fieldset>
+    <label class="row">
+      <span>Place</span>
+      <select data-live="place"></select>
+    </label>
+    <div class="buttons">
+      <button type="button" data-live-action="play">Play a day</button>
+      <button type="button" data-live-action="live">Back to live</button>
+    </div>
+  </section>
+<section class="shop" id="blinds" aria-labelledby="shop-title"></section>
+<button class="preview-toggle" type="button" aria-expanded="false" aria-controls="preview">Dev</button>
+<aside class="preview" id="preview" hidden>
+  <h2>Dev</h2>
+  <label class="row">
+    <span>Name and headline</span>
+    <select data-in="brand"></select>
+  </label>
+  <label class="row">
+    <span>Blind controls</span>
+    <select data-in="controls">
+      <option value="wand">Cord and wand</option>
+      <option value="cords">Two cords</option>
+      <option value="none">None</option>
+    </select>
+  </label>
+  <label class="row">
+    <span>Time <output data-out="time"></output></span>
+    <input type="range" data-in="time" min="0" max="1439" step="1">
+  </label>
+  <label class="row">
+    <span>Date <output data-out="day"></output></span>
+    <input type="range" data-in="day" min="1" max="365" step="1">
+  </label>
+  <label class="row">
+    <span>Weather</span>
+    <select data-in="weather"></select>
+  </label>
+  <label class="row">
+    <span>Place</span>
+    <select data-in="place"></select>
+  </label>
+  <label class="row">
+    <span>Slats <output data-out="tilt">8° down</output></span>
+    <input type="range" data-in="tilt" min="-80" max="80" step="1" value="8">
+  </label>
+  <label class="row">
+    <span>Blinds <output>Down – up</output></span>
+    <input type="range" data-in="raised" min="0" max="100" step="1" value="0">
+  </label>
+  <div class="buttons">
+    <button type="button" data-action="play">Play a day</button>
+    <button type="button" data-action="live">Back to now</button>
+  </div>
+  <label class="check"><input type="checkbox" data-in="hide"> Hide page content</label>
+  <dl class="readout"></dl>
+</aside>
+<p class="fallback" hidden>This page needs WebGL to draw the wall.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
