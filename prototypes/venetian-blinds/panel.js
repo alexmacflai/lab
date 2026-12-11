@@ -23,6 +23,8 @@ export function createPanel(onChange) {
     weather: q('[data-in="weather"]'),
     place: q('[data-in="place"]'),
     hide: q('[data-in="hide"]'),
+    open: q('[data-in="open"]'),
+    raised: q('[data-in="raised"]'),
   };
   const play = q('[data-action="play"]');
 
@@ -46,6 +48,8 @@ export function createPanel(onChange) {
   inputs.day.addEventListener('input', () => onChange({ day: Number(inputs.day.value) }));
   inputs.weather.addEventListener('change', () => onChange({ condition: inputs.weather.value || null }));
   inputs.place.addEventListener('change', () => onChange({ placeKey: inputs.place.value || null }));
+  inputs.open.addEventListener('input', () => onChange({ blinds: { open: Number(inputs.open.value) / 100 } }));
+  inputs.raised.addEventListener('input', () => onChange({ blinds: { raised: Number(inputs.raised.value) / 100 } }));
   inputs.hide.addEventListener('change', () => onChange({ hide: inputs.hide.checked }));
   play.addEventListener('click', () => onChange({ playing: play.getAttribute('aria-pressed') !== 'true' }));
   q('[data-action="live"]').addEventListener('click', () => {

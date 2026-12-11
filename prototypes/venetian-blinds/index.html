@@ -37,6 +37,14 @@
     <span>Place</span>
     <select data-in="place"></select>
   </label>
+  <label class="row">
+    <span>Slats <output>Shut – open</output></span>
+    <input type="range" data-in="open" min="0" max="100" step="1" value="50">
+  </label>
+  <label class="row">
+    <span>Blinds <output>Down – up</output></span>
+    <input type="range" data-in="raised" min="0" max="100" step="1" value="0">
+  </label>
   <div class="buttons">
     <button type="button" data-action="play">Play a day</button>
     <button type="button" data-action="live">Back to now</button>

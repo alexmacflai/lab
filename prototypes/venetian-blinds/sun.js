@@ -1,23 +1,70 @@
-// Where the sun is, and what colour and strength its light has once it reaches the ground.
+// Where the sun and moon are, and what colour and strength its light has once it reaches the ground.
 
 const RAD = Math.PI / 180;
 
-// Low-precision solar position (about 0.01° for dates near 2000–2050), from the
-// Astronomical Almanac's approximation. Azimuth is clockwise from north.
-export function sunPosition(date, lat, lon) {
-  const d = date.getTime() / 86400000 - 10957.5; // days since J2000.0
-  const g = (357.529 + 0.98560028 * d) * RAD;
-  const q = 280.459 + 0.98564736 * d;
-  const ecl = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
-  const obl = (23.439 - 0.00000036 * d) * RAD;
-  const ra = Math.atan2(Math.cos(obl) * Math.sin(ecl), Math.cos(ecl));
-  const dec = Math.asin(Math.sin(obl) * Math.sin(ecl));
+const J2000 = 10957.5; // 2000-01-01 12:00 UTC, in days since 1970
+const OBLIQUITY = 23.4397 * RAD;
+const days = (date) => date.getTime() / 86400000 - J2000;
+
+function equatorial(lon, lat) {
+  return {
+    ra: Math.atan2(Math.sin(lon) * Math.cos(OBLIQUITY) - Math.tan(lat) * Math.sin(OBLIQUITY), Math.cos(lon)),
+    dec: Math.asin(Math.sin(lat) * Math.cos(OBLIQUITY) + Math.cos(lat) * Math.sin(OBLIQUITY) * Math.sin(lon)),
+  };
+}
+
+// Height above the horizon and bearing clockwise from north, in degrees.
+function horizontal({ ra, dec }, d, lat, lon) {
   const gmst = 18.697374558 + 24.06570982441908 * d; // hours
   const hourAngle = (gmst * 15 + lon) * RAD - ra;
   const phi = lat * RAD;
   const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(hourAngle));
   const az = Math.atan2(-Math.sin(hourAngle), Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(hourAngle));
   return { elevation: el / RAD + refraction(el / RAD), azimuth: ((az / RAD) % 360 + 360) % 360 };
+}
+
+// Low-precision positions (about 0.01° for the sun, a few tenths for the moon), after the
+// Astronomical Almanac's approximations as SunCalc uses them.
+function sunCoords(d) {
+  const g = (357.529 + 0.98560028 * d) * RAD;
+  const q = 280.459 + 0.98564736 * d;
+  return equatorial((q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, 0);
+}
+
+function moonCoords(d) {
+  const L = (218.316 + 13.176396 * d) * RAD;
+  const M = (134.963 + 13.064993 * d) * RAD;
+  const F = (93.272 + 13.22935 * d) * RAD;
+  return { ...equatorial(L + 6.289 * RAD * Math.sin(M), 5.128 * RAD * Math.sin(F)), dist: 385001 - 20905 * Math.cos(M) };
+}
+
+export function sunPosition(date, lat, lon) {
+  const d = days(date);
+  return horizontal(sunCoords(d), d, lat, lon);
+}
+
+// The moon's position, the share of its disc that is lit, and where it is in its cycle
+// (0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter).
+export function moonPosition(date, lat, lon) {
+  const d = days(date);
+  const s = sunCoords(d);
+  const m = moonCoords(d);
+  const sdist = 149598000;
+  const phi = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+  const inc = Math.atan2(sdist * Math.sin(phi), m.dist - sdist * Math.cos(phi));
+  const angle = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra),
+    Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+  return {
+    ...horizontal(m, d, lat, lon),
+    fraction: (1 + Math.cos(inc)) / 2,
+    phase: 0.5 + (0.5 * inc * (angle < 0 ? -1 : 1)) / Math.PI,
+  };
+}
+
+export function moonPhaseName(phase) {
+  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
+    'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+  return names[Math.round(phase * 8) % 8];
 }
 
 // Atmospheric refraction lifts the sun by about half a degree at the horizon.

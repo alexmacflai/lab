@@ -5,9 +5,11 @@ import { computeLight, viewFor } from './light.js';
 import { CONDITIONS, conditionFromWeather } from './weather.js';
 import { locate, currentWeather, guessFromZone, browserTimeZone, zoneParts, zonedInstant } from './sources.js';
 import { createPanel, PLACES, clock } from './panel.js';
+import { moonPhaseName } from './sun.js';
 
 const REDRAW_MS = 20000;   // the sun moves slowly: redraw a still sky every 20 s
 const DAY_SECONDS = 40;    // "Play a day" runs 24 hours in this many seconds
+const BLINDS_EASE = 0.45;  // seconds for the blinds to cover most of the way to a new setting
 const SCALE = Math.min(window.devicePixelRatio || 1, 2);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -18,6 +20,9 @@ const caption = document.querySelector('.caption');
 const live = { place: guessFromZone(browserTimeZone()), weather: null, fetched: false };
 const preview = { minutes: null, day: null, condition: null, placeKey: null, playing: false, hide: false };
 const presetWeather = {};
+// Blinds move towards the panel's setting: open is 0 shut to 1 fully open, raised is 0 down to 1 up.
+const blinds = { open: 0.5, raised: 0 };
+const blindsTarget = { ...blinds };
 let playFrom = 0;
 let dirty = true;
 let lastDraw = 0;
@@ -31,6 +36,7 @@ const panel = createPanel((change) => {
   if (change.playing) playFrom = performance.now() / 1000 - ((preview.minutes ?? currentMinutes()) / 1440) * DAY_SECONDS;
   Object.assign(preview, change);
   if (change.placeKey) loadPresetWeather(change.placeKey);
+  if (change.blinds) Object.assign(blindsTarget, change.blinds);
   hero.classList.toggle('is-hidden', preview.hide);
   dirty = true;
 });
@@ -88,15 +94,35 @@ function describe({ date, minutes, where }, sky) {
   return `${weekday} ${partOfDay(minutes)} in ${where.city}, ${CONDITIONS[sky].label.toLowerCase()}`;
 }
 
+let lastFrame = 0;
+function moveBlinds(ms) {
+  const dt = Math.min((ms - lastFrame) / 1000, 0.1);
+  lastFrame = ms;
+  const k = reducedMotion.matches ? 1 : 1 - Math.exp(-dt / BLINDS_EASE);
+  let moving = false;
+  for (const key of ['open', 'raised']) {
+    const gap = blindsTarget[key] - blinds[key];
+    blinds[key] = Math.abs(gap) < 0.001 ? blindsTarget[key] : blinds[key] + gap * k;
+    if (blinds[key] !== blindsTarget[key]) moving = true;
+  }
+  return moving;
+}
+
+function moonText(moon) {
+  if (moon.elevation < 0) return `${moonPhaseName(moon.phase)}, below the horizon`;
+  return `${moonPhaseName(moon.phase)}, ${Math.round(moon.fraction * 100)}% lit, ${moon.elevation.toFixed(0)}° up`;
+}
+
 function frame(ms) {
   requestAnimationFrame(frame);
   if (!renderer) return;
+  const blindsMoving = moveBlinds(ms);
   const t = reducedMotion.matches ? 0 : ms / 1000;
   const now = new Date();
   const m = moment(now);
   const sky = condition();
-  const light = computeLight({ date: m.date, place: m.where, condition: sky.key, t });
-  const moving = (light.animated && !reducedMotion.matches) || preview.playing;
+  const light = computeLight({ date: m.date, place: m.where, condition: sky.key, t, blinds });
+  const moving = (light.animated && !reducedMotion.matches) || preview.playing || blindsMoving;
   if (!dirty && !moving && ms - lastDraw < REDRAW_MS) return;
   dirty = false;
   lastDraw = ms;
@@ -113,10 +139,12 @@ function frame(ms) {
       ['Place', `${m.where.city} (${m.where.source})`],
       ['Local time', clock(m.minutes)],
       ['Sky', `${CONDITIONS[sky.key].label}${sky.live ? ' (live)' : ''}`],
-      ['Sun height', `${light.elevation.toFixed(1)}°`],
-      ['Sun bearing', `${light.azimuth.toFixed(0)}°`],
-      ['Sunlight colour', light.elevation > -1 ? `${Math.round(light.kelvin / 50) * 50} K` : '—'],
+      ['Sun height', `${light.sun.elevation.toFixed(1)}°`],
+      ['Sun bearing', `${light.sun.azimuth.toFixed(0)}°`],
+      ['Sunlight colour', light.sun.elevation > -1 ? `${Math.round(light.kelvin / 50) * 50} K` : '—'],
       ['Direct sun', `${Math.round(light.direct * 100)}%`],
+      ['Moon', moonText(light.moon)],
+      ['Street lights', light.lampOn > 0.99 ? 'On' : light.lampOn > 0.01 ? 'Coming on' : 'Off'],
     ],
   });
 }
