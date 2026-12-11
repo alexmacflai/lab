@@ -1,7 +1,7 @@
 /* Visitor controls: the cords' grab handles, and the live pill above the headline with its sheet. */
 
 .handle {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 44px;

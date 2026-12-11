@@ -147,7 +147,7 @@ function moonText(moon) {
 
 function frame(ms) {
   requestAnimationFrame(frame);
-  if (!renderer) return;
+  if (!renderer || scrollY > canvas.clientHeight) return;
   const blindsMoving = moveBlinds(ms);
   const t = reducedMotion.matches ? 0 : ms / 1000;
   const now = new Date();

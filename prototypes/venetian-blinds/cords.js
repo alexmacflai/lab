@@ -40,10 +40,11 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
 
   function measure() {
     const r = logo.getBoundingClientRect();
-    anchors = { pull: [r.left + 7, r.bottom + 3], tilt: [r.left + 19, r.bottom + 3] };
+    const x = r.left + scrollX, y = r.bottom + scrollY + 3;
+    anchors = { pull: [x + 7, y], tilt: [x + 19, y] };
     const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * scale);
-    canvas.height = Math.round(innerHeight * scale);
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
@@ -74,7 +75,7 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
   }
 
   function draw() {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     const ink = getComputedStyle(document.body).color;
     ctx.strokeStyle = ink;
     ctx.fillStyle = ink;
@@ -140,12 +141,12 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const b = getBlinds();
-    drag = { kind, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, raised: b.raised, tilt: b.tilt };
+    drag = { kind, x: e.pageX, y: e.pageY, x0: e.pageX, y0: e.pageY, raised: b.raised, tilt: b.tilt };
   }
   function moveDrag(e) {
     if (!drag) return;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
+    drag.x = e.pageX;
+    drag.y = e.pageY;
     if (drag.kind === 'pull') {
       setBlinds({ raised: Math.min(Math.max(drag.raised + (drag.y - drag.y0) / PULL_EXTRA, 0), 1) });
     } else {
@@ -187,17 +188,17 @@ export function createCords({ getBlinds, setBlinds, reducedMotion }) {
     const over = e.target.classList?.contains('handle');
     if (lp && !drag && !over && mode !== 'none') {
       const dt = Math.max((e.timeStamp - lp[2]) / 1000, 1 / 240);
-      const speed = Math.hypot(e.clientX - lp[0], e.clientY - lp[1]) / dt;
+      const speed = Math.hypot(e.pageX - lp[0], e.pageY - lp[1]) / dt;
       const k = speed > BRUSH_SPEED ? (speed - BRUSH_SPEED) / speed / dt / 60 : 0;
-      const vx = (e.clientX - lp[0]) * 60 * k;
-      const vy = (e.clientY - lp[1]) * 60 * k;
-      pull.brush(e.clientX, e.clientY, vx, vy, 22);
-      tiltCord.brush(e.clientX, e.clientY, vx, vy, 22);
+      const vx = (e.pageX - lp[0]) * 60 * k;
+      const vy = (e.pageY - lp[1]) * 60 * k;
+      pull.brush(e.pageX, e.pageY, vx, vy, 22);
+      tiltCord.brush(e.pageX, e.pageY, vx, vy, 22);
       const [tx, ty] = tiltEnd();
-      if (mode === 'wand' && Math.hypot(e.clientX - tx, e.clientY - ty) < 26) wand.speed += vx * 0.0006;
+      if (mode === 'wand' && Math.hypot(e.pageX - tx, e.pageY - ty) < 26) wand.speed += vx * 0.0006;
       idle = 0;
     }
-    lp = [e.clientX, e.clientY, e.timeStamp];
+    lp = [e.pageX, e.pageY, e.timeStamp];
   });
   addEventListener('resize', () => { measure(); idle = 0; });
 

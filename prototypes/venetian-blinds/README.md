@@ -22,8 +22,9 @@ The room is imagined, not modelled on the visitor's home. Its window faces the e
 - If the location lookup fails, the time zone gives a rough location instead. If the weather lookup fails, the sky is clear.
 - Two controls hang from the logo, as on real blinds. Drag the cord with the tassel down to raise the blinds and up to lower them. Drag the wand sideways to twist the slats. Moving the pointer past them sets them swaying. With the keyboard, tab to either one and use the arrow keys.
 - The pill above the headline reads **Live** when the wall shows your real time and weather, and **Preview** when it doesn't. Select it to choose a time, date, weather or place, to **Play a day** (24 hours in 40 seconds) or to go **Back to live**.
+- Scroll down for the shop: a grid of 12 blinds, each drawn in CSS from its colour and slat width. It always shows three rows, so it shows 12, 9, 6 or 3 as the screen narrows. The wall stops drawing once it has scrolled out of view.
 - Press `D`, or select **Dev** in the corner, for the developer panel. It switches between three name and headline options, and between the cord and wand, two cords, or no controls. It also has every setting, **Hide page content**, and live values: place and where it came from, local time, sky, sun height and bearing, sunlight colour, how much direct sun gets through, the moon's phase and height, and whether the street lights are on.
 
 With reduced motion requested, clouds don't drift, the blinds move at once and there is no lightning, whose flashes fill the screen. Without WebGL, a short message replaces the wall.
 
-The room's dimensions, the slats, the street light and how soft the shadows are live in `ROOM` at the top of `light.js`. Each kind of sky is in `CONDITIONS` in `weather.js`, and the name and headline options are in `brand.js`.
+The room's dimensions, the slats, the street light and how soft the shadows are live in `ROOM` at the top of `light.js`. Each kind of sky is in `CONDITIONS` in `weather.js`, the name and headline options are in `brand.js`, and the products are in `BLINDS` in `shop.js`.

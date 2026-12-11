@@ -9,9 +9,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="dev.css">
 </head>
 <body>
+<div class="stage">
 <canvas class="wall" aria-hidden="true"></canvas>
 <canvas class="cords" aria-hidden="true"></canvas>
 <header class="top">
@@ -25,7 +27,7 @@
     <span class="wordmark">Lamel</span>
   </a>
   <nav class="links" aria-label="Main">
-    <a href="#">Blinds</a>
+    <a href="#blinds">Blinds</a>
     <a href="#">Made to measure</a>
     <a href="#">Samples</a>
     <a href="#">Showrooms</a>
@@ -33,34 +35,36 @@
 </header>
 <main class="hero">
   <div class="live">
-  <button class="live-pill" type="button" aria-expanded="false" aria-controls="live-sheet"></button>
-  <section class="live-sheet" id="live-sheet" aria-label="Change the light" hidden>
-    <label class="row">
-      <span>Time <output data-live-out="time"></output></span>
-      <input type="range" data-live="time" min="0" max="1439" step="1">
-    </label>
-    <label class="row">
-      <span>Date <output data-live-out="day"></output></span>
-      <input type="range" data-live="day" min="1" max="365" step="1">
-    </label>
-    <fieldset class="chips">
-      <legend>Weather</legend>
-    </fieldset>
-    <label class="row">
-      <span>Place</span>
-      <select data-live="place"></select>
-    </label>
-    <div class="buttons">
-      <button type="button" data-live-action="play">Play a day</button>
-      <button type="button" data-live-action="live">Back to live</button>
-    </div>
-  </section>
+    <button class="live-pill" type="button" aria-expanded="false" aria-controls="live-sheet"></button>
+    <section class="live-sheet" id="live-sheet" aria-label="Change the light" hidden>
+      <label class="row">
+        <span>Time <output data-live-out="time"></output></span>
+        <input type="range" data-live="time" min="0" max="1439" step="1">
+      </label>
+      <label class="row">
+        <span>Date <output data-live-out="day"></output></span>
+        <input type="range" data-live="day" min="1" max="365" step="1">
+      </label>
+      <fieldset class="chips">
+        <legend>Weather</legend>
+      </fieldset>
+      <label class="row">
+        <span>Place</span>
+        <select data-live="place"></select>
+      </label>
+      <div class="buttons">
+        <button type="button" data-live-action="play">Play a day</button>
+        <button type="button" data-live-action="live">Back to live</button>
+      </div>
+    </section>
   </div>
   <h1 class="headline">Light, on your terms.</h1>
   <p class="caption" aria-live="polite"></p>
   <a class="cta" href="#">Order free samples</a>
 </main>
 <div class="handles"></div>
+</div>
+<section class="shop" id="blinds" aria-labelledby="shop-title"></section>
 <button class="preview-toggle" type="button" aria-expanded="false" aria-controls="preview">Dev</button>
 <aside class="preview" id="preview" hidden>
   <h2>Dev</h2>
@@ -109,5 +113,6 @@
 </aside>
 <p class="fallback" hidden>This page needs WebGL to draw the wall.</p>
 <script type="module" src="main.js"></script>
+<script type="module" src="shop.js"></script>
 </body>
 </html>
