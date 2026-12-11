@@ -11,7 +11,8 @@
   --pad: clamp(20px, 4vw, 56px);
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
-.is-dark { --ink: #efe9df; --ink-soft: rgb(239 233 223 / 0.7); --line: rgb(239 233 223 / 0.3); }
+:root { --on-ink: #f6f3ee; }
+.is-dark { --on-ink: #1d1b19; --ink: #efe9df; --ink-soft: rgb(239 233 223 / 0.7); --line: rgb(239 233 223 / 0.3); }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; }
@@ -75,7 +76,7 @@ body {
   right: var(--pad);
   bottom: clamp(28px, 5vh, 56px);
   opacity: var(--hero, 1);
-  max-width: min(100%, 1120px);
+  max-width: min(100%, 1680px);
   pointer-events: auto;
 }
 .hero.is-hidden, .top.is-hidden { opacity: 0; pointer-events: none; }
@@ -84,30 +85,33 @@ body {
   margin: 0;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(40px, 6.2vw, 92px);
-  line-height: 1.02;
+  /* Grows steadily with the window, from 42px on phones to 136px on very wide screens. */
+  font-size: clamp(42px, 18px + 5.4vw, 136px);
+  line-height: 1;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .caption {
-  margin: 18px 0 0;
-  min-height: 1.5em;
+  margin: clamp(10px, 0.9vw, 20px) 0 0;
+  min-height: 1.4em;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(16px, 1.3vw, 19px);
+  font-size: clamp(17px, 10px + 0.95vw, 30px);
+  line-height: 1.4;
   color: var(--ink-soft);
 }
 .cta {
   display: inline-block;
-  margin-top: 28px;
-  padding: 13px 22px;
-  border: 1px solid var(--line);
+  margin-top: clamp(22px, 2.2vw, 44px);
+  padding: 0.95em 1.6em;
   border-radius: 999px;
-  color: inherit;
+  background: var(--ink);
+  color: var(--on-ink);
   text-decoration: none;
-  font-size: 14px;
+  font-size: clamp(14px, 0.3vw + 10.5px, 18px);
+  transition: background-color 1.2s var(--ease), color 1.2s var(--ease), opacity 0.2s;
 }
-.cta:hover { border-color: currentColor; }
+.cta:hover { opacity: 0.86; }
 
 .fallback {
   position: fixed;
