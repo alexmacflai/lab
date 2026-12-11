@@ -14,18 +14,24 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+const CORD_ROOM = 214; // pull cord fully let out, with its tassel and a little air
+
 export const scrollState = { progress: 0 };
 
 export function watchScroll({ onStow }) {
-  // The stage is what's left of the first screen once the product heading and the grid's first
-  // glimpse are taken off, but never less than the hero needs.
+  // The first screen: the hero, then the top half of the first row of blinds. The shop heading
+  // lies over the bottom of the hero, hidden, so it leaves no gap. The hero text always sits
+  // below the longest the pull cord can hang (blinds fully up) and above the grid.
   function layout() {
     const nav = top.offsetHeight;
     root.style.setProperty('--nav', `${nav}px`);
-    const peek = Math.min(260, Math.max(80, innerHeight * 0.22));
-    const room = innerHeight - head().offsetHeight - peek;
-    // Leave the hanging cords clear of the hero text.
-    stage.style.setProperty('--stage', `${Math.max(room, nav + 90 + hero.offsetHeight)}px`);
+    root.style.setProperty('--head-h', `${head().offsetHeight}px`);
+    const body = shop.querySelector('.shop-body');
+    const tile = shop.querySelector('.product-media');
+    const peek = parseFloat(getComputedStyle(body).paddingTop) + tile.offsetHeight * 0.5;
+    const cords = top.querySelector('.logo').getBoundingClientRect().bottom + CORD_ROOM;
+    const lowest = cords + hero.offsetHeight + parseFloat(getComputedStyle(hero).bottom);
+    stage.style.setProperty('--stage', `${Math.max(innerHeight - peek, lowest)}px`);
     update();
   }
 
@@ -36,10 +42,12 @@ export function watchScroll({ onStow }) {
     // The hero text fades as the page scrolls, and fully before it reaches the menu.
     const rest = stage.offsetTop + hero.offsetTop - top.offsetHeight;
     const gap = (rest - scrollY) / Math.max(1, Math.min(140, rest));
-    root.style.setProperty('--hero', Math.min(1 - ease(0, 0.7, p), ease(0, 1, gap)).toFixed(3));
+    const heroOpacity = Math.min(1 - ease(0, 0.42, p), ease(0, 1, gap));
+    root.style.setProperty('--hero', heroOpacity.toFixed(3));
+    hero.classList.toggle('is-gone', heroOpacity < 0.05);
     wall.style.opacity = String(1 - ease(0.1, 1, p));
     wall.style.transform = motion.matches ? '' : `translateY(${(-scrollY * 0.3).toFixed(1)}px)`;
-    const h = ease(0.45, 1, p);
+    const h = ease(0.5, 1, p); // only once the hero text has gone, as they share the same spot
     root.style.setProperty('--head', h.toFixed(3));
     root.style.setProperty('--head-vis', h > 0 ? 'visible' : 'hidden');
     top.style.setProperty('--paper', ease(0.75, 1, p).toFixed(3));

@@ -14,7 +14,7 @@
 .preview-toggle {
   position: fixed;
   z-index: 10;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   opacity: 0.6;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
@@ -25,7 +25,7 @@
 .preview {
   position: fixed;
   z-index: 10;
-  right: 16px;
+  left: 16px;
   bottom: 64px;
   width: min(300px, calc(100vw - 32px));
   max-height: calc(100dvh - 80px);
@@ -63,3 +63,6 @@
 .readout dt { color: #8d867d; }
 .readout dd { margin: 0; text-align: right; }
 
+
+/* The light panel opens in the same corner. */
+body:has(.live-sheet:not([hidden])) .preview-toggle { visibility: hidden; }

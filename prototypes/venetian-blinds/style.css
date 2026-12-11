@@ -38,6 +38,7 @@ body {
 .stage {
   position: relative;
   z-index: 2; /* above the shop, so the light panel opens over it */
+  pointer-events: none; /* the shop heading lies underneath */
   height: var(--stage, 62svh);
 }
 
@@ -72,12 +73,13 @@ body {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
-  bottom: 8px;
+  bottom: clamp(28px, 5vh, 56px);
   opacity: var(--hero, 1);
-  max-width: 760px;
-  transition: opacity 0.4s var(--ease);
+  max-width: min(100%, 1120px);
+  pointer-events: auto;
 }
 .hero.is-hidden, .top.is-hidden { opacity: 0; pointer-events: none; }
+.hero.is-gone { visibility: hidden; }
 .headline {
   margin: 0;
   font-family: var(--serif);
