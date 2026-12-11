@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venetian blinds</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas class="wall" aria-hidden="true"></canvas>
+<main class="hero">
+  <h1 class="title">Venetian blinds</h1>
+  <nav class="nav" aria-label="Main">
+    <a href="#">Projects</a>
+    <a href="#">Collection</a>
+    <a href="#">News</a>
+    <a href="#">About</a>
+  </nav>
+  <p class="caption" aria-live="polite"></p>
+</main>
+<button class="preview-toggle" type="button" aria-expanded="false" aria-controls="preview">Preview</button>
+<aside class="preview" id="preview" hidden>
+  <h2>Preview</h2>
+  <label class="row">
+    <span>Time <output data-out="time"></output></span>
+    <input type="range" data-in="time" min="0" max="1439" step="1">
+  </label>
+  <label class="row">
+    <span>Date <output data-out="day"></output></span>
+    <input type="range" data-in="day" min="1" max="365" step="1">
+  </label>
+  <label class="row">
+    <span>Weather</span>
+    <select data-in="weather"></select>
+  </label>
+  <label class="row">
+    <span>Place</span>
+    <select data-in="place"></select>
+  </label>
+  <div class="buttons">
+    <button type="button" data-action="play">Play a day</button>
+    <button type="button" data-action="live">Back to now</button>
+  </div>
+  <label class="check"><input type="checkbox" data-in="hide"> Hide page content</label>
+  <dl class="readout"></dl>
+</aside>
+<p class="fallback" hidden>This page needs WebGL to draw the wall.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
