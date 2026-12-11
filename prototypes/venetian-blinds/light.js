@@ -40,16 +40,6 @@ function roomDirection(elevation, azimuth, lat) {
   return { dir: [-h * Math.cos(across), Math.sin(el), h * Math.sin(across)], behind };
 }
 
-// Tilt the slats so their shadows cover a share of each gap for the light that matters most.
-// open is 0 for shut and 1 for slats edge-on to the light.
-function slatTilt(dir, open) {
-  const m = Math.abs(dir[1] / dir[0]);
-  const c = (ROOM.slatPitch * (1 - open)) / ROOM.slatWidth;
-  const r = Math.hypot(1, m);
-  const tilt = Math.asin(Math.min(c / r, 1)) - Math.atan(m);
-  return Math.min(Math.max(tilt, -1.45), 1.45);
-}
-
 function blindsUniform(raised) {
   const stack = ROOM.stack * raised;
   const bottom = ROOM.winBottom + raised * (ROOM.winTop - ROOM.winBottom - ROOM.stack);
@@ -74,7 +64,7 @@ export function computeLight({ date, place, condition, t, blinds }) {
     * moonRoom.behind * dark;
   const moonCol = [0.78, 0.88, 1].map((c) => c * moonDirect * ROOM.moonLevel);
   const useMoon = direct < 1e-3 && moonDirect > 1e-3;
-  const key = useMoon ? { dir: moonRoom.dir, col: moonCol, soft: 0.00465 * 2 } : { dir: sunRoom.dir, col: sunCol };
+  const key = useMoon ? { dir: moonRoom.dir, col: moonCol, soft: 0.00465 * ROOM.sunSoftness } : { dir: sunRoom.dir, col: sunCol };
 
   // Daylight from the sky, then twilight blues, then a dim night.
   const el = sun.elevation;
@@ -101,9 +91,6 @@ export function computeLight({ date, place, condition, t, blinds }) {
   const flashSky = scale([0.86, 0.92, 1], bolt.diffuse * 0.12 / exposure * 40);
 
   const keySoft = key.soft ?? 0.00465 * ROOM.sunSoftness * (sky.haze + 0.6 * (1 - shade) * sky.flicker * 6);
-  const toLamp = [ROOM.lamp[0] - ROOM.winX, ROOM.lamp[1] - 1.75, ROOM.lamp[2] - 1.6];
-  const lampDir = scale(toLamp, 1 / Math.hypot(...toLamp));
-  const tiltFor = direct > 1e-3 || useMoon ? key.dir : lampDir;
   const brightness = Math.min(target + luma(sunCol) * exposure * sunRoom.dir[2] * 0.15, 1);
 
   return {
@@ -111,7 +98,8 @@ export function computeLight({ date, place, condition, t, blinds }) {
     uniforms: {
       uWin: [ROOM.winX, ROOM.winBottom, ROOM.winTop, (ROOM.winNear + ROOM.winFar) / 2],
       uWinZ: [ROOM.winNear, ROOM.winFar],
-      uSlat: [ROOM.slatPitch, ROOM.slatWidth, slatTilt(tiltFor, blinds.open)],
+      // The slats keep the angle they are set to: only the panel turns them.
+      uSlat: [ROOM.slatPitch, ROOM.slatWidth, blinds.tilt * RAD],
       uBlind: blindsUniform(blinds.raised),
       uKeyDir: key.dir,
       uKeyCol: key.col,

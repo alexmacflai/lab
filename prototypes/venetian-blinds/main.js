@@ -20,8 +20,9 @@ const caption = document.querySelector('.caption');
 const live = { place: guessFromZone(browserTimeZone()), weather: null, fetched: false };
 const preview = { minutes: null, day: null, condition: null, placeKey: null, playing: false, hide: false };
 const presetWeather = {};
-// Blinds move towards the panel's setting: open is 0 shut to 1 fully open, raised is 0 down to 1 up.
-const blinds = { open: 0.5, raised: 0 };
+// Blinds move towards the panel's setting: tilt in degrees (0 is flat, ±80 shut either way),
+// raised from 0 down to 1 up.
+const blinds = { tilt: 8, raised: 0 };
 const blindsTarget = { ...blinds };
 let playFrom = 0;
 let dirty = true;
@@ -115,9 +116,9 @@ function moveBlinds(ms) {
   lastFrame = ms;
   const k = reducedMotion.matches ? 1 : 1 - Math.exp(-dt / BLINDS_EASE);
   let moving = false;
-  for (const key of ['open', 'raised']) {
+  for (const key of ['tilt', 'raised']) {
     const gap = blindsTarget[key] - blinds[key];
-    blinds[key] = Math.abs(gap) < 0.001 ? blindsTarget[key] : blinds[key] + gap * k;
+    blinds[key] = Math.abs(gap) < (key === 'tilt' ? 0.05 : 0.001) ? blindsTarget[key] : blinds[key] + gap * k;
     if (blinds[key] !== blindsTarget[key]) moving = true;
   }
   return moving;
