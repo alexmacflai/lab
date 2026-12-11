@@ -14,10 +14,10 @@ export const ROOM = {
   stack: 0.13,          // height of the slats folded at the top when the blinds are fully up
   sunSoftness: 2.6,     // the sun's disc, widened by the sky around it and the slats' curve
   sunCeiling: 36,       // high suns are eased below this height, so the light stays on the wall
-  lamp: [-8, 3.6, 6.5],  // a street light across the road and along a little, just above the window
+  lamp: [-8, 3.6, 2.8],  // a street light across the road, just above the window
   lampSoftness: 0.004,
   lampOn: [-1, -3.5],   // sun heights over which the street lights come on, after sunset
-  lampLevel: 0.085,
+  lampLevel: 0.13,
   moonLevel: 0.015,     // a full moon high in a clear sky
 };
 
