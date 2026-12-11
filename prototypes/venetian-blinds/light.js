@@ -14,10 +14,10 @@ export const ROOM = {
   stack: 0.13,          // height of the slats folded at the top when the blinds are fully up
   sunSoftness: 2.6,     // the sun's disc, widened by the sky around it and the slats' curve
   sunCeiling: 36,       // high suns are eased below this height, so the light stays on the wall
-  lamp: [-14, 3.1, 2.2], // a street light across the road, a little above the window
+  lamp: [-8, 3.6, 6.5],  // a street light across the road and along a little, just above the window
   lampSoftness: 0.004,
   lampOn: [-1, -3.5],   // sun heights over which the street lights come on, after sunset
-  lampLevel: 0.22,
+  lampLevel: 0.085,
   moonLevel: 0.015,     // a full moon high in a clear sky
 };
 
@@ -101,7 +101,9 @@ export function computeLight({ date, place, condition, t, blinds }) {
   const flashSky = scale([0.86, 0.92, 1], bolt.diffuse * 0.12 / exposure * 40);
 
   const keySoft = key.soft ?? 0.00465 * ROOM.sunSoftness * (sky.haze + 0.6 * (1 - shade) * sky.flicker * 6);
-  const tiltFor = direct > 1e-3 || useMoon ? key.dir : [-0.97, 0.12, 0.2];
+  const toLamp = [ROOM.lamp[0] - ROOM.winX, ROOM.lamp[1] - 1.75, ROOM.lamp[2] - 1.6];
+  const lampDir = scale(toLamp, 1 / Math.hypot(...toLamp));
+  const tiltFor = direct > 1e-3 || useMoon ? key.dir : lampDir;
   const brightness = Math.min(target + luma(sunCol) * exposure * sunRoom.dir[2] * 0.15, 1);
 
   return {

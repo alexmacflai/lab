@@ -5,7 +5,7 @@ import { computeLight, viewFor } from './light.js';
 import { CONDITIONS, conditionFromWeather } from './weather.js';
 import { locate, currentWeather, guessFromZone, browserTimeZone, zoneParts, zonedInstant } from './sources.js';
 import { createPanel, PLACES, clock } from './panel.js';
-import { moonPhaseName } from './sun.js';
+import { moonPhaseName, moonPosition } from './sun.js';
 
 const REDRAW_MS = 20000;   // the sun moves slowly: redraw a still sky every 20 s
 const DAY_SECONDS = 40;    // "Play a day" runs 24 hours in this many seconds
@@ -89,6 +89,21 @@ function partOfDay(minutes) {
   return 'night';
 }
 
+const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const CLOUDED = ['overcast', 'fog', 'rain', 'snow', 'storm'];
+
+// At night, say where the moon is: its phase, then where to look, or why it isn't there.
+function moonLine({ date, where }, sky, moon) {
+  const phase = moonPhaseName(moon.phase);
+  if (moon.elevation < 0) {
+    const later = moonPosition(new Date(date.getTime() + 3600000), where.lat, where.lon);
+    return `${phase}, ${later.elevation > moon.elevation ? 'not risen yet' : 'already set'}.`;
+  }
+  if (CLOUDED.includes(sky)) return `${phase}, behind the clouds.`;
+  const height = moon.elevation < 20 ? 'low ' : moon.elevation > 50 ? 'high ' : '';
+  return `${phase}, ${height}in the ${COMPASS[Math.round(moon.azimuth / 45) % 8]}.`;
+}
+
 function describe({ date, minutes, where }, sky) {
   const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: where.tz }).format(date);
   return `${weekday} ${partOfDay(minutes)} in ${where.city}, ${CONDITIONS[sky].label.toLowerCase()}`;
@@ -130,7 +145,8 @@ function frame(ms) {
   const [w, h] = renderer.resize(SCALE);
   renderer.draw({ ...light.uniforms, uRes: [w, h], uView: viewFor(w, h), uSeed: (ms % 1000) / 7 });
   document.body.classList.toggle('is-dark', light.brightness < 0.3);
-  caption.textContent = describe(m, sky.key);
+  caption.textContent = describe(m, sky.key)
+    + (light.sun.elevation < -6 ? `. ${moonLine(m, sky.key, light.moon)}` : '');
 
   const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: m.where.tz }).format(m.date);
   panel.sync({
