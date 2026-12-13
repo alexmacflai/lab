@@ -10,6 +10,7 @@ import { applyBrand } from './brand.js';
 import { createCords } from './cords.js';
 import { createVisitorControls } from './visitor.js';
 import './shop.js';
+import './nav.js';
 import { watchScroll, scrollState } from './scroll.js';
 
 const REDRAW_MS = 20000;   // the sun moves slowly: redraw a still sky every 20 s

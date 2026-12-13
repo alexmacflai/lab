@@ -28,7 +28,8 @@ export function watchScroll({ onStow }) {
     root.style.setProperty('--head-h', `${head().offsetHeight}px`);
     const body = shop.querySelector('.shop-body');
     const tile = shop.querySelector('.product-media');
-    const peek = parseFloat(getComputedStyle(body).paddingTop) + tile.offsetHeight * 0.5;
+    // On desktop the hero takes a little more of the screen; phones show more of the grid.
+    const peek = parseFloat(getComputedStyle(body).paddingTop) + tile.offsetHeight * (innerWidth >= 860 ? 0.36 : 0.5);
     const cords = top.querySelector('.logo').getBoundingClientRect().bottom + CORD_ROOM;
     const lowest = cords + hero.offsetHeight + parseFloat(getComputedStyle(hero).bottom);
     stage.style.setProperty('--stage', `${Math.max(innerHeight - peek, lowest)}px`);
