@@ -49,8 +49,9 @@
 .row input[type="range"] { width: 100%; accent-color: #2b2723; }
 .preview select { border-radius: 10px; background: #fff; width: 100%; }
 .buttons { display: flex; gap: 8px; }
-.buttons button { flex: 1; background: #fff; }
-.buttons button[aria-pressed="true"] { background: #2b2723; color: #fff; }
+.buttons button { flex: 1; }
+.preview .buttons button { background: #fff; }
+.preview .buttons button[aria-pressed="true"] { background: #2b2723; color: #fff; }
 .check { display: flex; gap: 8px; align-items: center; }
 .readout {
   margin: 0;
