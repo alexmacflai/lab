@@ -1,6 +1,65 @@
 {
   "prototypes": [
     {
+      "slug": "word-caliper",
+      "title": "Word caliper",
+      "description": "A dictionary entry for one word, measured with a caliper: set two jaws around any span of letters to read what it is.",
+      "date": "2026-12-15",
+      "listed": false,
+      "tags": [
+        "Pointer",
+        "Typography",
+        "Sound"
+      ],
+      "url": "prototypes/word-caliper/index.html",
+      "preview": "prototypes/word-caliper/preview.jpg"
+    },
+    {
+      "slug": "word-dial",
+      "title": "Word dial",
+      "description": "A dictionary entry for one word: hold it for a map of synonyms or antonyms, or tap a part to spin a dial of words that share it.",
+      "date": "2026-12-15",
+      "listed": false,
+      "tags": [
+        "Gesture",
+        "Pointer",
+        "Typography",
+        "Sound"
+      ],
+      "url": "prototypes/word-dial/index.html",
+      "preview": "prototypes/word-dial/preview.jpg"
+    },
+    {
+      "slug": "word-sonar",
+      "title": "Word sonar",
+      "description": "A dictionary entry for one word, with its related words as contacts on a sonar scope you steer by bearing and range.",
+      "date": "2026-12-15",
+      "listed": false,
+      "tags": [
+        "Pointer",
+        "Typography",
+        "Motion",
+        "Sound"
+      ],
+      "url": "prototypes/word-sonar/index.html",
+      "preview": "prototypes/word-sonar/preview.jpg"
+    },
+    {
+      "slug": "word-strata",
+      "title": "Word strata",
+      "description": "A dictionary entry for one word that you read in depth, focusing down through its letters, sound, parts, grammar, sense, origin and kin.",
+      "date": "2026-12-15",
+      "listed": false,
+      "tags": [
+        "Scroll",
+        "Gesture",
+        "Typography",
+        "Sound"
+      ],
+      "url": "prototypes/word-strata/index.html",
+      "preview": "prototypes/word-strata/preview.jpg"
+    },
+    {
       "slug": "venetian-blinds",
       "title": "Venetian blinds",
       "description": "An empty wall lit through venetian blinds, following the time and weather where the visitor is.",
