@@ -62,15 +62,14 @@
 
   word.addEventListener('pointermove', e => {
     if (g.press?.ring) { window.Radial.track(e.clientX, e.clientY); return; }
-    if (g.press?.scrub) { window.Scrub.at(e.clientX); return; }
     if (g.press?.drag) return;
     if (g.press && Math.hypot(e.clientX - g.press.x, e.clientY - g.press.y) > 10) {
-      /* in Pronounce, sideways scrubs through the sounds; up and down still changes level */
-      if (A.st.lens === 'pronounce' && Math.abs(e.clientX - g.press.x) > Math.abs(e.clientY - g.press.y)) { clearTimeout(g.press.hold); g.press.scrub = true; g.reset(); window.Scrub.at(e.clientX); return; }
       /* a drag, in any lens: sideways compares, up and down changes level */
-      clearTimeout(g.press.hold); g.press.drag = true; g.reset(); window.Gesture.start(g.press.x, g.press.y, e);
+      clearTimeout(g.press.hold); g.press.drag = true; g.reset(); window.Scrub.end(); window.Gesture.start(g.press.x, g.press.y, e);
       return;
     }
+    /* in Pronounce, a pointer moving over the word scrubs through its sounds, until a control opens */
+    if (A.st.lens === 'pronounce' && e.pointerType === 'mouse' && !g.press && !window.Radial.on) { window.Scrub.at(e.clientX); return; }
     aim(e.clientX, e.clientY);
   });
   word.addEventListener('pointerdown', e => {
@@ -88,18 +87,17 @@
     if (!p) return;
     clearTimeout(p.hold);
     if (p.ring) { window.Radial.release(e.clientX, e.clientY, true); return; }
-    if (p.scrub) { window.Scrub.end(); return; }
     if (p.drag) { window.Gesture.end(e); return; }
     if (window.Radial.on) return;
     click(e.clientX, e.clientY);
     if (e.pointerType !== 'mouse') g.reset();
   });
-  word.addEventListener('pointercancel', () => { clearTimeout(g.press?.hold); if (g.press?.drag) window.Gesture.cancel(); if (g.press?.scrub) window.Scrub.end(); g.press = null; g.reset(); });
-  word.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !g.press) g.reset(); });
+  word.addEventListener('pointercancel', () => { clearTimeout(g.press?.hold); if (g.press?.drag) window.Gesture.cancel(); g.press = null; g.reset(); });
+  word.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !g.press) g.reset(); window.Scrub.end(); });
   word.addEventListener('contextmenu', e => {
     e.preventDefault();
     if (g.press) { clearTimeout(g.press.hold); g.press.ring = true; }
-    g.reset(); window.Radial.open(e.clientX, e.clientY);
+    g.reset(); window.Scrub.end(); window.Radial.open(e.clientX, e.clientY);
   });
 
   function click(x, y) {

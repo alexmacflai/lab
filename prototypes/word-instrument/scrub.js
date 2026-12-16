@@ -1,5 +1,5 @@
-/* In Pronounce, drag along the word and each sound plays as the pointer crosses it: slowly, backwards,
-   or resting on one syllable. A thin line marks the place. */
+/* In Pronounce, move the pointer along the word and each sound plays as it crosses: slowly, backwards,
+   or resting on one syllable. A thin line marks the place. It stops when a drag or the ring of forms opens. */
 window.Scrub = (() => {
   const L = window.LEX, word = document.getElementById('word'), line = document.getElementById('play');
   let cur = -1;
