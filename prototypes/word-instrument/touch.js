@@ -25,27 +25,28 @@
     ink.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return { base, x: base - ink.measureText('x').actualBoundingBoxAscent };
   }
-  /* what sits under the pointer. In Define the body of the letters is split across the height of an x: its upper
-     fifth and everything above is the sound (nothing to light), its lower fifth and everything below is the
-     stem, and anywhere else is the pieces. */
+  /* what sits under the pointer. In Define the word has three bands inside its text box:
+     above the x-height is the sound (nothing to light), the x-height holds the pieces, and from the
+     baseline down is the stem. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
     const lens = A.st.lens;
     if (lens !== 'define' && lens !== 'dissect') return null;
     if (lens === 'define') {
-      const l = lines(), edge = (l.base - l.x) / 5, s = stemBox();
-      if (y < l.x + edge) return null;
-      if (y > l.base - edge && s && x >= s.left && x <= s.right) return 'stem';
+      const l = lines();
+      if (y < l.x) return null;
+      if (y > l.base) return stemBox() ? 'stem' : null;
     }
-    const p = parts().find(el => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
-    return p ? (p.dataset.hp || p.dataset.p) : null;
+    const all = parts(); if (!all.length) return null;
+    const p = all.find(el => x <= el.getBoundingClientRect().right) || all[all.length - 1];
+    return p.dataset.hp || p.dataset.p;
   }
   function light(t) {
     g.lit = t;
     parts().forEach(el => el.classList.toggle('lit', !!t && (el.dataset.hp || el.dataset.p) === t && A.st.lens === 'define'));
     const s = t === 'stem' && stemBox(), wr = $('wbox').getBoundingClientRect();
-    if (s) { stem.style.left = (s.left - wr.left) + 'px'; stem.style.width = (s.right - s.left) + 'px'; stem.style.top = (word.offsetHeight - parseFloat(getComputedStyle(word).paddingBottom) + 2) + 'px'; }
+    if (s) { stem.style.left = (s.left - wr.left) + 'px'; stem.style.width = (s.right - s.left) + 'px'; stem.style.top = (lines().base - wr.top + parseFloat(getComputedStyle(word).fontSize) * 0.2 + 2) + 'px'; }
     stem.classList.toggle('lit', !!s);
   }
   function aim(x, y) {
