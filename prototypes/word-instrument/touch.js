@@ -26,7 +26,7 @@
     return { base, x: base - ink.measureText('x').actualBoundingBoxAscent };
   }
   /* what sits under the pointer. In Define the body of the letters is split across the height of an x: its upper
-     third and everything above is the sound (nothing to light), its lower third and everything below is the
+     fifth and everything above is the sound (nothing to light), its lower fifth and everything below is the
      stem, and anywhere else is the pieces. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
@@ -34,9 +34,9 @@
     const lens = A.st.lens;
     if (lens !== 'define' && lens !== 'dissect') return null;
     if (lens === 'define') {
-      const l = lines(), third = (l.base - l.x) / 3, s = stemBox();
-      if (y < l.x + third) return null;
-      if (y > l.base - third && s && x >= s.left && x <= s.right) return 'stem';
+      const l = lines(), edge = (l.base - l.x) / 5, s = stemBox();
+      if (y < l.x + edge) return null;
+      if (y > l.base - edge && s && x >= s.left && x <= s.right) return 'stem';
     }
     const p = parts().find(el => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
     return p ? (p.dataset.hp || p.dataset.p) : null;
