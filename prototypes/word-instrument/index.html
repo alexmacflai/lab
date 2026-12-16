@@ -10,14 +10,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Word instrument</h1>
-  <button id="snd" type="button" aria-pressed="false">Mute</button>
-</header>
 <main id="main">
   <div id="head">
     <div id="row">
-      <div id="wbox"><div id="word" aria-live="polite"></div><div id="stem" aria-hidden="true"></div></div>
+      <div id="wbox"><div id="word" aria-live="polite"></div><div id="stem" aria-hidden="true"></div><div id="play" aria-hidden="true"></div></div>
       <div id="dial" role="slider" tabindex="0" aria-label="Lens"><div id="dreel"></div></div>
     </div>
     <div id="sub"></div>
@@ -34,6 +30,7 @@
 <script src="touch.js"></script>
 <script src="gesture.js"></script>
 <script src="radial.js"></script>
+<script src="scrub.js"></script>
 <script src="dial.js"></script>
 </body>
 </html>

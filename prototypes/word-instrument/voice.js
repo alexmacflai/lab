@@ -24,10 +24,10 @@ window.Voice = (() => {
   }
 
   /* phones: [[phoneme, syllable]], stress: stress per syllable (1 main, 2 secondary, 0 none). onSyl(i) fires as each syllable starts. */
-  function say(phones, stress, slow, onSyl) {
+  function say(phones, stress, slow, onSyl, free) {
     const g = window.Sound.graph();
-    if (!g || busy) return false;
-    const { ctx, out } = g, k = slow ? 1.9 : 1, t0 = ctx.currentTime + 0.05;
+    if (!g || (busy && !free)) return false;
+    const { ctx, out } = g, k = free ? 1.5 : slow ? 1.9 : 1, t0 = ctx.currentTime + 0.05;
     const total = phones.reduce((a, [p]) => a + (P[p]?.[1] || 80) * k, 0) / 1000 + 0.3;
     const buzz = ctx.createOscillator(), hiss = noiseNode(ctx, total), vg = ctx.createGain(), ng = ctx.createGain(), nf = ctx.createBiquadFilter();
     buzz.type = 'sawtooth'; nf.type = 'bandpass'; nf.Q.value = 2.2;
@@ -52,9 +52,12 @@ window.Voice = (() => {
     vg.gain.setTargetAtTime(0, t, 0.02); ng.gain.setTargetAtTime(0, t, 0.01);
     buzz.frequency.setTargetAtTime(88, t - 0.08, 0.05);
     buzz.start(t0); hiss.start(t0); buzz.stop(t + 0.2); hiss.stop(t + 0.2);
+    if (free) return true;
     busy = true;
     setTimeout(() => { busy = false; onSyl?.(-1); }, (t - ctx.currentTime + 0.1) * 1000);
     return true;
   }
-  return { say };
+  /* one sound on its own, for scrubbing; it may overlap the one before */
+  const one = (p, stress) => say([[p, 0]], [stress], false, null, true);
+  return { say, one };
 })();

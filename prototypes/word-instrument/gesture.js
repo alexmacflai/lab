@@ -18,7 +18,7 @@ window.Gesture = (() => {
       syn: L.synonyms.slice(0, 7).map(([w, c], i) => ({ w, at: c * LEVELS, id: 's' + i })),
       ant: L.antonyms.slice(0, 6).map(([w, c], i) => ({ w, at: -c * LEVELS, id: 'a' + i }))
     };
-    el.classList.add('on');
+    el.classList.add('on'); $('head').classList.add('ctl');
     o.style.left = x + 'px'; o.style.top = y + 'px';
     move(e);
   }
@@ -68,7 +68,7 @@ window.Gesture = (() => {
     if (A.st.lens === 'compare') A.paint(); else A.go('compare');
     setTimeout(() => document.querySelector(`[data-row="${word.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 260);
   }
-  function cancel() { g = null; el.classList.remove('on'); steps.innerHTML = ''; tip.style.display = 'none'; }
+  function cancel() { g = null; el.classList.remove('on'); $('head').classList.remove('ctl'); steps.innerHTML = ''; tip.style.display = 'none'; }
   addEventListener('pointermove', e => { if (g) move(e); });
   return { start, end, cancel, move };
 })();

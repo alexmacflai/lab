@@ -10,19 +10,20 @@ window.Radial = (() => {
     if (c) return;
     const pad = Math.min(190, innerWidth / 2);
     c = { x: Math.max(pad, Math.min(innerWidth - pad, x)), y: Math.max(R + 56, Math.min(innerHeight - R - 56, y)) };
-    aim = -1;
+    const cur = A.st.role;
+    aim = cur;
     el.innerHTML = `<div class="ring" style="left:${c.x}px;top:${c.y}px"><svg viewBox="${-R - 12} ${-R - 12} ${2 * R + 24} ${2 * R + 24}" width="${2 * R + 24}" height="${2 * R + 24}">` +
       `<circle r="${R}" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 ${(2 * Math.PI * R / 60 - 1).toFixed(3)}" transform="rotate(-90.4)"/>` +
       L.roles.map((_, i) => `<line x1="${Math.cos(angle(i)) * (R - 9)}" y1="${Math.sin(angle(i)) * (R - 9)}" x2="${Math.cos(angle(i)) * (R + 7)}" y2="${Math.sin(angle(i)) * (R + 7)}"/>`).join('') +
-      '<line class="needle" x1="0" y1="0" x2="0" y2="0"/></svg>' +
+      `<line class="needle" x1="0" y1="0" x2="${Math.cos(angle(cur)) * (R - 12)}" y2="${Math.sin(angle(cur)) * (R - 12)}"/></svg>` +
       L.roles.map((r, i) => {
         const cx = Math.cos(angle(i)), cy = Math.sin(angle(i)), side = Math.abs(cx) < 0.2 ? 'm' : cx > 0 ? 'r' : 'l';
         return `<button type="button" class="${side}${i === A.st.role ? ' cur' : ''}" style="left:${cx * (R + 18)}px;top:${cy * (R + 18)}px">${r.role}</button>`;
       }).join('') + '</div>';
-    el.classList.add('on');
+    el.classList.add('on'); document.getElementById('head').classList.add('ctl');
     S.tick(0.5);
   }
-  function close() { c = null; el.classList.remove('on'); el.innerHTML = ''; }
+  function close() { c = null; el.classList.remove('on'); document.getElementById('head').classList.remove('ctl'); el.innerHTML = ''; }
   /* which form the pointer leans towards, or -1 near the middle */
   function towards(x, y) {
     const dx = x - c.x, dy = y - c.y;
@@ -32,12 +33,13 @@ window.Radial = (() => {
   function track(x, y) {
     if (!c) return;
     const i = towards(x, y);
-    if (i === aim) return;
+    /* near the middle the needle keeps pointing where it was */
+    if (i < 0 || i === aim) return;
     aim = i;
     const nd = el.querySelector('.needle');
-    nd.setAttribute('x2', i < 0 ? 0 : Math.cos(angle(i)) * (R - 12)); nd.setAttribute('y2', i < 0 ? 0 : Math.sin(angle(i)) * (R - 12));
+    nd.setAttribute('x2', Math.cos(angle(i)) * (R - 12)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 12));
     el.querySelectorAll('button').forEach((b, k) => b.classList.toggle('aim', k === i));
-    if (i >= 0) S.tick(0.9 - i / 8);
+    S.tick(0.9 - i / 8);
   }
   /* let go or click: on a form, take it; in the middle, stay open; well outside, close */
   function release(x, y, stay) {

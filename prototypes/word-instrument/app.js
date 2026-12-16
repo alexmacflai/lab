@@ -141,11 +141,6 @@
     window.Voice.say(L.phones, stress, slow, i => { st.now = i; if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } });
   }
 
-  $('snd').addEventListener('click', e => {
-    S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
-    e.currentTarget.setAttribute('aria-pressed', !S.on);
-  });
   window.App = { st, order, go, paint, speak, setRole };
   paint();
 }
