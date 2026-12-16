@@ -2,7 +2,6 @@
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
   const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
   const st = { lens: 'define', role: 0, piece: 'spect', open: null, now: -1 };
-  try { const saved = localStorage.getItem('word-instrument-lens'); if (order.includes(saved)) st.lens = saved; } catch (e) {}
 
   function paint(fade) {
     const v = X[st.lens](st);
@@ -28,7 +27,6 @@
   function go(lens) {
     if (lens === st.lens) return;
     st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
-    try { localStorage.setItem('word-instrument-lens', lens); } catch (e) {}
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
     paint(true);
