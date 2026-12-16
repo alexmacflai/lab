@@ -20,7 +20,11 @@ Every lens is meant to be possible for any word from open data, although morphol
 
 ## How to use
 
-- Pick a lens in the bar at the bottom, swipe sideways on the content, or use the left and right arrow keys. The last lens is remembered.
+- Three ways to move between lenses are on trial, switched with A, B and C at the top:
+  - A: the word is the control. Tap it to step to the next lens. On desktop, hovering shows its pieces; click one to dissect it. Hold it to hear it pronounced.
+  - B: drag the tape on the right edge up or down, or tap a lens on it.
+  - C: drag the strip under the word sideways, or tap a lens on it.
+- The left and right arrow keys step through the lenses in every option. The last lens is remembered.
 - Compare: tap a word on the scale to read its meaning.
 - Transform: tap a role to see the word take it.
 - Dissect: tap a piece, in the word or in the row of pieces. One piece is always selected.

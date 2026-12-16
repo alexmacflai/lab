@@ -12,26 +12,24 @@
 <body>
 <header>
   <h1>Word instrument</h1>
+  <div id="opt" role="group" aria-label="Navigation option"><button type="button" data-o="a">A</button><button type="button" data-o="b">B</button><button type="button" data-o="c">C</button></div>
   <button id="snd" type="button" aria-pressed="false">Mute</button>
 </header>
 <main id="main">
   <div id="head">
     <div id="word" aria-live="polite"></div>
     <div id="sub"></div>
+    <button id="cap" type="button"></button>
+    <div id="tuner" aria-label="Lens"><div id="strip"></div></div>
   </div>
   <section id="lens" aria-live="polite"></section>
 </main>
-<nav id="bar" role="tablist" aria-label="Lenses">
-  <button role="tab" data-l="define" type="button"><b>Define</b><small>semantics</small></button>
-  <button role="tab" data-l="compare" type="button"><b>Compare</b><small>synonymy</small></button>
-  <button role="tab" data-l="transform" type="button"><b>Transform</b><small>grammar</small></button>
-  <button role="tab" data-l="dissect" type="button"><b>Dissect</b><small>morphology</small></button>
-  <button role="tab" data-l="pronounce" type="button"><b>Pronounce</b><small>phonology</small></button>
-</nav>
+<div id="tape" aria-label="Lens"><div id="reel"></div></div>
 <script src="sound.js"></script>
 <script src="lexicon.js"></script>
 <script src="voice.js"></script>
 <script src="lenses.js"></script>
 <script src="app.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

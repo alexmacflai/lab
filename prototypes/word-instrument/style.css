@@ -1,7 +1,7 @@
 :root{color-scheme:dark;--bg:#0b0b0a;--ink:#ecebe6;--mid:#8d8c86;--dim:#4f4e4a;--line:#2a2a28;--pre:#7ea6ff;--root:#ff7b47;--suf:#3fd3a4;--syn:#c2acff;--ant:#ff5f8d;--serif:'Instrument Serif',Georgia,serif;--text:'Newsreader',Georgia,serif;--sans:'Inter Tight',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 var(--sans);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:760px;margin:0 auto;overflow:hidden}
+body{position:relative;font:16px/1.5 var(--sans);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:760px;margin:0 auto;overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));border-top:1px solid var(--ink);padding-top:6px}
 h1{font:500 15px/1.2 var(--sans);margin:0}
 button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
@@ -61,11 +61,32 @@ h2:first-child{margin-top:4px}
 #word .syl-w.now sub{color:var(--ink)}
 #word .syl-w.rest{color:var(--dim)}
 .say button{min-width:96px}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ink);padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-nav button{border:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--mid);position:relative}
-nav b{font-weight:500;font-size:14px}
-nav small{font-size:12px;color:var(--dim)}
-nav button[aria-selected=true]{color:var(--ink)}
-nav button[aria-selected=true]::before{content:'';position:absolute;left:18%;right:18%;top:-1px;height:3px;background:var(--ink)}
-@media(max-width:380px){nav b{font-size:13px}.scale li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.axis{padding-left:calc(7.5em + 12px)}}
+@media(max-width:380px){.scale li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.axis{padding-left:calc(7.5em + 12px)}}
 @media(prefers-reduced-motion:reduce){#word,#lens{transition:none}}
+
+#opt{display:flex;margin-left:auto}
+#opt button{min-width:40px;padding:0;color:var(--dim);border-color:transparent}
+#opt button[aria-pressed=true]{color:var(--ink)}
+#cap,#tuner,#tape{display:none}
+/* A: the word is the control */
+.nav-a #word{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nav-a #cap{display:block;border:0;padding:0;min-height:32px;color:var(--mid);font-size:14px;text-align:left}
+@media(hover:hover){.nav-a #word:hover [data-hp]{color:var(--c)}}
+.nav-a #word.holding{opacity:.6;transition:opacity .45s}
+/* B: a depth tape on the right edge */
+.nav-b #tape{display:block;position:absolute;right:0;top:50%;width:108px;height:300px;transform:translateY(-50%);overflow:hidden;touch-action:none;cursor:ns-resize;-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.nav-b main{padding-right:116px}
+#reel{position:absolute;left:0;right:0;top:50%}
+#reel i{position:absolute;right:0;height:1px;background:var(--dim)}
+#reel em{position:absolute;right:28px;font:14px/1 var(--sans);font-style:normal;color:var(--mid);transform:translateY(-50%);white-space:nowrap}
+#reel em.on{color:var(--ink)}
+#tape::after{content:'';position:absolute;right:0;top:50%;width:22px;border-top:1px solid var(--ink)}
+/* C: a tuner strip under the word */
+.nav-c #tuner{display:block;position:relative;height:40px;margin-top:10px;overflow:hidden;touch-action:none;cursor:ew-resize;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+#strip{position:absolute;left:50%;top:0;height:100%}
+#strip span{position:absolute;top:8px;transform:translateX(-50%);font-size:15px;color:var(--dim);white-space:nowrap}
+#strip span.on{color:var(--ink)}
+#strip i{position:absolute;bottom:0;width:1px;height:5px;background:var(--dim)}
+#tuner::after{content:'';position:absolute;left:50%;bottom:0;height:10px;border-left:1px solid var(--ink)}
+#reel,#strip{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){#reel,#strip{transition:none}}

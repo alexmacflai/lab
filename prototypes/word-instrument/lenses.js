@@ -4,9 +4,12 @@ window.Lenses = (() => {
   const colour = { intro: 'var(--pre)', spect: 'var(--root)', ion: 'var(--suf)' };
   const res = { intro: /^intro/, spect: /s?p(?:ect|ec|ic|is)/, ion: /ion$/ };
 
+  /* the plain word, split into its pieces so a pointer can find them */
+  const plain = () => L.morphemes.map(x => `<span data-hp="${x.id}" style="--c:${colour[x.id]}">${W.slice(x.a, x.b + 1)}</span>`).join('');
+
   function define() {
     return {
-      word: W, sub: '',
+      word: plain(), sub: '',
       body: L.senses.map((s, i) => `<p class="sense"><span>${i + 1}</span>${s}</p>`).join('') +
         `<p class="ex">${L.example}</p><h2>Often used as</h2><div class="phr">${L.collocations.map(c => `<span>${c}</span>`).join('')}</div>`
     };
@@ -20,7 +23,7 @@ window.Lenses = (() => {
       return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}"><span class="w">${w}</span><div class="bar"><s style="${pos};background:${col}"></s></div><span class="g">${g}</span></li>`;
     };
     return {
-      word: W, sub: '',
+      word: plain(), sub: '',
       body: '<div class="axis"><span>Opposite meaning</span><span>Same meaning</span></div><ul class="scale">' +
         L.synonyms.slice(0, 7).map((r, i) => row(r, 1, i)).join('') + L.antonyms.slice(0, 6).map((r, i) => row(r, -1, i)).join('') + '</ul>'
     };
