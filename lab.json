@@ -16,6 +16,20 @@
       "preview": "prototypes/word-bench/preview.jpg"
     },
     {
+      "slug": "word-instrument",
+      "title": "Word instrument",
+      "description": "A dictionary entry for one word, read through four lenses: define it, transform it, dissect it and pronounce it.",
+      "date": "2026-12-16",
+      "listed": false,
+      "tags": [
+        "Typography",
+        "Pointer",
+        "Sound"
+      ],
+      "url": "prototypes/word-instrument/index.html",
+      "preview": "prototypes/word-instrument/preview.jpg"
+    },
+    {
       "slug": "word-caliper",
       "title": "Word caliper",
       "description": "A dictionary entry for one word, measured with a caliper: set two jaws around any span of letters to read what it is.",

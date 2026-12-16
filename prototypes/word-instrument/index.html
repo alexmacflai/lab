@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word instrument</title>
+<meta name="claude:search" content="A one-word dictionary entry for introspection, read through four lenses: Define (meaning, examples, phrases, nearest and opposite words), Transform (the word as verb, adjective and adverb), Dissect (prefix, root and suffix, with their families) and Pronounce (syllables, stress, rhymes and spoken audio). Dark, austere and instrument-like, with colour for each piece of the word and tiny ticking sounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Word instrument</h1>
+  <button id="snd" type="button" aria-pressed="false">Mute</button>
+</header>
+<main id="main">
+  <div id="head">
+    <div id="word" aria-live="polite"></div>
+    <div id="sub"></div>
+  </div>
+  <section id="lens" aria-live="polite"></section>
+</main>
+<nav id="bar" role="tablist" aria-label="Lenses">
+  <button role="tab" data-l="define" type="button"><b>Define</b><small>semantics</small></button>
+  <button role="tab" data-l="transform" type="button"><b>Transform</b><small>grammar</small></button>
+  <button role="tab" data-l="dissect" type="button"><b>Dissect</b><small>morphology</small></button>
+  <button role="tab" data-l="pronounce" type="button"><b>Pronounce</b><small>phonology</small></button>
+</nav>
+<script src="sound.js"></script>
+<script src="lexicon.js"></script>
+<script src="lenses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
