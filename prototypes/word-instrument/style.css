@@ -64,29 +64,25 @@ h2:first-child{margin-top:4px}
 @media(max-width:380px){.scale li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.axis{padding-left:calc(7.5em + 12px)}}
 @media(prefers-reduced-motion:reduce){#word,#lens{transition:none}}
 
-#opt{display:flex;margin-left:auto}
-#opt button{min-width:40px;padding:0;color:var(--dim);border-color:transparent}
-#opt button[aria-pressed=true]{color:var(--ink)}
-#cap,#tuner,#tape{display:none}
-/* A: the word is the control */
-.nav-a #word{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.nav-a #cap{display:block;border:0;padding:0;min-height:32px;color:var(--mid);font-size:14px;text-align:left}
-@media(hover:hover){.nav-a #word:hover [data-hp]{color:var(--c)}}
-.nav-a #word.holding{opacity:.6;transition:opacity .45s}
-/* B: a depth tape on the right edge */
-.nav-b #tape{display:block;position:absolute;right:0;top:50%;width:108px;height:300px;transform:translateY(-50%);overflow:hidden;touch-action:none;cursor:ns-resize;-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
-.nav-b main{padding-right:116px}
-#reel{position:absolute;left:0;right:0;top:50%}
-#reel i{position:absolute;right:0;height:1px;background:var(--dim)}
-#reel em{position:absolute;right:28px;font:14px/1 var(--sans);font-style:normal;color:var(--mid);transform:translateY(-50%);white-space:nowrap}
-#reel em.on{color:var(--ink)}
-#tape::after{content:'';position:absolute;right:0;top:50%;width:22px;border-top:1px solid var(--ink)}
-/* C: a tuner strip under the word */
-.nav-c #tuner{display:block;position:relative;height:40px;margin-top:10px;overflow:hidden;touch-action:none;cursor:ew-resize;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
-#strip{position:absolute;left:50%;top:0;height:100%}
-#strip span{position:absolute;top:8px;transform:translateX(-50%);font-size:15px;color:var(--dim);white-space:nowrap}
-#strip span.on{color:var(--ink)}
-#strip i{position:absolute;bottom:0;width:1px;height:5px;background:var(--dim)}
-#tuner::after{content:'';position:absolute;left:50%;bottom:0;height:10px;border-left:1px solid var(--ink)}
-#reel,#strip{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-@media(prefers-reduced-motion:reduce){#reel,#strip{transition:none}}
+#row{display:flex;align-items:center;gap:14px}
+#wbox{position:relative;flex:1}
+#word{font-size:clamp(40px,10.4vw,92px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;display:inline-block}
+#word [data-hp]{transition:color .18s}
+#word [data-hp].lit{color:var(--c)}
+#stem{position:absolute;left:0;height:2px;background:var(--ink);opacity:0;transition:opacity .18s;pointer-events:none}
+#stem.lit{opacity:1}
+#dial{flex:none;width:92px;height:66px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize}
+#dreel{position:absolute;left:0;right:0;top:50%;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#dreel span{position:absolute;left:0;right:0;height:22px;line-height:22px;transform:translateY(-50%);font-size:14px;color:var(--mid);opacity:0;transition:opacity .22s}
+#dreel span.near{opacity:.32}
+#dreel span.on{opacity:1;color:var(--ink)}
+.scale li.hit .w{color:var(--syn)}
+.scale li.hit.ant .w{color:var(--ant)}
+#gest{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#gest.on{display:block}
+#gest .o{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:1px solid var(--ink);border-radius:50%}
+#gest .ln{position:absolute;height:1px;background:var(--ink)}
+#gest .steps i{position:absolute;width:1px;height:11px;margin-top:-5px;background:var(--ink)}
+#gest .tip{position:absolute;transform:translate(-50%,-150%);font:22px/1 var(--serif);white-space:nowrap;background:var(--bg);padding:4px 6px}
+#gest .tip small{display:block;font:12px/1.4 var(--sans);color:var(--mid);text-align:center}
+@media(prefers-reduced-motion:reduce){#dreel,#dreel span,#stem{transition:none}}

@@ -12,24 +12,26 @@
 <body>
 <header>
   <h1>Word instrument</h1>
-  <div id="opt" role="group" aria-label="Navigation option"><button type="button" data-o="a">A</button><button type="button" data-o="b">B</button><button type="button" data-o="c">C</button></div>
   <button id="snd" type="button" aria-pressed="false">Mute</button>
 </header>
 <main id="main">
   <div id="head">
-    <div id="word" aria-live="polite"></div>
+    <div id="row">
+      <div id="wbox"><div id="word" aria-live="polite"></div><div id="stem" aria-hidden="true"></div></div>
+      <div id="dial" role="slider" tabindex="0" aria-label="Lens"><div id="dreel"></div></div>
+    </div>
     <div id="sub"></div>
-    <button id="cap" type="button"></button>
-    <div id="tuner" aria-label="Lens"><div id="strip"></div></div>
   </div>
   <section id="lens" aria-live="polite"></section>
 </main>
-<div id="tape" aria-label="Lens"><div id="reel"></div></div>
+<div id="gest" aria-hidden="true"><i class="o"></i><i class="ln"></i><div class="steps"></div><span class="tip"></span></div>
 <script src="sound.js"></script>
 <script src="lexicon.js"></script>
 <script src="voice.js"></script>
 <script src="lenses.js"></script>
 <script src="app.js"></script>
-<script src="nav.js"></script>
+<script src="touch.js"></script>
+<script src="gesture.js"></script>
+<script src="dial.js"></script>
 </body>
 </html>

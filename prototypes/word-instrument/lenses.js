@@ -20,7 +20,7 @@ window.Lenses = (() => {
       const pct = (c * 50).toFixed(1), col = side > 0 ? 'var(--syn)' : 'var(--ant)';
       const pos = side > 0 ? `left:50%;width:${pct}%` : `right:50%;width:${pct}%`;
       const id = (side > 0 ? 's' : 'a') + i;
-      return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}"><span class="w">${w}</span><div class="bar"><s style="${pos};background:${col}"></s></div><span class="g">${g}</span></li>`;
+      return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${pos};background:${col}"></s></div><span class="g">${g}</span></li>`;
     };
     return {
       word: plain(), sub: '',

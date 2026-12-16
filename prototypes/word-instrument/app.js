@@ -27,7 +27,7 @@
 
   function go(lens) {
     if (lens === st.lens) return;
-    st.lens = lens; st.open = null;
+    st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     try { localStorage.setItem('word-instrument-lens', lens); } catch (e) {}
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
@@ -41,10 +41,10 @@
 
   $('main').addEventListener('click', e => {
     const row = e.target.closest('[data-row]'), role = e.target.closest('[data-role]');
-    const piece = e.target.closest('[data-piece], [data-p]'), say = e.target.closest('[data-say]');
+    const piece = e.target.closest('[data-piece]'), say = e.target.closest('[data-say]');
     if (row) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role && +role.dataset.role !== st.role) { st.role = +role.dataset.role; S.detent(1 - st.role / 4); paint(); }
-    if (piece && !e.defaultPrevented) { const id = piece.dataset.piece || piece.dataset.p; if (id !== st.piece) { st.piece = id; S.lock(0.5); paint(); } }
+    if (piece) { const id = piece.dataset.piece || piece.dataset.p; if (id !== st.piece) { st.piece = id; S.lock(0.5); paint(); } }
     if (say) speak(say.dataset.say === '1');
   });
 
