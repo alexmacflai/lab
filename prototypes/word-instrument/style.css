@@ -14,7 +14,9 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 max(18px,env(s
 #word .end{color:var(--suf)}
 #word [data-p]{cursor:pointer;transition:opacity .2s}
 #word [data-p].off{opacity:.3}
-#sub{margin-top:6px;color:var(--mid);font-size:14px;font-variant-numeric:tabular-nums;min-height:21px}
+#sub{margin-top:6px;color:var(--mid);font-size:14px;font-variant-numeric:tabular-nums}
+#sub:empty{display:none}
+#head.ipa{padding-bottom:40px}
 #lens{padding-top:16px;transition:opacity .14s}
 #lens.out{opacity:0}
 h2{font:500 13px/1.2 var(--sans);color:var(--mid);margin:26px 0 10px}
@@ -53,9 +55,11 @@ h2:first-child{margin-top:4px}
 .fam>i{grid-column:1/-1;font:italic 15px/1.35 var(--text);color:var(--dim);text-align:center;padding-bottom:6px}
 .note{font:16px/1.45 var(--text);color:var(--mid);margin:14px 0 0}
 .say{display:flex;gap:8px;margin:4px 0 18px}
-#word .syl-w{display:inline-block;transition:color .08s}
+#word .syl-w{display:inline-block;position:relative;transition:color .08s}
+#word .base{display:inline-block;width:0;height:0}
+#word .syl-w sub{position:absolute;left:0;right:0;text-align:center;font:14px/1.8 var(--sans);color:var(--mid)}
+#word .syl-w.now sub{color:var(--ink)}
 #word .syl-w.rest{color:var(--dim)}
-.plain{font:18px/1.5 var(--text);color:var(--mid);margin:0;max-width:30em}
 .say button{min-width:96px}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ink);padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 nav button{border:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--mid);position:relative}

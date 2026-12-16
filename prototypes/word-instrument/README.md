@@ -13,8 +13,8 @@ The definitive version of the one-word dictionary explorations, for *introspecti
 - **Define** (semantics): its senses, an example and common phrases.
 - **Compare** (synonymy): the nearest and opposite words on a scale from opposite to same.
 - **Transform** (grammar): the same word as noun, verb, adjective and adverb. The word itself changes ending.
-- **Dissect** (morphology): its prefix, root and suffix in colour. Pick one to line up the words that share it, with the root's origin.
-- **Pronounce** (phonology): the syllables sized by their stress, and the word spoken by a small 1970s-style formant synthesiser that reads phonemes, so it would work for any word with a pronunciation. Each syllable lights up as it is spoken.
+- **Dissect** (morphology): its prefix, root and suffix in colour, each with its kind and meaning. Pick one to line up the words that share it.
+- **Pronounce** (phonology): the syllables sized by their stress, each with its sounds underneath, and the word spoken by a small 1970s-style formant synthesiser that reads phonemes, so it would work for any word with a pronunciation. Each syllable lights up as it is spoken.
 
 Every lens is meant to be possible for any word from open data, although morphology is patchier than the rest.
 

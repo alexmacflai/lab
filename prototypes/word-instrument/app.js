@@ -8,7 +8,7 @@
   function paint(fade) {
     const v = X[st.lens](st);
     const apply = () => {
-      $('word').innerHTML = v.word; $('sub').textContent = v.sub; $('lens').innerHTML = v.body;
+      $('word').innerHTML = v.word; $('sub').textContent = v.sub; $('head').classList.toggle('ipa', st.lens === 'pronounce'); alignIpa(); $('lens').innerHTML = v.body;
       $('word').classList.remove('out'); $('lens').classList.remove('out');
     };
     tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.l === st.lens));
@@ -16,6 +16,16 @@
     $('word').classList.add('out'); $('lens').classList.add('out');
     setTimeout(apply, 140);
   }
+  /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */
+  function alignIpa() {
+    const base = $('word').querySelector('.base');
+    if (!base) return;
+    const y = base.getBoundingClientRect().bottom;
+    $('word').querySelectorAll('.syl-w').forEach(s => { s.querySelector('sub').style.top = (y - s.getBoundingClientRect().top + 8) + 'px'; });
+  }
+  addEventListener('resize', alignIpa);
+  document.fonts?.ready.then(alignIpa);
+
   function go(lens) {
     if (lens === st.lens) return;
     st.lens = lens; st.open = null;
@@ -42,7 +52,7 @@
 
   function speak(slow) {
     const stress = L.syllables.map(x => x.stress);
-    window.Voice.say(L.phones, stress, slow, i => { st.now = i; if (st.lens === 'pronounce') $('word').innerHTML = X.pronounce(st).word; });
+    window.Voice.say(L.phones, stress, slow, i => { st.now = i; if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } });
   }
 
   /* swipe sideways on the content to change lens */
