@@ -1,6 +1,21 @@
 {
   "prototypes": [
     {
+      "slug": "word-bench",
+      "title": "Word bench",
+      "description": "A dictionary entry for one word, explored like an instrument: pull down through its layers, measure its parts and sound out its meaning.",
+      "date": "2026-12-16",
+      "listed": false,
+      "tags": [
+        "Gesture",
+        "Pointer",
+        "Typography",
+        "Sound"
+      ],
+      "url": "prototypes/word-bench/index.html",
+      "preview": "prototypes/word-bench/preview.jpg"
+    },
+    {
       "slug": "word-caliper",
       "title": "Word caliper",
       "description": "A dictionary entry for one word, measured with a caliper: set two jaws around any span of letters to read what it is.",

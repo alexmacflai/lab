@@ -7,18 +7,41 @@ window.Sound = (() => {
   sw.innerHTML = '<input type="checkbox" switch tabindex="-1">';
   document.addEventListener('DOMContentLoaded', () => document.body.append(sw));
 
+  /* A silent looping clip puts iOS in playback mode, so the ringer switch doesn't mute Web Audio. */
+  let keeper = null;
+  function silentClip() {
+    const n = 4410, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+    b.setUint16(22, 1, true); b.setUint32(24, 44100, true); b.setUint32(28, 88200, true); b.setUint16(32, 2, true);
+    b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+    const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+    a.loop = true; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny');
+    return a;
+  }
+
   function wake() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC();
       out = ctx.createGain();
-      out.gain.value = 0.55;
+      out.gain.value = 0.6;
       out.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
+      const s = ctx.createBufferSource();
+      s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      s.connect(ctx.destination); s.start(0);
+    }
+    if (!keeper && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
+      keeper = silentClip();
+      keeper.play().catch(() => { keeper = null; });
+    }
   }
-  ['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && on) ctx.resume().catch(() => {}); });
 
   function haptic(ms) {
     const now = performance.now();
@@ -58,7 +81,7 @@ window.Sound = (() => {
     s.stop(t + dur + 0.01);
   }
 
-  const ready = () => on && ctx && ctx.state === 'running';
+  const ready = () => on && ctx && ctx.state !== 'closed';
   const api = {
     /* a detent: one step of a dial or ruler. p shifts the pitch, 0..1 */
     tick(p = 0.5) {

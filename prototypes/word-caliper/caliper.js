@@ -76,8 +76,8 @@
 
   $('snd').addEventListener('click', e => {
     S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Sound on' : 'Sound off';
-    e.currentTarget.setAttribute('aria-pressed', S.on);
+    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
+    e.currentTarget.setAttribute('aria-pressed', !S.on);
   });
 
   lastUnit = a + '-' + b;
