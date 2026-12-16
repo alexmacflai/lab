@@ -30,7 +30,9 @@
      baseline down is the stem. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
-    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+    /* the letters' own boxes are taller than the line, so the bands have no top or bottom edge of their own:
+       wherever the pointer still touches the word, it is in the top or the bottom band */
+    if (x < r.left || x > r.right) return null;
     const lens = A.st.lens;
     if (lens !== 'define' && lens !== 'dissect') return null;
     if (lens === 'define') {
