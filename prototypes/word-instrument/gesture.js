@@ -1,49 +1,74 @@
-/* Drag sideways on the word to compare: right towards the same meaning, left towards the opposite.
-   Each step on the line is one of three levels a side. Let go past a step to open Compare there. */
+/* Drag on the word, in any lens. Sideways compares: right towards the same meaning, left towards the opposite,
+   three levels a side, and the line leans a little with the pointer. Push towards upright and the control
+   turns into the levels: up zooms out, down zooms in, one step a lens. Let go past a step to go there. */
 window.Gesture = (() => {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
   const el = $('gest'), ln = el.querySelector('.ln'), o = el.querySelector('.o'), steps = el.querySelector('.steps'), tip = el.querySelector('.tip');
-  const STEP = 44, LEVELS = 3, STRAY = 40;
-  const syn = L.synonyms.slice(0, 7).map(([w, c], i) => ({ w, at: c * LEVELS, id: 's' + i }));
-  const ant = L.antonyms.slice(0, 6).map(([w, c], i) => ({ w, at: -c * LEVELS, id: 'a' + i }));
-  const names = ['', 'loosely', 'closely', 'nearly'];
+  const STEP = 44, LEVELS = 3, LEAN = 10 * Math.PI / 180, DEG = 180 / Math.PI;
+  const names = ['', 'loosely', 'closely', 'nearly'], lenses = { compare: 'Compare', define: 'Define', transform: 'Transform', dissect: 'Dissect', pronounce: 'Pronounce' };
   let g = null;
 
   function nearest(pos) {
-    const list = pos >= 0 ? syn : ant;
+    const list = pos >= 0 ? g.syn : g.ant;
     return list.reduce((a, b) => (Math.abs(b.at - pos) < Math.abs(a.at - pos) ? b : a));
   }
   function start(x, y, e) {
-    g = { x, y, level: 0, word: null };
+    g = {
+      x, y, mode: null, level: 0, word: null, at: A.order.indexOf(A.st.lens),
+      syn: L.synonyms.slice(0, 7).map(([w, c], i) => ({ w, at: c * LEVELS, id: 's' + i })),
+      ant: L.antonyms.slice(0, 6).map(([w, c], i) => ({ w, at: -c * LEVELS, id: 'a' + i }))
+    };
     el.classList.add('on');
     o.style.left = x + 'px'; o.style.top = y + 'px';
     move(e);
   }
   function move(e) {
     if (!g) return;
-    if (Math.abs(e.clientY - g.y) > STRAY) { cancel(); S.dull(); return; }
-    const dx = e.clientX - g.x, pos = Math.max(-LEVELS - 0.4, Math.min(LEVELS + 0.4, dx / STEP));
-    const level = Math.trunc(pos), side = dx >= 0 ? 'var(--syn)' : 'var(--ant)';
-    ln.style.left = Math.min(g.x, e.clientX) + 'px'; ln.style.top = g.y + 'px'; ln.style.width = Math.abs(dx) + 'px'; ln.style.background = side;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y, far = Math.hypot(dx, dy) > 24, ang = Math.atan2(Math.abs(dy), Math.abs(dx)) * DEG;
+    const mode = !g.mode ? (ang < 45 ? 'h' : 'v') : far && g.mode === 'h' && ang > 52 ? 'v' : far && g.mode === 'v' && ang < 38 ? 'h' : g.mode;
+    if (mode !== g.mode) { if (g.mode) S.tick(0.4); g.mode = mode; g.level = 0; g.word = null; }
+    ln.style.left = g.x + 'px'; ln.style.top = g.y + 'px';
+    (mode === 'h' ? across : along)(dx, dy);
+  }
+  /* sideways: the meanings */
+  function across(dx, dy) {
+    const dir = dx >= 0 ? 1 : -1, lean = Math.max(-LEAN, Math.min(LEAN, Math.atan2(dy, Math.abs(dx) || 1)));
+    const pos = Math.max(-LEVELS - 0.4, Math.min(LEVELS + 0.4, dx / STEP)), level = Math.trunc(pos), side = dx >= 0 ? 'var(--syn)' : 'var(--ant)';
+    const turn = dir > 0 ? lean : Math.PI - lean, at = k => [g.x + dir * k, g.y + Math.tan(lean) * k];
+    ln.style.width = (Math.abs(dx) / Math.cos(lean)) + 'px'; ln.style.transform = `rotate(${turn}rad)`; ln.style.background = side;
     if (level !== g.level) { g.level = level; S.detent(0.5 + level / 6); }
-    steps.innerHTML = [...Array(Math.abs(level))].map((_, i) => `<i style="left:${g.x + Math.sign(dx) * (i + 1) * STEP}px;top:${g.y}px;background:${side}"></i>`).join('');
+    steps.innerHTML = [...Array(Math.abs(level))].map((_, i) => { const [x, y] = at((i + 1) * STEP); return `<i style="left:${x}px;top:${y}px;background:${side};transform:rotate(${dir * lean}rad)"></i>`; }).join('');
     const near = Math.abs(pos) >= 0.3 ? nearest(pos) : null;
     if (near && near !== g.word) S.tick(0.8);
     g.word = near;
-    tip.style.left = e.clientX + 'px'; tip.style.top = g.y + 'px';
+    const [tx, ty] = at(Math.abs(dx));
+    tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
     tip.style.display = near ? 'block' : 'none';
     if (near) tip.innerHTML = `<span style="color:${side}">${near.w}</span><small>${level ? `${names[Math.abs(level)]} ${dx > 0 ? 'the same' : 'the opposite'}` : ''}</small>`;
   }
-  function end() {
-    const done = g && g.level !== 0 && g.word;
-    const hit = done && g.word.id;
-    cancel();
-    if (!hit) return;
-    A.st.open = hit; A.st.hit = hit;
-    A.go('compare');
-    setTimeout(() => document.querySelector(`[data-row="${hit}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 260);
+  /* upright: the levels, with a step for each lens above and below this one */
+  function along(dx, dy) {
+    const lo = -g.at, hi = A.order.length - 1 - g.at, pos = Math.max(lo - 0.3, Math.min(hi + 0.3, dy / STEP)), level = Math.trunc(pos);
+    ln.style.width = Math.abs(pos * STEP) + 'px'; ln.style.transform = `rotate(${pos >= 0 ? 90 : -90}deg)`; ln.style.background = 'var(--ink)';
+    if (level !== g.level) { g.level = level; S.detent(0.9 - (g.at + level) / 6); }
+    tip.style.display = 'none';
+    steps.innerHTML = A.order.map((l, i) => {
+      const k = i - g.at;
+      return k ? `<b class="${k === level ? 'on' : ''}" style="left:${g.x}px;top:${g.y + k * STEP}px">${lenses[l]}</b>` : '';
+    }).join('');
   }
-  function cancel() { g = null; el.classList.remove('on'); steps.innerHTML = ''; }
+  function end() {
+    if (!g) return;
+    const { mode, level, word, at } = g;
+    cancel();
+    if (!level) return;
+    if (mode === 'v') { A.go(A.order[at + level]); return; }
+    if (!word) return;
+    A.st.open = word.id; A.st.hit = word.id;
+    if (A.st.lens === 'compare') A.paint(); else A.go('compare');
+    setTimeout(() => document.querySelector(`[data-row="${word.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 260);
+  }
+  function cancel() { g = null; el.classList.remove('on'); steps.innerHTML = ''; tip.style.display = 'none'; }
   addEventListener('pointermove', e => { if (g) move(e); });
   return { start, end, cancel, move };
 })();

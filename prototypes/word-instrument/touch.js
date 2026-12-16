@@ -3,7 +3,7 @@
    From any other lens, a click on the word returns to Define. In Dissect, a click picks a piece; on the picked one, Define. */
 {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
-  const word = $('word'), stem = $('stem'), DWELL = 280;
+  const word = $('word'), stem = $('stem'), DWELL = 280, HOLD = 700;
   const g = { cand: null, lit: null, timer: 0, press: null };
   window.Touch = g;
 
@@ -61,9 +61,11 @@
   g.reset = () => { clearTimeout(g.timer); g.cand = null; light(null); };
 
   word.addEventListener('pointermove', e => {
+    if (g.press?.ring) { window.Radial.track(e.clientX, e.clientY); return; }
     if (g.press?.drag) return;
     if (g.press && Math.hypot(e.clientX - g.press.x, e.clientY - g.press.y) > 10) {
-      if (A.st.lens === 'define' && Math.abs(e.clientX - g.press.x) > Math.abs(e.clientY - g.press.y) * 1.5) { g.press.drag = true; g.reset(); window.Gesture.start(g.press.x, g.press.y, e); }
+      /* a drag, in any lens: sideways compares, up and down changes level */
+      clearTimeout(g.press.hold); g.press.drag = true; g.reset(); window.Gesture.start(g.press.x, g.press.y, e);
       return;
     }
     aim(e.clientX, e.clientY);
@@ -71,19 +73,30 @@
   word.addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     word.setPointerCapture(e.pointerId);
-    g.press = { x: e.clientX, y: e.clientY };
-    if (e.pointerType !== 'mouse') { g.cand = undefined; aim(e.clientX, e.clientY); }
+    const p = g.press = { x: e.clientX, y: e.clientY };
+    if (e.pointerType !== 'mouse') {
+      g.cand = undefined; aim(e.clientX, e.clientY);
+      /* a finger has no right button: a long press opens the ring of forms instead */
+      p.hold = setTimeout(() => { if (g.press === p && !p.drag) { p.ring = true; g.reset(); window.Radial.open(p.x, p.y); } }, HOLD);
+    }
   });
   word.addEventListener('pointerup', e => {
     const p = g.press; g.press = null;
     if (!p) return;
+    clearTimeout(p.hold);
+    if (p.ring) { window.Radial.release(e.clientX, e.clientY, true); return; }
     if (p.drag) { window.Gesture.end(e); return; }
+    if (window.Radial.on) return;
     click(e.clientX, e.clientY);
     if (e.pointerType !== 'mouse') g.reset();
   });
-  word.addEventListener('pointercancel', () => { if (g.press?.drag) window.Gesture.cancel(); g.press = null; g.reset(); });
+  word.addEventListener('pointercancel', () => { clearTimeout(g.press?.hold); if (g.press?.drag) window.Gesture.cancel(); g.press = null; g.reset(); });
   word.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !g.press) g.reset(); });
-  word.addEventListener('contextmenu', e => e.preventDefault());
+  word.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (g.press) { clearTimeout(g.press.hold); g.press.ring = true; }
+    g.reset(); window.Radial.open(e.clientX, e.clientY);
+  });
 
   function click(x, y) {
     const lens = A.st.lens, lit = g.lit;
