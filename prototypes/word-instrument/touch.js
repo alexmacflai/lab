@@ -25,17 +25,18 @@
     ink.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return { base, x: base - ink.measureText('x').actualBoundingBoxAscent };
   }
-  /* what sits under the pointer. In Define the word has three bands: above the x-height is the sound (nothing
-     to light), the x-height holds the pieces, and below the baseline is the stem. */
+  /* what sits under the pointer. In Define the body of the letters is split across the height of an x: its upper
+     third and everything above is the sound (nothing to light), its lower third and everything below is the
+     stem, and anywhere else is the pieces. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
     const lens = A.st.lens;
     if (lens !== 'define' && lens !== 'dissect') return null;
     if (lens === 'define') {
-      const l = lines();
-      if (y < l.x) return null;
-      if (y > l.base) { const s = stemBox(); return s && x >= s.left && x <= s.right ? 'stem' : null; }
+      const l = lines(), third = (l.base - l.x) / 3, s = stemBox();
+      if (y < l.x + third) return null;
+      if (y > l.base - third && s && x >= s.left && x <= s.right) return 'stem';
     }
     const p = parts().find(el => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
     return p ? (p.dataset.hp || p.dataset.p) : null;
