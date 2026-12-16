@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word bench</title>
+<meta name="claude:search" content="A one-word dictionary entry for introspection, explored like an instrument. Pull a depth tape down through five layers: entry, sound, parts, sense and origin. On the parts layer, measure the word with caliper jaws to open a dial of words that share a prefix, root or suffix. On the sense layer, hold the word for a sonar field of synonyms and antonyms. Black and white with colour for each part, with tiny ticking sounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<header>
+  <div><h1>Word bench</h1><p id="hint"></p></div>
+  <div class="tools"><button id="back" type="button" hidden>Back</button><button id="snd" type="button" aria-pressed="false">Mute</button></div>
+</header>
+<div id="top">
+  <div id="word" tabindex="0" aria-label="introspection"><div id="band" hidden></div></div>
+</div>
+<div id="stage">
+  <div id="panes"></div>
+  <div id="gauge" role="slider" tabindex="0" aria-label="Depth into the word" aria-valuemin="0" aria-valuemax="4"><div id="tape"></div><div id="index"></div></div>
+</div>
+<div id="menu" role="menu" hidden>
+  <button type="button" role="menuitem" data-k="syn"><span>Synonyms</span></button>
+  <button type="button" role="menuitem" data-k="ant"><span>Antonyms</span></button>
+</div>
+<div id="dbg"></div>
+<script src="sound.js"></script>
+<script src="lexicon.js"></script>
+<script src="layers.js"></script>
+<script src="word.js"></script>
+<script src="depth.js"></script>
+<script src="dial.js"></script>
+<script src="sonar.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* The lens dial beside the word: the current lens with its neighbours faded.
+   It follows the word's changes, and turns with a drag, a wheel or a trackpad, one detent at a time. */
+{
+  const A = window.App, S = window.Sound, $ = id => document.getElementById(id);
+  const O = A.order, names = ['Define', 'Compare', 'Transform', 'Dissect', 'Pronounce'], ROW = 30;
+  const dial = $('dial'), reel = $('dreel');
+  reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('') +
+    [...Array((O.length - 1) * 5 + 1)].map((_, i) => `<i class="${i % 5 ? '' : 'major'}" style="top:${i * ROW / 5}px"></i>`).join('');
+  const items = [...reel.querySelectorAll('span')];
+
+  function show() {
+    const n = O.indexOf(A.st.lens);
+    reel.style.transform = `translateY(${-n * ROW}px)`;
+    items.forEach((el, i) => { el.classList.toggle('on', i === n); el.classList.toggle('near', Math.abs(i - n) === 1); });
+    dial.setAttribute('aria-valuetext', names[n]);
+  }
+  const prev = A.onLens;
+  A.onLens = l => { prev?.(l); show(); };
+  function step(d) {
+    const n = Math.max(0, Math.min(O.length - 1, O.indexOf(A.st.lens) + d));
+    if (O[n] === A.st.lens) { S.dull(); return; }
+    /* the tape's small marks tick past the index line on the way to the next lens */
+    for (let i = 0; i < 4; i++) setTimeout(() => S.tick(0.9 - n / 8), i * 38);
+    A.go(O[n]);
+  }
+
+  let acc = 0, last = 0, lock = 0;
+  dial.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now < lock) { acc = 0; return; }
+    if (now - last > 220) acc = 0;
+    last = now;
+    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(acc) >= 60) { step(Math.sign(acc)); acc = 0; lock = now + 280; }
+  }, { passive: false });
+
+  let drag = null;
+  dial.addEventListener('pointerdown', e => { e.preventDefault(); dial.setPointerCapture(e.pointerId); drag = { y: e.clientY, moved: false }; });
+  dial.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dy = drag.y - e.clientY;
+    if (Math.abs(dy) >= ROW) { drag.moved = true; step(Math.sign(dy)); drag.y = e.clientY; }
+  });
+  dial.addEventListener('pointerup', e => {
+    if (drag && !drag.moved) { const r = dial.getBoundingClientRect(), y = e.clientY - r.top; const d = y < r.height / 3 ? -1 : y > r.height * 2 / 3 ? 1 : 0; if (d) step(d); }
+    drag = null;
+  });
+  dial.addEventListener('pointercancel', () => { drag = null; });
+  dial.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+  show();
+}
