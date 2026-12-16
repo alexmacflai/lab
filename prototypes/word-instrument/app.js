@@ -1,6 +1,6 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
-  const order = ['define', 'compare', 'transform', 'dissect', 'pronounce'];
+  const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
   const st = { lens: 'define', role: 0, piece: 'spect', open: null, now: -1 };
   try { const saved = localStorage.getItem('word-instrument-lens'); if (order.includes(saved)) st.lens = saved; } catch (e) {}
 

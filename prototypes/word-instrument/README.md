@@ -1,6 +1,6 @@
 ---
 title: Word instrument
-description: A dictionary entry for one word, read through five lenses: define it, compare it, transform it, dissect it and pronounce it.
+description: A dictionary entry for one word, read through five lenses: compare it, define it, transform it, dissect it and pronounce it.
 date: 2026-12-16
 listed: false
 tags: Typography, Pointer, Sound
