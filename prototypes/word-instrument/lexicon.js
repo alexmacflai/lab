@@ -101,6 +101,8 @@ window.LEX = {
     { role: 'Adverb', w: 'introspectively', end: 'ively', gloss: 'in an inward-looking way', ex: 'He stared introspectively at the sea.' },
     { role: 'Noun, quality', w: 'introspectiveness', end: 'iveness', gloss: 'the quality of being inward-looking', ex: 'Her introspectiveness made her a careful writer.' }
   ],
+  /* phonemes with their syllable, as a pronunciation dictionary would give them */
+  phones: [['ɪ', 0], ['n', 0], ['t', 1], ['r', 1], ['ə', 1], ['s', 2], ['p', 2], ['ɛ', 2], ['k', 2], ['ʃ', 3], ['ə', 3], ['n', 3]],
   rootOrigin: 'From Latin specere, ‘to look’, which goes back to Indo-European *spek-, ‘to observe’. The same root gave Greek skopein: scope and sceptic.',
   collocations: ['a moment of introspection', 'deep introspection', 'given to introspection', 'a period of introspection', 'introspection about the past']
 };

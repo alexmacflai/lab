@@ -133,5 +133,7 @@ window.Sound = (() => {
     get on() { return on; },
     set on(v) { on = v; if (v) wake(); }
   };
+  /* the shared audio graph, for other synthesisers on the page */
+  api.graph = () => (ctx && on ? { ctx, out } : null);
   return api;
 })();

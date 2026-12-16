@@ -4,7 +4,15 @@ window.Lenses = (() => {
   const colour = { intro: 'var(--pre)', spect: 'var(--root)', ion: 'var(--suf)' };
   const res = { intro: /^intro/, spect: /s?p(?:ect|ec|ic|is)/, ion: /ion$/ };
 
-  function define(st) {
+  function define() {
+    return {
+      word: W, sub: `${L.pos} · ${L.ipa}`,
+      body: '<h2>Meaning</h2>' + L.senses.map((s, i) => `<p class="sense"><span>${i + 1}</span>${s}</p>`).join('') +
+        `<p class="ex">${L.example}</p><h2>Often used as</h2><div class="phr">${L.collocations.map(c => `<span>${c}</span>`).join('')}</div>`
+    };
+  }
+
+  function compare(st) {
     const row = ([w, c, g], side, i) => {
       const pct = (c * 50).toFixed(1), col = side > 0 ? 'var(--syn)' : 'var(--ant)';
       const pos = side > 0 ? `left:50%;width:${pct}%` : `right:50%;width:${pct}%`;
@@ -12,10 +20,8 @@ window.Lenses = (() => {
       return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}"><span class="w">${w}</span><div class="bar"><s style="${pos};background:${col}"></s></div><span class="g">${g}</span></li>`;
     };
     return {
-      word: W, sub: `${L.pos} · ${L.ipa}`,
-      body: '<h2>Meaning</h2>' + L.senses.map((s, i) => `<p class="sense"><span>${i + 1}</span>${s}</p>`).join('') +
-        `<p class="ex">${L.example}</p><h2>Often used as</h2><div class="phr">${L.collocations.map(c => `<span>${c}</span>`).join('')}</div>` +
-        '<h2>Nearest and opposite</h2><div class="axis"><span>Opposite</span><span>Same</span></div><ul class="scale">' +
+      word: W, sub: 'nearest in meaning, and furthest',
+      body: '<div class="axis"><span>Opposite</span><span>Same</span></div><ul class="scale">' +
         L.synonyms.slice(0, 7).map((r, i) => row(r, 1, i)).join('') + L.antonyms.slice(0, 6).map((r, i) => row(r, -1, i)).join('') + '</ul>'
     };
   }
@@ -47,17 +53,14 @@ window.Lenses = (() => {
     };
   }
 
-  function pronounce() {
-    const S = L.syllables, name = ['light', 'strongest', 'strong'], width = [22, 100, 58];
+  function pronounce(st) {
+    const S = L.syllables, size = [0.48, 1, 0.7];
     return {
-      word: S.map(s => `<span class="s${s.stress === 1 ? 1 : s.stress === 0 ? 0 : 2}">${W.slice(s.a, s.b + 1)}</span>`).join('<span class="dot">·</span>'),
-      sub: `${L.ipa} · 4 syllables`,
-      body: `<div class="say" hidden><button type="button" data-say="0.9">Hear it</button><button type="button" data-say="0.45">Slowly</button></div>` +
-        '<h2>Where the weight falls</h2><div class="syl">' + S.map(s =>
-          `<div class="k${s.stress === 1 ? 2 : s.stress === 2 ? 1 : 0}"><b>${W.slice(s.a, s.b + 1)}</b><small>/${s.ipa.replace(/[ˈˌ]/, '')}/<br>${name[s.stress]}</small><div class="meter" style="width:${width[s.stress]}%"></div></div>`).join('') + '</div>' +
-        '<p class="note">Say <i>spec</i> the strongest and <i>in</i> a little less; <i>tro</i> and <i>tion</i> stay light. The t in <i>-tion</i> sounds like sh.</p>' +
-        '<h2>Rhymes and near rhymes</h2><div class="rhyme">' + L.families.sound.map(([w]) => `<span>${w.replace(/ection$/, '<em>ection</em>')}</span>`).join('') + '</div>'
+      word: S.map((s, i) => `<span class="syl-w${st.now === i ? ' now' : ''}${st.now >= 0 && st.now !== i ? ' rest' : ''}" style="font-size:${size[s.stress]}em">${W.slice(s.a, s.b + 1)}</span>`).join('<span class="g"></span>'),
+      sub: L.ipa,
+      body: '<div class="say"><button type="button" data-say="0">Play</button><button type="button" data-say="1">Slowly</button></div>' +
+        '<p class="plain">The size of each syllable is its weight. Say <i>spec</i> the strongest and <i>in</i> a little less; <i>tro</i> and <i>tion</i> stay light. The t in <i>-tion</i> sounds like sh.</p>'
     };
   }
-  return { define, transform, dissect, pronounce };
+  return { define, compare, transform, dissect, pronounce };
 })();
