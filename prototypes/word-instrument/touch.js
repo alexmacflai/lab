@@ -3,7 +3,7 @@
    From any other lens, a click on the word returns to Define. In Dissect, a click picks a piece; on the picked one, Define. */
 {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
-  const word = $('word'), stem = $('stem'), DWELL = 280, LOW = 0.66;
+  const word = $('word'), stem = $('stem'), DWELL = 280;
   const g = { cand: null, lit: null, timer: 0, press: null };
   window.Touch = g;
 
@@ -13,13 +13,30 @@
     const a = p[0].getBoundingClientRect(), b = p[1].getBoundingClientRect();
     return { left: a.left, right: b.right };
   }
-  /* what sits under the pointer: a piece, the stem, or nothing */
+  /* the word's baseline and the top of its x-height, in viewport pixels */
+  const ink = document.createElement('canvas').getContext('2d');
+  function lines() {
+    const probe = document.createElement('i');
+    probe.style.cssText = 'display:inline-block;width:0;height:0';
+    word.append(probe);
+    const base = probe.getBoundingClientRect().top;
+    probe.remove();
+    const cs = getComputedStyle(word);
+    ink.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return { base, x: base - ink.measureText('x').actualBoundingBoxAscent };
+  }
+  /* what sits under the pointer. In Define the word has three bands: above the x-height is the sound (nothing
+     to light), the x-height holds the pieces, and below the baseline is the stem. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
-    const lens = A.st.lens, low = (y - r.top) / r.height > LOW;
-    if (lens === 'define' && low) { const s = stemBox(); return s && x >= s.left && x <= s.right ? 'stem' : null; }
+    const lens = A.st.lens;
     if (lens !== 'define' && lens !== 'dissect') return null;
+    if (lens === 'define') {
+      const l = lines();
+      if (y < l.x) return null;
+      if (y > l.base) { const s = stemBox(); return s && x >= s.left && x <= s.right ? 'stem' : null; }
+    }
     const p = parts().find(el => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
     return p ? (p.dataset.hp || p.dataset.p) : null;
   }
@@ -27,7 +44,7 @@
     g.lit = t;
     parts().forEach(el => el.classList.toggle('lit', !!t && (el.dataset.hp || el.dataset.p) === t && A.st.lens === 'define'));
     const s = t === 'stem' && stemBox(), wr = $('wbox').getBoundingClientRect();
-    if (s) { stem.style.left = (s.left - wr.left) + 'px'; stem.style.width = (s.right - s.left) + 'px'; stem.style.top = (word.offsetHeight + 2) + 'px'; }
+    if (s) { stem.style.left = (s.left - wr.left) + 'px'; stem.style.width = (s.right - s.left) + 'px'; stem.style.top = (word.offsetHeight - parseFloat(getComputedStyle(word).paddingBottom) + 2) + 'px'; }
     stem.classList.toggle('lit', !!s);
   }
   function aim(x, y) {

@@ -18,7 +18,10 @@
   A.onLens = l => { prev?.(l); show(); };
   function step(d) {
     const n = Math.max(0, Math.min(O.length - 1, O.indexOf(A.st.lens) + d));
-    if (O[n] !== A.st.lens) A.go(O[n]); else S.dull();
+    if (O[n] === A.st.lens) { S.dull(); return; }
+    /* the tape's small marks tick past the index line on the way to the next lens */
+    for (let i = 0; i < 4; i++) setTimeout(() => S.tick(0.9 - n / 8), i * 38);
+    A.go(O[n]);
   }
 
   let acc = 0, last = 0, lock = 0;
