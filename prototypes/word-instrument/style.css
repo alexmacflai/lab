@@ -71,11 +71,14 @@ h2:first-child{margin-top:4px}
 #word [data-hp].lit{color:var(--c)}
 #stem{position:absolute;left:0;height:2px;background:var(--ink);opacity:0;transition:opacity .18s;pointer-events:none}
 #stem.lit{opacity:1}
-#dial{flex:none;width:92px;height:66px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize}
+#dial{flex:none;width:104px;height:90px;position:relative;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize}
 #dreel{position:absolute;left:0;right:0;top:50%;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-#dreel span{position:absolute;left:0;right:0;height:22px;line-height:22px;transform:translateY(-50%);font-size:14px;color:var(--mid);opacity:0;transition:opacity .22s}
+#dreel span{position:absolute;left:26px;right:0;height:22px;line-height:22px;transform:translateY(-50%);font-size:14px;color:var(--mid);opacity:0;transition:opacity .22s}
 #dreel span.near{opacity:.32}
 #dreel span.on{opacity:1;color:var(--ink)}
+#dreel i{position:absolute;left:0;width:7px;height:1px;background:var(--dim)}
+#dreel i.major{width:16px;background:var(--mid)}
+#dial::after{content:'';position:absolute;left:0;top:50%;width:20px;border-top:1px solid var(--ink)}
 .scale li.hit .w{color:var(--syn)}
 .scale li.hit.ant .w{color:var(--ant)}
 #gest{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}

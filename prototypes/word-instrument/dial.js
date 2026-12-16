@@ -2,10 +2,11 @@
    It follows the word's changes, and turns with a drag, a wheel or a trackpad, one detent at a time. */
 {
   const A = window.App, S = window.Sound, $ = id => document.getElementById(id);
-  const O = A.order, names = ['Define', 'Compare', 'Transform', 'Dissect', 'Pronounce'], ROW = 22;
+  const O = A.order, names = ['Define', 'Compare', 'Transform', 'Dissect', 'Pronounce'], ROW = 30;
   const dial = $('dial'), reel = $('dreel');
-  reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('');
-  const items = [...reel.children];
+  reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('') +
+    [...Array((O.length - 1) * 5 + 1)].map((_, i) => `<i class="${i % 5 ? '' : 'major'}" style="top:${i * ROW / 5}px"></i>`).join('');
+  const items = [...reel.querySelectorAll('span')];
 
   function show() {
     const n = O.indexOf(A.st.lens);
@@ -20,14 +21,15 @@
     if (O[n] !== A.st.lens) A.go(O[n]); else S.dull();
   }
 
-  let acc = 0, quiet = 0;
+  let acc = 0, last = 0, lock = 0;
   dial.addEventListener('wheel', e => {
     e.preventDefault();
     const now = performance.now();
-    if (now - quiet > 220) acc = 0;
-    quiet = now;
-    acc += e.deltaY;
-    if (Math.abs(acc) >= 60) { step(Math.sign(acc)); acc = 0; quiet = now + 160; }
+    if (now < lock) { acc = 0; return; }
+    if (now - last > 220) acc = 0;
+    last = now;
+    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(acc) >= 60) { step(Math.sign(acc)); acc = 0; lock = now + 280; }
   }, { passive: false });
 
   let drag = null;
