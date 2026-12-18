@@ -1,14 +1,14 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
   const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
-  const st = { lens: 'define', role: 0, piece: 'spect', open: null, now: -1, fam: {} };
+  const st = { lens: 'define', role: 1, piece: 'spect', open: null, now: -1, fam: {}, more: false };
 
   function paint(fade) {
     if (!L.morphemes.some(x => x.id === st.piece)) st.piece = 'spect';
     const v = X[st.lens](st);
     st.roleFrom = st.famFrom = undefined;
     const apply = () => {
-      $('word').innerHTML = v.word; $('sub').textContent = v.sub;
+      $('word').innerHTML = v.word; $('sub').innerHTML = v.sub;
       $('head').classList.toggle('ipa', st.lens === 'pronounce'); $('head').classList.toggle('tf', st.lens === 'transform');
       $('main').dataset.lens = st.lens;
       $('lens').innerHTML = v.body;
@@ -27,7 +27,7 @@
     const room = $('wbox').clientWidth;
     if (word.offsetWidth > room) head.style.setProperty('--k', (room / word.offsetWidth).toFixed(3));
     alignIpa(); alignDial();
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}em)`; })));
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
   }
   /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */
   function alignIpa() {
@@ -36,15 +36,21 @@
     const y = base.getBoundingClientRect().bottom;
     $('word').querySelectorAll('.syl-w').forEach(s => { s.querySelector('sub').style.top = (y - s.getBoundingClientRect().top + 8) + 'px'; });
   }
-  /* in the dial of words, every row is a whole word, so its letters keep their own spacing. Slide each row
-     until the shared piece sits in one column, where the piece that does not move is drawn once. */
+  /* In the wheel of words every row is a whole word, so its letters keep their own spacing. Slide each row
+     until the shared piece sits under its own column in the big word, where the piece that does not move
+     is drawn once. The same pass gives each column room for its note and centres the meaning. */
   function alignDial() {
-    const d = document.querySelector('.wdial');
-    if (!d) return;
-    const rows = [...d.querySelectorAll('.wr')], w = rows.map(r => r.querySelector('.a').getBoundingClientRect().width);
-    const x = Math.max(...w);
-    rows.forEach((r, i) => { r.style.left = (x - w[i]) + 'px'; });
+    const cols = [...$('word').querySelectorAll('.col')];
+    cols.forEach(c => { c.style.minWidth = ''; c.style.minWidth = Math.ceil(Math.max(c.querySelector('.pc').getBoundingClientRect().width, c.querySelector('.note').getBoundingClientRect().width)) + 'px'; });
+    const d = document.querySelector('.wdial'), col = $('word').querySelector('.col.on');
+    if (!d || !col) return;
+    const box = d.getBoundingClientRect(), x = col.getBoundingClientRect().left - box.left;
+    d.querySelectorAll('.wr').forEach(r => { r.style.left = (x - r.querySelector('.a').getBoundingClientRect().width) + 'px'; });
     d.querySelector('.fix').style.left = x + 'px';
+    const on = d.querySelector('.wr.on'), mean = d.querySelector('.fmean');
+    if (!on) return;
+    const w = on.getBoundingClientRect(), left = parseFloat(on.style.left), mw = mean.getBoundingClientRect().width;
+    mean.style.left = Math.max(0, Math.min(box.width - mw, left + w.width / 2 - mw / 2)) + 'px';
   }
   addEventListener('resize', settle);
   document.fonts?.ready.then(settle);
@@ -122,12 +128,12 @@
   $('main').addEventListener('click', e => {
     if (dragged) { dragged = false; return; }
     const row = e.target.closest('[data-row]'), role = e.target.closest('[data-role]'), fam = e.target.closest('[data-fam]');
-    const piece = e.target.closest('[data-piece]'), say = e.target.closest('[data-say]');
+    const say = e.target.closest('[data-say]');
+    if (e.target.closest('[data-more]')) { st.more = !st.more; S.tick(0.5); paint(); }
     /* a pointer that can hover shows a row's meaning by hovering; a finger taps for it */
     if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role) setRole(+role.dataset.role);
     if (fam) setFam(+fam.dataset.fam);
-    if (piece) { const id = piece.dataset.piece || piece.dataset.p; if (id !== st.piece) { st.piece = id; S.lock(0.5); paint(); } }
     if (say) speak(say.dataset.say === '1');
   });
   let over = null;

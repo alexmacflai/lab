@@ -3,7 +3,7 @@
    From any other lens, a click on the word returns to Define. In Dissect, a click picks a piece; on the picked one, Define. */
 {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
-  const word = $('word'), stem = $('stem'), DWELL = 280, HOLD = 700;
+  const word = $('word'), DWELL = 280, HOLD = 700;
   const g = { cand: null, lit: null, timer: 0, press: null };
   window.Touch = g;
 
@@ -44,12 +44,12 @@
     const p = all.find(el => x <= el.getBoundingClientRect().right) || all[all.length - 1];
     return p.dataset.hp || p.dataset.p;
   }
+  /* hovering a piece shows it in its own colour; hovering the stem underlines it and shows what is left
+     over, the ending, in the colour of transformation */
   function light(t) {
     g.lit = t;
     parts().forEach(el => el.classList.toggle('lit', !!t && (el.dataset.hp || el.dataset.p) === t && A.st.lens === 'define'));
-    const s = t === 'stem' && stemBox(), wr = $('wbox').getBoundingClientRect();
-    if (s) { stem.style.left = (s.left - wr.left) + 'px'; stem.style.width = (s.right - s.left) + 'px'; stem.style.top = (lines().base - wr.top + parseFloat(getComputedStyle(word).fontSize) * 0.2 + 2) + 'px'; }
-    stem.classList.toggle('lit', !!s);
+    word.classList.toggle('stemlit', t === 'stem');
   }
   function aim(x, y) {
     const t = A.st.lens === 'define' ? target(x, y) : null;

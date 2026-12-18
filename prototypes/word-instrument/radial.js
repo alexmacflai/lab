@@ -2,28 +2,29 @@
    click, or slide to it and let go, and that form becomes the word. */
 window.Radial = (() => {
   const A = window.App, L = window.LEX, S = window.Sound, el = document.getElementById('radial');
-  const R = 74, DEAD = 22, n = L.roles.length;
+  const R = 81, DEAD = 22, order = L.ring, n = order.length;
   let c = null, aim = -1, quiet = 0;
-  const angle = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const angle = k => -Math.PI / 2 + k * 2 * Math.PI / n;
 
-  function open(x, y) {
+  /* the ring sits on the word itself, wherever the pointer was */
+  function open() {
     if (c) return;
-    const pad = Math.min(190, innerWidth / 2);
-    c = { x: Math.max(pad, Math.min(innerWidth - pad, x)), y: Math.max(R + 56, Math.min(innerHeight - R - 56, y)) };
-    const cur = A.st.role;
+    const w = document.getElementById('word').getBoundingClientRect();
+    c = { x: Math.max(R + 120, Math.min(innerWidth - R - 120, w.left + w.width / 2)), y: w.top + w.height / 2 };
+    const cur = order.indexOf(A.st.role);
     aim = cur;
+    const line = (k, r1, r2, cls = '') => `<line class="${cls}" x1="${Math.cos(angle(k)) * r1}" y1="${Math.sin(angle(k)) * r1}" x2="${Math.cos(angle(k)) * r2}" y2="${Math.sin(angle(k)) * r2}"/>`;
     el.innerHTML = `<div class="ring" style="left:${c.x}px;top:${c.y}px"><svg viewBox="${-R - 12} ${-R - 12} ${2 * R + 24} ${2 * R + 24}" width="${2 * R + 24}" height="${2 * R + 24}">` +
-      `<circle r="${R}" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 ${(2 * Math.PI * R / 60 - 1).toFixed(3)}" transform="rotate(-90.4)"/>` +
-      L.roles.map((_, i) => `<line x1="${Math.cos(angle(i)) * (R - 9)}" y1="${Math.sin(angle(i)) * (R - 9)}" x2="${Math.cos(angle(i)) * (R + 7)}" y2="${Math.sin(angle(i)) * (R + 7)}"/>`).join('') +
-      `<line class="needle" x1="0" y1="0" x2="${Math.cos(angle(cur)) * (R - 12)}" y2="${Math.sin(angle(cur)) * (R - 12)}"/></svg>` +
-      L.roles.map((r, i) => {
-        const cx = Math.cos(angle(i)), cy = Math.sin(angle(i)), side = Math.abs(cx) < 0.2 ? 'm' : cx > 0 ? 'r' : 'l';
-        return `<button type="button" class="${side}${i === A.st.role ? ' cur' : ''}" style="left:${cx * (R + 18)}px;top:${cy * (R + 18)}px">${r.role}</button>`;
+      `<circle class="grad" r="${R}" fill="none" stroke-width="5" stroke-dasharray="1 ${(2 * Math.PI * R / 90 - 1).toFixed(3)}" transform="rotate(-90.3)"/>` +
+      order.map((_, k) => line(k, R - 8, R + 8, 'major')).join('') + line(cur, 0, R - 18, 'needle') + '</svg>' +
+      order.map((r, k) => {
+        const cx = Math.cos(angle(k)), cy = Math.sin(angle(k)), side = Math.abs(cx) < 0.2 ? 'm' : cx > 0 ? 'r' : 'l';
+        return `<button type="button" class="${side}${k === cur ? ' cur' : ''}" style="left:${cx * (R + 20)}px;top:${cy * (R + 20)}px">${L.roles[r].role}</button>`;
       }).join('') + '</div>';
-    el.classList.add('on'); document.getElementById('head').classList.add('ctl');
+    el.classList.add('on'); document.body.classList.add('ctl', 'deep');
     S.tick(0.5);
   }
-  function close() { c = null; el.classList.remove('on'); document.getElementById('head').classList.remove('ctl'); el.innerHTML = ''; }
+  function close() { c = null; el.classList.remove('on'); document.body.classList.remove('ctl', 'deep'); el.innerHTML = ''; }
   /* which form the pointer leans towards, or -1 near the middle */
   function towards(x, y) {
     const dx = x - c.x, dy = y - c.y;
@@ -37,7 +38,7 @@ window.Radial = (() => {
     if (i < 0 || i === aim) return;
     aim = i;
     const nd = el.querySelector('.needle');
-    nd.setAttribute('x2', Math.cos(angle(i)) * (R - 12)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 12));
+    nd.setAttribute('x2', Math.cos(angle(i)) * (R - 18)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 18));
     el.querySelectorAll('button').forEach((b, k) => b.classList.toggle('aim', k === i));
     S.tick(0.9 - i / 8);
   }
@@ -49,7 +50,7 @@ window.Radial = (() => {
     if (i < 0) { if (!stay) close(); return; }
     if (Math.hypot(x - c.x, y - c.y) > R + 130) { close(); return; }
     close();
-    if (i === A.st.role) S.lock(0.5); else A.setRole(i);
+    if (order[i] === A.st.role) S.lock(0.5); else A.setRole(order[i]);
   }
   el.addEventListener('pointermove', e => track(e.clientX, e.clientY));
   el.addEventListener('click', e => { if (performance.now() > quiet) release(e.clientX, e.clientY); });
