@@ -2,7 +2,7 @@
    It follows the word's changes, and turns with a drag, a wheel or a trackpad, one detent at a time. */
 {
   const A = window.App, S = window.Sound, $ = id => document.getElementById(id);
-  const O = A.order, names = ['Define', 'Compare', 'Transform', 'Dissect', 'Pronounce'], ROW = 30;
+  const O = A.order, names = ['Compare', 'Define', 'Transform', 'Dissect', 'Pronounce'], ROW = 30;
   const dial = $('dial'), reel = $('dreel');
   reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('') +
     [...Array((O.length - 1) * 5 + 1)].map((_, i) => `<i class="${i % 5 ? '' : 'major'}" style="top:${i * ROW / 5}px"></i>`).join('');

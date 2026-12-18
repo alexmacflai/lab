@@ -1,19 +1,33 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
-  const order = ['define', 'compare', 'transform', 'dissect', 'pronounce'];
-  const st = { lens: 'define', role: 0, piece: 'spect', open: null, now: -1 };
-  try { const saved = localStorage.getItem('word-instrument-lens'); if (order.includes(saved)) st.lens = saved; } catch (e) {}
+  const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
+  const st = { lens: 'define', role: 0, piece: 'spect', open: null, now: -1, fam: {} };
 
   function paint(fade) {
+    if (!L.morphemes.some(x => x.id === st.piece)) st.piece = 'spect';
     const v = X[st.lens](st);
+    st.roleFrom = st.famFrom = undefined;
     const apply = () => {
-      $('word').innerHTML = v.word; $('sub').textContent = v.sub; $('head').classList.toggle('ipa', st.lens === 'pronounce'); alignIpa(); $('lens').innerHTML = v.body;
+      $('word').innerHTML = v.word; $('sub').textContent = v.sub;
+      $('head').classList.toggle('ipa', st.lens === 'pronounce'); $('head').classList.toggle('tf', st.lens === 'transform');
+      $('main').dataset.lens = st.lens;
+      $('lens').innerHTML = v.body;
+      settle();
       $('word').classList.remove('out'); $('lens').classList.remove('out');
     };
     window.App?.onLens?.(st.lens);
     if (!fade) return apply();
     $('word').classList.add('out'); $('lens').classList.add('out');
     setTimeout(apply, 140);
+  }
+  /* after a paint: fit a long word beside the dial, line things up, and let the dials roll to their place */
+  function settle() {
+    const word = $('word'), head = $('head');
+    head.style.setProperty('--k', 1);
+    const room = $('wbox').clientWidth;
+    if (word.offsetWidth > room) head.style.setProperty('--k', (room / word.offsetWidth).toFixed(3));
+    alignIpa(); alignDial();
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}em)`; })));
   }
   /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */
   function alignIpa() {
@@ -22,30 +36,104 @@
     const y = base.getBoundingClientRect().bottom;
     $('word').querySelectorAll('.syl-w').forEach(s => { s.querySelector('sub').style.top = (y - s.getBoundingClientRect().top + 8) + 'px'; });
   }
-  addEventListener('resize', alignIpa);
-  document.fonts?.ready.then(alignIpa);
+  /* in the dial of words, every row is a whole word, so its letters keep their own spacing. Slide each row
+     until the shared piece sits in one column, where the piece that does not move is drawn once. */
+  function alignDial() {
+    const d = document.querySelector('.wdial');
+    if (!d) return;
+    const rows = [...d.querySelectorAll('.wr')], w = rows.map(r => r.querySelector('.a').getBoundingClientRect().width);
+    const x = Math.max(...w);
+    rows.forEach((r, i) => { r.style.left = (x - w[i]) + 'px'; });
+    d.querySelector('.fix').style.left = x + 'px';
+  }
+  addEventListener('resize', settle);
+  document.fonts?.ready.then(settle);
 
   function go(lens) {
     if (lens === st.lens) return;
     st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
-    try { localStorage.setItem('word-instrument-lens', lens); } catch (e) {}
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
     paint(true);
   }
 
+  /* choosing a form makes it the word in every lens */
+  function setRole(i) {
+    i = Math.max(0, Math.min(L.roles.length - 1, i));
+    if (i === st.role) { S.dull(); return; }
+    st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
+    L.set(L.roles[i].w);
+    S.detent(1 - i / 4);
+    paint();
+  }
+  function setFam(i) {
+    const f = X.family(st);
+    i = Math.max(0, Math.min(f.list.length - 1, i));
+    if (i === f.idx) { S.dull(); return; }
+    st.famFrom = f.idx; st.fam[f.key] = i;
+    S.detent(1 - i / f.list.length);
+    paint();
+  }
+  /* turn whichever dial of words the lens has, one place */
+  function turn(d) {
+    if (st.lens === 'transform') setRole(st.role + d);
+    else if (st.lens === 'dissect') setFam(X.family(st).idx + d);
+    else return false;
+    return true;
+  }
+  const dialled = () => st.lens === 'transform' || st.lens === 'dissect';
+
   addEventListener('keydown', e => {
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (d && !e.target.closest('input')) go(order[(order.indexOf(st.lens) + d + 5) % 5]);
+    if (e.target.closest('input, #dial')) return;
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (d) go(order[(order.indexOf(st.lens) + d + 5) % 5]);
+    if (t && dialled()) { e.preventDefault(); turn(t); }
   });
 
+  /* scrolling anywhere but the lens dial turns the dial of words, one place a push */
+  let acc = 0, last = 0, lock = 0;
+  $('main').addEventListener('wheel', e => {
+    if (!dialled() || e.target.closest('#dial')) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < lock) { acc = 0; return; }
+    if (now - last > 220) acc = 0;
+    last = now;
+    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(acc) >= 60) { turn(Math.sign(acc)); acc = 0; lock = now + 180; }
+  }, { passive: false });
+
+  /* and so does a finger dragged up or down under the word, or a mouse dragged on the dial of words */
+  let drag = null, dragged = false;
+  $('lens').addEventListener('pointerdown', e => {
+    dragged = false;
+    if (!dialled() || (e.pointerType === 'mouse' && !e.target.closest('.wdial'))) return;
+    drag = { y: e.clientY, id: e.pointerId };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = drag.y - e.clientY;
+    if (Math.abs(dy) >= 30) { dragged = true; turn(Math.sign(dy)); drag.y = e.clientY; }
+  });
+  addEventListener('pointerup', () => { drag = null; });
+  addEventListener('pointercancel', () => { drag = null; });
+
+  const hovers = matchMedia('(hover: hover)').matches;
   $('main').addEventListener('click', e => {
-    const row = e.target.closest('[data-row]'), role = e.target.closest('[data-role]');
+    if (dragged) { dragged = false; return; }
+    const row = e.target.closest('[data-row]'), role = e.target.closest('[data-role]'), fam = e.target.closest('[data-fam]');
     const piece = e.target.closest('[data-piece]'), say = e.target.closest('[data-say]');
-    if (row) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
-    if (role && +role.dataset.role !== st.role) { st.role = +role.dataset.role; S.detent(1 - st.role / 4); paint(); }
+    /* a pointer that can hover shows a row's meaning by hovering; a finger taps for it */
+    if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
+    if (role) setRole(+role.dataset.role);
+    if (fam) setFam(+fam.dataset.fam);
     if (piece) { const id = piece.dataset.piece || piece.dataset.p; if (id !== st.piece) { st.piece = id; S.lock(0.5); paint(); } }
     if (say) speak(say.dataset.say === '1');
+  });
+  let over = null;
+  $('lens').addEventListener('pointerover', e => {
+    const row = e.pointerType === 'mouse' && e.target.closest('.scale li');
+    if (row !== over) { over = row; if (row) S.tick(0.6); }
   });
 
   function speak(slow) {
@@ -53,11 +141,6 @@
     window.Voice.say(L.phones, stress, slow, i => { st.now = i; if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } });
   }
 
-  $('snd').addEventListener('click', e => {
-    S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
-    e.currentTarget.setAttribute('aria-pressed', !S.on);
-  });
-  window.App = { st, order, go, paint, speak };
+  window.App = { st, order, go, paint, speak, setRole };
   paint();
 }
