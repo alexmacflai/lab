@@ -140,6 +140,8 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #mouth .ed{stroke:#97A4A3;stroke-width:1}
 #mouth .li{stroke:var(--ink);stroke-width:1.75}
 #mouth .lr{stroke:#C9CECD;stroke-width:1}
+#mouth .th{stroke:#C9CECD;stroke-width:1}
+#mouth .tg{stroke:var(--ink);stroke-width:1.5}
 #mouth.live .li,#mouth.live .lr{stroke:var(--mint)}
 #play{position:absolute;width:2px;margin-left:-1px;background:var(--mint);opacity:0;pointer-events:none}
 #play.on{opacity:1}

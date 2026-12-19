@@ -1,4 +1,9 @@
-/* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence. */
+/* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
+   Four sounds, one per kind of action:
+   tick    the pointer crosses or reveals something, and nothing has changed yet
+   detent  a control moves one step and its value changes
+   lock    a choice is made: a lens opens, a piece is picked
+   dull    the action leads nowhere, because that is already the place */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
   const sw = document.createElement('label');
@@ -83,28 +88,21 @@ window.Sound = (() => {
 
   const ready = () => on && ctx && ctx.state !== 'closed';
   const api = {
-    /* a detent: one step of a dial or ruler. p shifts the pitch, 0..1 */
+    /* crossing or revealing something. p shifts the pitch, 0..1 */
     tick(p = 0.5) {
       haptic(4);
       if (!ready()) return;
       noise(0.012, 0.5, 3200 + p * 2400, 6);
       blip(1800 + p * 900, 0.008, 0.08, 'square');
     },
-    /* a heavier, woodier step, for a dial of words */
+    /* a heavier, woodier step: a value changes */
     detent(p = 0.5) {
       haptic(5);
       if (!ready()) return;
       noise(0.018, 0.55, 900 + p * 900, 4);
       blip(420 + p * 260, 0.018, 0.14, 'triangle', 0.8);
     },
-    /* settling into place */
-    click() {
-      haptic(8);
-      if (!ready()) return;
-      noise(0.02, 0.6, 1400, 3);
-      blip(620, 0.03, 0.18, 'sine', 0.6);
-    },
-    /* a unit recognised */
+    /* a choice made */
     lock(p = 0.5) {
       haptic(12);
       if (!ready()) return;
@@ -112,23 +110,12 @@ window.Sound = (() => {
       blip(f, 0.05, 0.12);
       setTimeout(() => ready() && blip(f * 1.5, 0.06, 0.09), 38);
     },
-    /* a contact on a scope; p 0..1 sets pitch */
-    ping(p = 0.5) {
-      if (!ready()) return;
-      blip(520 * Math.pow(2, p * 2), 0.11, 0.09, 'sine', 0.985);
-    },
     /* nothing there */
     dull() {
       haptic(6);
       if (!ready()) return;
       blip(190, 0.04, 0.22, 'sine', 0.7);
       noise(0.015, 0.25, 600, 1);
-    },
-    /* moving out to a further ring */
-    step(p = 0.5) {
-      haptic(6);
-      if (!ready()) return;
-      blip(300 + p * 500, 0.035, 0.16, 'triangle', 1.25);
     },
     get on() { return on; },
     set on(v) { on = v; if (v) wake(); }

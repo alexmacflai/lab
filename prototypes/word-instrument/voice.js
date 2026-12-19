@@ -1,76 +1,83 @@
-/* A tiny formant speech synthesiser, in the manner of 1970s machines: a monotone buzz shaped by three
-   resonances for vowels and voiced sounds, filtered noise for hisses, silence and a click for stops.
-   It reads phonemes, so any word with a pronunciation can be spoken. Web Audio only, no licence. */
+/* The voice is eSpeak NG, a formant speech synthesiser in the line of the talking machines of the 1970s and 80s
+   (vendor/espeak-ng, GPL-3.0). It turns a written word into sound and reports when each sound starts, which is
+   what lets the mouth, the syllables, the pause and the scrub follow it. Played through the page's Web Audio graph. */
 window.Voice = (() => {
-  /* type, duration (ms), formants F1 F2 F3, noise centre (Hz) */
-  const P = {
-    'ɪ': ['v', 85, 400, 1900, 2550], 'ə': ['v', 75, 520, 1450, 2450], 'ɛ': ['v', 120, 600, 1800, 2550],
-    'æ': ['v', 120, 700, 1700, 2500], 'ɑ': ['v', 130, 720, 1100, 2450], 'ɒ': ['v', 110, 600, 950, 2450],
-    'ʊ': ['v', 90, 450, 1050, 2250], 'u': ['v', 130, 320, 900, 2250], 'i': ['v', 130, 290, 2250, 2900],
-    'ʌ': ['v', 100, 640, 1200, 2400], 'ɔ': ['v', 130, 560, 850, 2450], 'ɜ': ['v', 130, 480, 1350, 1650],
-    'n': ['n', 75, 260, 1750, 2600], 'm': ['n', 75, 260, 1100, 2300], 'ŋ': ['n', 80, 260, 2300, 2750],
-    'r': ['n', 65, 320, 1050, 1400], 'l': ['n', 65, 360, 1050, 2700], 'w': ['n', 60, 300, 700, 2200], 'j': ['n', 60, 280, 2200, 3000],
-    's': ['f', 115, 0, 0, 0, 6200], 'ʃ': ['f', 125, 0, 0, 0, 2900], 'f': ['f', 100, 0, 0, 0, 4500], 'θ': ['f', 100, 0, 0, 0, 5000],
-    'h': ['f', 60, 0, 0, 0, 1800], 'z': ['fv', 110, 300, 1500, 2500, 6000], 'v': ['fv', 90, 300, 1200, 2400, 4000],
-    'p': ['s', 70, 0, 0, 0, 900], 't': ['s', 60, 0, 0, 0, 4200], 'k': ['s', 70, 0, 0, 0, 2200],
-    'b': ['s', 55, 0, 0, 0, 700], 'd': ['s', 50, 0, 0, 0, 3500], 'g': ['s', 60, 0, 0, 0, 1800]
-  };
-  let busy = false, cur = null;
+  /* Klatt's synthesiser, a low pitch and almost no melody: a machine reading, not a person */
+  const VOICE = 'en-gb+klatt', PITCH = 38, RANGE = 12, RATE = 175, SLOW = 80;
+  let engine = null, cur = null;
+  const made = {};
+  import('./vendor/espeak-ng/espeak-ng.js').then(m => m.default()).then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
+    .catch(e => console.error('The voice did not load', e));
 
-  function noiseNode(ctx, secs) {
-    const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * secs), ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const s = ctx.createBufferSource(); s.buffer = b; return s;
-  }
-
-  /* phones: [[phoneme, syllable]], stress: stress per syllable (1 main, 2 secondary, 0 none). onSyl(i) fires as each syllable starts. */
-  function say(phones, stress, slow, onSyl, free, onPhone) {
+  /* the word as sound, with the start of each of its sounds in seconds. slow is the same reading at about half speed */
+  function make(text, slow) {
+    const key = text + (slow ? '|slow' : '');
+    if (made[key]) return made[key];
     const g = window.Sound.graph();
-    if (!g || (busy && !free)) return false;
-    const { ctx, out } = g, k = free ? 1.5 : slow ? 2 : 1, t0 = ctx.currentTime + 0.05;
-    const total = phones.reduce((a, [p]) => a + (P[p]?.[1] || 80) * k, 0) / 1000 + 0.3;
-    const buzz = ctx.createOscillator(), hiss = noiseNode(ctx, total), vg = ctx.createGain(), ng = ctx.createGain(), nf = ctx.createBiquadFilter();
-    buzz.type = 'sawtooth'; nf.type = 'bandpass'; nf.Q.value = 2.2;
-    const forms = [0, 1, 2].map(i => { const f = ctx.createBiquadFilter(), a = ctx.createGain(); f.type = 'bandpass'; f.Q.value = [6, 9, 11][i]; a.gain.value = [1, 0.55, 0.3][i]; buzz.connect(f).connect(a).connect(vg); return f; });
-    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3800;
-    vg.connect(tone).connect(out); hiss.connect(nf).connect(ng).connect(out);
-    vg.gain.value = 0; ng.gain.value = 0;
-    let t = t0, last = -1;
-    const timers = [];
-    phones.forEach(([p, syl], n) => {
-      const [type, ms, f1, f2, f3, nz] = P[p] || P['ə'], d = ms * k / 1000, s = stress[syl] || 0;
-      const at = (t - ctx.currentTime) * 1000;
-      if (syl !== last) { last = syl; timers.push(setTimeout(() => onSyl?.(syl), at)); }
-      if (onPhone) timers.push(setTimeout(() => onPhone(n), at));
-      const pitch = s === 1 ? 128 : s === 2 ? 116 : 104;
-      buzz.frequency.setTargetAtTime(pitch, t, 0.02);
-      if (f1) forms.forEach((f, i) => f.frequency.setTargetAtTime([f1, f2, f3][i], t, 0.012));
-      const loud = type === 'v' ? (s === 1 ? 0.5 : 0.36) : type === 'n' || type === 'fv' ? 0.2 : 0;
-      vg.gain.setTargetAtTime(loud, t, 0.008);
-      if (type === 'f' || type === 'fv') { nf.frequency.setValueAtTime(nz, t); ng.gain.setTargetAtTime(type === 'f' ? 0.55 : 0.25, t, 0.01); }
-      else if (type === 's') { ng.gain.setTargetAtTime(0, t, 0.004); nf.frequency.setValueAtTime(nz, t + d * 0.72); ng.gain.setValueAtTime(0.8, t + d * 0.72); ng.gain.setTargetAtTime(0, t + d * 0.72 + 0.006, 0.01); }
-      else ng.gain.setTargetAtTime(0, t, 0.006);
-      t += d;
+    if (!engine || !g) return null;
+    engine.set_rate(slow ? SLOW : RATE); engine.set_pitch(PITCH); engine.set_range(RANGE);
+    const parts = [], marks = [];
+    let end = 0;
+    engine.synthesize(text, (audio, events) => {
+      parts.push(audio);
+      for (const e of events) {
+        if (e.type === 'phoneme' && e.id) marks.push({ id: e.id, t: e.audio_position / 1000 });
+        if (e.type === 'end') end = e.audio_position / 1000;
+      }
+      return false;
     });
-    vg.gain.setTargetAtTime(0, t, 0.02); ng.gain.setTargetAtTime(0, t, 0.01);
-    buzz.frequency.setTargetAtTime(88, t - 0.08, 0.05);
-    buzz.start(t0); hiss.start(t0); buzz.stop(t + 0.2); hiss.stop(t + 0.2);
-    if (free) return true;
-    busy = true;
-    timers.push(setTimeout(() => { busy = false; cur = null; onSyl?.(-1); }, (t - ctx.currentTime + 0.1) * 1000));
-    cur = { ctx, buzz, hiss, vg, ng, timers };
+    const n = parts.reduce((a, p) => a + p.length, 0);
+    if (!n || !marks.length) return null;
+    const rate = engine.get_samplerate(), buffer = g.ctx.createBuffer(1, n, rate), d = buffer.getChannelData(0);
+    let o = 0;
+    for (const p of parts) { for (let i = 0; i < p.length; i++) d[o + i] = p[i] / 32768; o += p.length; }
+    return (made[key] = { buffer, marks, end: Math.min(end || n / rate, n / rate) });
+  }
+  /* the stretch of the reading that belongs to sound n of count, when the lexicon and the engine split the word alike */
+  const span = (r, n, count) => {
+    const k = r.marks.length === count ? n : Math.round(n * (r.marks.length - 1) / Math.max(1, count - 1));
+    return [r.marks[k].t, k + 1 < r.marks.length ? r.marks[k + 1].t : r.end];
+  };
+  function play(r, from, to, loud) {
+    const { ctx, out } = window.Sound.graph(), src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime + 0.02;
+    src.buffer = r.buffer;
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(loud, t + 0.006);
+    gain.gain.setValueAtTime(loud, t + Math.max(0.006, to - from - 0.008)); gain.gain.linearRampToValueAtTime(0, t + to - from);
+    src.connect(gain).connect(out);
+    src.start(t, from, to - from);
+    return { ctx, src, gain };
+  }
+  /* Speak text from its sound number `from` (of `count`). onPhone(n, ms) fires as each sound starts, with its
+     length; onEnd() when the word is over. Returns false when the voice is not ready or is already speaking. */
+  function say(text, count, from, slow, onPhone, onEnd) {
+    if (cur) return false;
+    const r = make(text, slow);
+    if (!r) return false;
+    const start = span(r, from, count)[0], timers = [];
+    for (let n = from; n < count; n++) {
+      const [a, b] = span(r, n, count);
+      timers.push(setTimeout(() => onPhone?.(n, (b - a) * 1000), (a - start) * 1000 + 20));
+    }
+    timers.push(setTimeout(() => { cur = null; onEnd?.(); }, (r.end - start) * 1000 + 60));
+    cur = { ...play(r, start, r.end, 1.5), timers };
     return true;
   }
   /* cut the word off where it is, for a pause */
   function stop() {
     if (!cur) return;
-    const { ctx, buzz, hiss, vg, ng, timers } = cur, now = ctx.currentTime;
+    const { ctx, src, gain, timers } = cur, now = ctx.currentTime;
     timers.forEach(clearTimeout);
-    [vg, ng].forEach(g => { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.01); });
-    try { buzz.stop(now + 0.08); hiss.stop(now + 0.08); } catch (e) { /* already stopped */ }
-    cur = null; busy = false;
+    gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(0, now, 0.008);
+    try { src.stop(now + 0.06); } catch (e) { /* already stopped */ }
+    cur = null;
   }
-  /* one sound on its own, for scrubbing; it may overlap the one before */
-  const one = (p, stress) => say([[p, 0]], [stress], false, null, true);
-  return { say, one, stop };
+  /* one sound cut out of the slow reading, for scrubbing; it may overlap the one before. Returns its length in ms. */
+  function one(text, count, n) {
+    const r = make(text, true);
+    if (!r) return 0;
+    const [a, b] = span(r, n, count), z = Math.max(b, a + 0.09);
+    play(r, a, Math.min(z, r.end), 1.5);
+    return (z - a) * 1000;
+  }
+  return { say, one, stop, get ready() { return !!engine; } };
 })();

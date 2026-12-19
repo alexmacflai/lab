@@ -150,11 +150,11 @@
   const button = () => { const b = document.querySelector('[data-say]'); if (b) { b.textContent = st.playing ? 'Pause' : 'Play'; b.classList.toggle('on', st.playing); } };
   function speak() {
     if (st.playing) { window.Voice.stop(); st.playing = false; st.resume = Math.max(0, st.ph); button(); return; }
-    const from = st.resume, stress = L.syllables.map(x => x.stress);
-    st.playing = window.Voice.say(L.phones.slice(from), stress, st.slow, i => {
-      if (i < 0) { st.playing = false; st.resume = 0; st.ph = -1; window.Mouth.set(null); button(); }
-      st.now = i; word();
-    }, false, n => { st.ph = from + n; window.Mouth.set(L.phones[st.ph][0], true); });
+    const from = st.resume;
+    st.playing = window.Voice.say(L.word, L.phones.length, from, st.slow, (n, ms) => {
+      st.ph = n; window.Mouth.set(L.phones[n][0], true, ms);
+      if (L.phones[n][1] !== st.now) { st.now = L.phones[n][1]; word(); }
+    }, () => { st.playing = false; st.resume = 0; st.ph = -1; st.now = -1; window.Mouth.set(null); word(); button(); });
     button();
   }
   /* leaving the lens, or changing the word, ends whatever was being said */
