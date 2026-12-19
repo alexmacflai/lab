@@ -9,9 +9,8 @@
 
   const parts = () => [...word.querySelectorAll('[data-hp], [data-p]')];
   function stemBox() {
-    const p = parts(); if (p.length < 2) return null;
-    const a = p[0].getBoundingClientRect(), b = p[1].getBoundingClientRect();
-    return { left: a.left, right: b.right };
+    const p = [...word.querySelectorAll('.st')]; if (!p.length) return null;
+    return { left: p[0].getBoundingClientRect().left, right: p[p.length - 1].getBoundingClientRect().right };
   }
   /* the word's baseline and the top of its x-height, in viewport pixels */
   const ink = document.createElement('canvas').getContext('2d');

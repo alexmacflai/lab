@@ -10,6 +10,7 @@ window.Gesture = (() => {
 
   function nearest(pos) {
     const list = pos >= 0 ? g.syn : g.ant;
+    if (!list.length) return null;
     return list.reduce((a, b) => (Math.abs(b.at - pos) < Math.abs(a.at - pos) ? b : a));
   }
   function start(x, y, e) {

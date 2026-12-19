@@ -2,13 +2,16 @@
    click, or slide to it and let go, and that form becomes the word. */
 window.Radial = (() => {
   const A = window.App, L = window.LEX, S = window.Sound, el = document.getElementById('radial');
-  const R = 81, DEAD = 22, order = L.ring, n = order.length;
+  const R = 81, DEAD = 22;
+  /* the forms of the current word, in their order round the ring */
+  let order = L.ring, n = order.length;
   let c = null, aim = -1, quiet = 0;
   const angle = k => -Math.PI / 2 + k * 2 * Math.PI / n;
 
   /* the ring sits on the word itself, wherever the pointer was */
   function open() {
     if (c) return;
+    order = L.ring; n = order.length;
     const w = document.getElementById('word').getBoundingClientRect();
     c = { x: Math.max(R + 120, Math.min(innerWidth - R - 120, w.left + w.width / 2)), y: w.top + w.height / 2 };
     const cur = order.indexOf(A.st.role);
