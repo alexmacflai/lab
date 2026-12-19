@@ -1,5 +1,5 @@
 /* Tokens: one job per colour, three typefaces, and a spacing scale of 4 8 12 16 24 32 40 56. */
-:root{color-scheme:dark;--bg:#0D0F10;--ink:#F6F6F5;--mid:#A3A6A7;--line:#34383A;--mint:#5DF6C1;--lime:#A6F568;--pre:#73D6FF;--root:#FFE469;--suf:#C2A0FF;--stress:#FF893D;--syn:#B589FF;--ant:#FF608A;--serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:dark;--bg:#0D0F10;--ink:#F6F6F5;--mid:#A3A6A7;--ter:#7C8487;--line:#34383A;--mint:#5DF6C1;--lime:#A6F568;--pre:#73D6FF;--root:#FFE469;--suf:#C2A0FF;--stress:#FF893D;--syn:#558EFF;--ant:#FF608A;--serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 body{position:relative;font:20px/30px var(--sans);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:748px;margin:0 auto;overflow:hidden}
@@ -7,6 +7,8 @@ button{font:18px/1 var(--sans);color:var(--ink);background:none;border:1px solid
 button:focus-visible{outline:1px solid var(--mint);outline-offset:2px}
 [hidden]{display:none!important}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
 
 /* The word: its baseline sits 35.4% down the page in every lens */
 #head{--ws:calc(clamp(40px,13.7vw,96px)*var(--k,1));--w0:clamp(40px,13.7vw,96px);position:sticky;top:0;background:var(--bg);padding-top:calc(35.4vh - var(--w0)*.787 - 5px);padding-top:calc(35.4svh - var(--w0)*.787 - 5px);z-index:1}
@@ -40,9 +42,9 @@ body.ctl.deep #lens,body.ctl.deep #sub{opacity:.28}
 
 /* Define */
 .sense{display:grid;grid-template-columns:33px minmax(0,1fr);margin:0 0 18px}
-.sense span{font:15px/30px var(--mono);color:var(--mid);position:relative;top:3px}
+.sense span{font:15px/30px var(--mono);color:var(--ter);position:relative;top:3px}
 .sense{max-width:641px}
-.more{display:block;border:0;min-height:0;padding:0;margin-top:40px;font:16px/24px var(--sans);color:var(--mid)}
+.more{display:block;border:0;min-height:0;padding:0;margin-top:40px;font:16px/24px var(--sans);color:var(--ter)}
 .more:hover{color:var(--ink)}
 .more span{font-family:var(--mono);margin-right:8px}
 .ex{font:italic 24px/32px var(--serif);margin:16px 0 0}
@@ -76,6 +78,7 @@ main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
 .freel{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0;transition:transform .24s var(--ease)}
 .freel li{position:absolute;left:0;padding-top:42px;font:40px/44px var(--serif);white-space:nowrap;cursor:pointer;transition:opacity .24s}
 .freel li span{display:block;font:15px/20px var(--mono)}
+.freel li:not(.on){color:var(--ter)}
 .freel li em{font-style:normal;color:var(--lime)}
 .freel .d1{opacity:.6}
 .freel .d2{opacity:.34}
@@ -88,7 +91,7 @@ main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
 #word .col .pc{transition:color .18s}
 #word .col.on .pc{color:var(--c)}
 #word .col.on::after{height:2px;background:var(--c)}
-#word .note{position:absolute;left:0;top:calc(100% + 31px);font:16px/24px var(--sans);color:var(--mid);white-space:nowrap}
+#word .note{position:absolute;left:0;top:calc(100% + 31px);font:16px/24px var(--sans);color:var(--ter);white-space:nowrap}
 #word .note b{display:block;font:400 16px/20px var(--mono);margin-bottom:4px}
 #word .col.on .note{color:var(--ink)}
 #word .col.on .note b{color:var(--c)}
@@ -110,9 +113,10 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 #head.ipa #word .g{width:32px}
 #word .syl-w{display:inline-block;position:relative;transition:color .08s}
 #word .base{display:inline-block;width:0;height:0}
-#word .syl-w.s0{color:var(--mid)}
+#word .syl-w.s0{color:var(--ter)}
 #word .syl-w.s1{color:var(--stress)}
 #word .syl-w.now{color:var(--ink)}
+#word .syl-w.now.spk{color:var(--mint)}
 #word .syl-w.rest{color:#767777}
 #word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
 #word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
@@ -125,22 +129,18 @@ main[data-lens=pronounce] #lens{padding-top:0}
 .say{position:relative;height:216px}
 .say .pl{position:absolute;left:0;top:98px;width:87px;height:47px;padding:0;border-color:#404547;border-radius:2px}
 .say .pl.on{color:var(--mint);border-color:var(--mint)}
-.say .speed{position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
+.say .speed{touch-action:none;position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
 .say .speed svg{position:absolute;left:0;top:0;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round}
 .say .speed .arc{stroke:#46504F;stroke-width:1;stroke-linecap:butt}
 .say .speed circle{fill:var(--bg);stroke-width:1.5}
 .say .speed .lv{transform:rotate(-29deg);transition:transform .12s var(--ease)}
 .say .speed.slow .lv{transform:rotate(29deg)}
 .say .speed span{position:absolute;left:55px;top:3px;font:16px/22px var(--mono);color:var(--ink)}
-.say .speed span+span{top:39px;color:var(--mid)}
-.say .speed.slow span{color:var(--mid)}
+.say .speed span+span{top:39px;color:var(--ter)}
+.say .speed.slow span{color:var(--ter)}
 .say .speed.slow span+span{color:var(--ink)}
-#mouth{position:absolute;left:238px;top:6px;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#mouth .me{stroke:#464E4F;stroke-width:.6}
-#mouth .ed{stroke:#97A4A3;stroke-width:1}
-#mouth .li{stroke:var(--ink);stroke-width:1.75}
-#mouth .lr{stroke:#C9CECD;stroke-width:1}
-#mouth.live .li,#mouth.live .lr{stroke:var(--mint)}
+#mouth{position:absolute;left:238px;top:6px;width:230px;height:210px}
+#mouth canvas{display:block;width:230px;height:210px;image-rendering:pixelated}
 #play{position:absolute;width:2px;margin-left:-1px;background:var(--mint);opacity:0;pointer-events:none}
 #play.on{opacity:1}
 
@@ -175,3 +175,4 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #radial button.cur{color:var(--bg);background:var(--mint)}
 
 @media(prefers-reduced-motion:reduce){#word,#lens,#sub,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
+

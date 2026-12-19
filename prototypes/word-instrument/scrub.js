@@ -17,11 +17,10 @@ window.Scrub = (() => {
     syl.forEach((el, k) => { el.classList.toggle('now', k === s); el.classList.toggle('rest', k !== s); });
     if (i === cur) return;
     cur = i;
-    window.Voice.one(L.phones[i][0], L.syllables[s].stress);
-    window.Mouth.set(L.phones[i][0], true);
+    window.Mouth.set(L.phones[i][0], true, window.Voice.one(L.word, L.phones.length, i) || 160, true);
   }
   function end() {
-    if (cur >= 0 && !window.App.st.playing) window.Mouth.set(null);
+    if (cur >= 0 && !window.App.st.playing) window.Mouth.set(null, false, 0, true);
     cur = -1; line.classList.remove('on');
     word.querySelectorAll('.syl-w').forEach(el => el.classList.remove('now', 'rest'));
   }

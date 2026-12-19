@@ -1,0 +1,111 @@
+/* Turns a list of sounds and their times into instructions for Klatt's formant synthesiser: for every few
+   milliseconds, where the resonances of the mouth sit, and how much buzz, breath and hiss there is. The values
+   follow the tables in Klatt's paper of 1980, kept simple on purpose: one target per sound, short straight
+   glides between them, one flat pitch. That plainness is the character of the voice. */
+window.Formant = (() => {
+  /* kind, F1 F2 F3 (Hz). Kinds: v vowel, g glide or liquid, n nasal, f hiss, z voiced hiss, s stop, b voiced stop, h breath */
+  const T = {
+    'i': ['v', 310, 2020, 2960], 'ɪ': ['v', 400, 1800, 2570], 'e': ['v', 480, 1720, 2520], 'ɛ': ['v', 530, 1680, 2500],
+    'æ': ['v', 620, 1660, 2430], 'a': ['v', 700, 1300, 2500], 'ɑ': ['v', 700, 1220, 2600], 'ɒ': ['v', 600, 900, 2500],
+    'ɔ': ['v', 600, 990, 2570], 'o': ['v', 540, 1100, 2300], 'ʌ': ['v', 620, 1220, 2550], 'ʊ': ['v', 450, 1100, 2350],
+    'u': ['v', 350, 1250, 2200], 'ə': ['v', 500, 1400, 2500], 'ɜ': ['v', 470, 1270, 1540],
+    'w': ['g', 290, 610, 2150], 'j': ['g', 260, 2070, 3020], 'r': ['g', 310, 1060, 1380], 'l': ['g', 310, 1050, 2880],
+    'm': ['n', 480, 1270, 2130], 'n': ['n', 480, 1340, 2470], 'ŋ': ['n', 480, 2000, 2900],
+    'f': ['f', 340, 1100, 2080], 'θ': ['f', 320, 1290, 2540], 's': ['f', 320, 1390, 2530], 'ʃ': ['f', 300, 1840, 2750],
+    'v': ['z', 220, 1100, 2080], 'ð': ['z', 270, 1290, 2540], 'z': ['z', 240, 1390, 2530], 'ʒ': ['z', 260, 1840, 2750],
+    'p': ['s', 400, 1100, 2150], 't': ['s', 400, 1600, 2600], 'k': ['s', 300, 1990, 2850],
+    'b': ['b', 200, 1100, 2150], 'd': ['b', 200, 1600, 2600], 'g': ['b', 200, 1990, 2850],
+    'h': ['h', 500, 1400, 2500]
+  };
+  /* where the hiss of each sound sits: the level of the six parallel resonances (dB), and of the path around them */
+  const HISS = {
+    'f': [[-99, -99, -99, -6, -4, 0], -99], 'v': [[-99, -99, -99, -6, -4, 0], -99],
+    'θ': [[-99, -99, -99, -14, -6, 0], -99], 'ð': [[-99, -99, -99, -14, -6, 0], -99],
+    's': [[-99, -99, -99, -99, -12, 0], -99], 'z': [[-99, -99, -99, -99, -12, 0], -99],
+    'ʃ': [[-99, -99, -8, 0, 0, -8], -99], 'ʒ': [[-99, -99, -8, 0, 0, -8], -99],
+    'p': [[-99, -99, -99, -99, -99, -99], -4], 'b': [[-99, -99, -99, -99, -99, -99], -4],
+    't': [[-99, -99, -99, -12, -4, 0], -99], 'd': [[-99, -99, -99, -12, -4, 0], -99],
+    'k': [[-99, -99, 0, -4, -12, -99], -99], 'g': [[-99, -99, 0, -4, -12, -99], -99]
+  };
+  const alias = { 'ɹ': 'r', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ə', 'ɝ': 'ɜ', 'ɡ': 'g', 'ᵻ': 'ɪ', 'x': 'k', 'ʔ': 't' };
+  /* a written sound as the one or two plain sounds it is made of: a long vowel is one, a glide or an affricate two */
+  function parts(id) {
+    const c = [...id.normalize('NFD')].filter(x => !/[ˈˌːˑ.\u0300-\u036f]/.test(x)).map(x => alias[x] || x).filter(x => T[x]);
+    return c.length ? c.slice(0, 2) : ['ə'];
+  }
+  /* A nasal is a low hum that switches on and off at once: the mouth is shut and the sound leaves by the nose.
+     The vowel beside it slides towards where the tongue shuts the mouth, not towards the hum itself. Without
+     this an n glides like an l. */
+  const SHUT = { 'm': [300, 1000, 2200], 'n': [300, 1700, 2600], 'ŋ': [300, 2000, 2500] };
+  const STEP = 0.005, PITCH = 96, GLIDE = 0.025;
+  /* Stress is a step up in pitch, held flat for the whole syllable: none, secondary, primary (Hz) */
+  const TONE = [PITCH, 104, 116];
+  const frame = (dur, f, o) => ({
+    duration: dur, f0: o.tone || PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : 0, gainDb: 0, agcRmsLevel: 0,
+    nasalFormantFreq: o.nasal ? 270 : NaN, nasalFormantBw: 100, nasalAntiformantFreq: o.nasal ? 450 : NaN, nasalAntiformantBw: 100,
+    oralFormantFreq: [f[0], f[1], f[2], 3300, 4500, 6000], oralFormantBw: o.nasal ? [100, 300, 300, 400, 400, 500] : [60, 90, 150, 250, 250, 500],
+    cascadeEnabled: true, cascadeVoicingDb: o.voice ?? -99, cascadeAspirationDb: o.breath ?? -99, cascadeAspirationMod: 0,
+    parallelEnabled: o.hiss != null, parallelVoicingDb: -99, parallelAspirationDb: -99, parallelAspirationMod: 0,
+    fricationDb: o.hiss ?? -99, fricationMod: 0, parallelBypassDb: o.around ?? -99, nasalFormantDb: NaN, oralFormantDb: o.bands || [0, -8, -15, -19, -30, -35]
+  });
+  /* marks: [{ id, t }] with t in seconds; end: where the last sound stops. Returns the frames for the synthesiser. */
+  function frames(marks, end) {
+    /* first split every written sound into plain ones, each with its own stretch of time */
+    const seg = [];
+    /* a stressed vowel lifts itself and the consonants that lead into it */
+    const tone = marks.map(m => m.id.includes('ˈ') ? 2 : m.id.includes('ˌ') ? 1 : 0), vowel = m => T[parts(m.id)[0]][0] === 'v';
+    for (let i = marks.length - 1; i > 0; i--) if (tone[i] && !vowel(marks[i - 1])) tone[i - 1] = tone[i];
+    marks.forEach((m, i) => {
+      const stop = i + 1 < marks.length ? marks[i + 1].t : end, p = parts(m.id), each = (stop - m.t) / p.length;
+      p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1), tone: TONE[tone[i]] }));
+    });
+    const out = [];
+    for (let t = 0; t < end - 1e-6; t += STEP) {
+      const i = Math.max(0, seg.findIndex(s => t < s.b)), s = seg[i < 0 ? seg.length - 1 : i], [kind, ...f] = T[s.p];
+      /* near a boundary the resonances slide towards the neighbour's, in a straight line */
+      let form = f;
+      const nb = t - s.a < GLIDE ? seg[i - 1] : s.b - t < GLIDE ? seg[i + 1] : null;
+      if (nb && kind !== 'n') {
+        const g = SHUT[nb.p] || T[nb.p].slice(1), near = t - s.a < GLIDE ? (t - s.a) / GLIDE : (s.b - t) / GLIDE, w = 0.5 + near / 2;
+        form = f.map((v, k) => v * w + g[k] * (1 - w));
+      }
+      const into = (t - s.a) / (s.b - s.a), [bands, around] = HISS[s.p] || [];
+      let o;
+      if (kind === 'v') o = { voice: 0 };
+      else if (kind === 'g') o = { voice: -4 };
+      else if (kind === 'n') o = { voice: -6, nasal: true };
+      else if (kind === 'h') o = { breath: -23 };
+      else if (kind === 'f') o = { hiss: { 's': 22, 'ʃ': 15, 'f': 12, 'θ': 12 }[s.p], bands, around };
+      else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': 4, 'ð': 4 }[s.p], bands, around };
+      /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
+      else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
+      o.tone = s.tone;
+      out.push(frame(STEP, form, o));
+    }
+    return out;
+  }
+  /* Gives the synthesiser's sound the loudness of a reference reading, moment by moment: where the reference is
+     silent this goes silent, where it bursts this bursts. The tone stays the synthesiser's. Loudness is read over
+     WIN seconds, a little more than one beat of the voice's pitch, so the buzz itself is left alone. */
+  const WIN = 0.012, HOP = 0.004;
+  function level(x, hz) {
+    const hop = Math.round(HOP * hz), half = Math.round(WIN * hz / 2), out = [];
+    for (let c = 0; c < x.length; c += hop) {
+      let sum = 0, n = 0;
+      for (let i = Math.max(0, c - half); i < Math.min(x.length, c + half); i++) { sum += x[i] * x[i]; n++; }
+      out.push(Math.sqrt(sum / (n || 1)));
+    }
+    return out;
+  }
+  function match(wave, hz, ref, refHz) {
+    const mine = level(wave, hz), theirs = level(ref, refHz), top = Math.max(...theirs) || 1, hop = Math.round(HOP * hz);
+    const gain = mine.map((m, i) => { const want = (theirs[i] || 0) / top; return want < 0.01 ? 0 : Math.min(40, want / (m + 1e-4)); });
+    const out = new Float32Array(wave.length);
+    for (let i = 0; i < wave.length; i++) {
+      const k = Math.min(gain.length - 1, Math.floor(i / hop)), f = (i % hop) / hop;
+      out[i] = wave[i] * (gain[k] * (1 - f) + (gain[Math.min(gain.length - 1, k + 1)]) * f);
+    }
+    return out;
+  }
+  return { frames, parts, match, level };
+})();
