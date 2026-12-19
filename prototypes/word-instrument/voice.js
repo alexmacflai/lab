@@ -15,7 +15,7 @@ window.Voice = (() => {
     'p': ['s', 70, 0, 0, 0, 900], 't': ['s', 60, 0, 0, 0, 4200], 'k': ['s', 70, 0, 0, 0, 2200],
     'b': ['s', 55, 0, 0, 0, 700], 'd': ['s', 50, 0, 0, 0, 3500], 'g': ['s', 60, 0, 0, 0, 1800]
   };
-  let busy = false;
+  let busy = false, cur = null;
 
   function noiseNode(ctx, secs) {
     const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * secs), ctx.sampleRate), d = b.getChannelData(0);
@@ -24,10 +24,10 @@ window.Voice = (() => {
   }
 
   /* phones: [[phoneme, syllable]], stress: stress per syllable (1 main, 2 secondary, 0 none). onSyl(i) fires as each syllable starts. */
-  function say(phones, stress, slow, onSyl, free) {
+  function say(phones, stress, slow, onSyl, free, onPhone) {
     const g = window.Sound.graph();
     if (!g || (busy && !free)) return false;
-    const { ctx, out } = g, k = free ? 1.5 : slow ? 1.9 : 1, t0 = ctx.currentTime + 0.05;
+    const { ctx, out } = g, k = free ? 1.5 : slow ? 2 : 1, t0 = ctx.currentTime + 0.05;
     const total = phones.reduce((a, [p]) => a + (P[p]?.[1] || 80) * k, 0) / 1000 + 0.3;
     const buzz = ctx.createOscillator(), hiss = noiseNode(ctx, total), vg = ctx.createGain(), ng = ctx.createGain(), nf = ctx.createBiquadFilter();
     buzz.type = 'sawtooth'; nf.type = 'bandpass'; nf.Q.value = 2.2;
@@ -36,9 +36,12 @@ window.Voice = (() => {
     vg.connect(tone).connect(out); hiss.connect(nf).connect(ng).connect(out);
     vg.gain.value = 0; ng.gain.value = 0;
     let t = t0, last = -1;
-    phones.forEach(([p, syl]) => {
+    const timers = [];
+    phones.forEach(([p, syl], n) => {
       const [type, ms, f1, f2, f3, nz] = P[p] || P['ə'], d = ms * k / 1000, s = stress[syl] || 0;
-      if (syl !== last) { last = syl; const at = (t - ctx.currentTime) * 1000; setTimeout(() => onSyl?.(syl), at); }
+      const at = (t - ctx.currentTime) * 1000;
+      if (syl !== last) { last = syl; timers.push(setTimeout(() => onSyl?.(syl), at)); }
+      if (onPhone) timers.push(setTimeout(() => onPhone(n), at));
       const pitch = s === 1 ? 128 : s === 2 ? 116 : 104;
       buzz.frequency.setTargetAtTime(pitch, t, 0.02);
       if (f1) forms.forEach((f, i) => f.frequency.setTargetAtTime([f1, f2, f3][i], t, 0.012));
@@ -54,10 +57,20 @@ window.Voice = (() => {
     buzz.start(t0); hiss.start(t0); buzz.stop(t + 0.2); hiss.stop(t + 0.2);
     if (free) return true;
     busy = true;
-    setTimeout(() => { busy = false; onSyl?.(-1); }, (t - ctx.currentTime + 0.1) * 1000);
+    timers.push(setTimeout(() => { busy = false; cur = null; onSyl?.(-1); }, (t - ctx.currentTime + 0.1) * 1000));
+    cur = { ctx, buzz, hiss, vg, ng, timers };
     return true;
+  }
+  /* cut the word off where it is, for a pause */
+  function stop() {
+    if (!cur) return;
+    const { ctx, buzz, hiss, vg, ng, timers } = cur, now = ctx.currentTime;
+    timers.forEach(clearTimeout);
+    [vg, ng].forEach(g => { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.01); });
+    try { buzz.stop(now + 0.08); hiss.stop(now + 0.08); } catch (e) { /* already stopped */ }
+    cur = null; busy = false;
   }
   /* one sound on its own, for scrubbing; it may overlap the one before */
   const one = (p, stress) => say([[p, 0]], [stress], false, null, true);
-  return { say, one };
+  return { say, one, stop };
 })();

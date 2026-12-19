@@ -6,14 +6,14 @@
 <meta name="claude:search" content="A one-word dictionary entry for introspection, read through five lenses: Compare (nearest and opposite words), Define (meaning, examples, common phrases), Transform (the word as verb, adjective and adverb), Dissect (prefix, root and suffix, with their families) and Pronounce (syllables sized by stress, spoken by a robotic 1970s-style voice). The word itself is the control: tap it, hover or hold its pieces, drag it sideways to compare or up and down to change level, and right-click it for a ring of its forms. Transform and Dissect each have a dial of words that turns as you scroll. Dark, austere and instrument-like, with colour for each piece of the word and tiny ticking sounds.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="main">
   <div id="head">
     <div id="row">
-      <div id="wbox"><div id="word" aria-live="polite"></div><div id="stem" aria-hidden="true"></div><div id="play" aria-hidden="true"></div></div>
+      <div id="wbox"><div id="word" aria-live="polite"></div><div id="play" aria-hidden="true"></div></div>
       <div id="dial" role="slider" tabindex="0" aria-label="Lens"><div id="dreel"></div></div>
     </div>
     <div id="sub"></div>
@@ -25,6 +25,7 @@
 <script src="sound.js"></script>
 <script src="lexicon.js"></script>
 <script src="voice.js"></script>
+<script src="mouth.js"></script>
 <script src="lenses.js"></script>
 <script src="app.js"></script>
 <script src="touch.js"></script>

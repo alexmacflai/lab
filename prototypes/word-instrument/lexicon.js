@@ -115,9 +115,12 @@ window.LEX = {
     ['distraction', 0.42, 'attention pulled elsewhere'],
     ['superficiality', 0.36, 'staying on the surface']
   ],
+  /* the forms, shortest first; ring is the order they take round the ring of forms, from the top */
+  ring: [1, 0, 2, 3, 4],
+  shown: { syn: 7, ant: 3 },
   roles: [
-    { role: 'Noun', w: 'introspection', end: 'ion', gloss: 'the act of looking inward', ex: 'After the match came a long night of introspection.' },
     { role: 'Verb', w: 'introspect', end: '', gloss: 'to examine your own thoughts and feelings', ex: 'She rarely stops to introspect.' },
+    { role: 'Noun', w: 'introspection', end: 'ion', gloss: 'the act of looking inward', ex: 'After the match came a long night of introspection.' },
     { role: 'Adjective', w: 'introspective', end: 'ive', gloss: 'given to looking inward', ex: 'It is a quiet, introspective album.' },
     { role: 'Adverb', w: 'introspectively', end: 'ively', gloss: 'in an inward-looking way', ex: 'He stared introspectively at the sea.' },
     { role: 'Noun, quality', w: 'introspectiveness', end: 'iveness', gloss: 'the quality of being inward-looking', ex: 'Her introspectiveness made her a careful writer.' }
