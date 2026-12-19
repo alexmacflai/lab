@@ -136,6 +136,9 @@ main[data-lens=pronounce] #lens{padding-top:0}
 .say .speed.slow span{color:var(--mid)}
 .say .speed.slow span+span{color:var(--ink)}
 #mouth{position:absolute;left:238px;top:6px;width:230px;height:210px}
+.say .ipa{position:absolute;left:138px;width:430px;top:214px;margin:0;text-align:center;font:16px/22px var(--mono);letter-spacing:.06em;color:#5B6466;white-space:nowrap}
+.say .ipa.live{color:var(--ink)}
+.say .ipa.live .on{color:var(--mint)}
 #mouth canvas{display:block;width:230px;height:210px;image-rendering:pixelated}
 #play{position:absolute;width:2px;margin-left:-1px;background:var(--mint);opacity:0;pointer-events:none}
 #play.on{opacity:1}
@@ -172,5 +175,3 @@ main[data-lens=pronounce] #lens{padding-top:0}
 
 @media(prefers-reduced-motion:reduce){#word,#lens,#sub,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
 
-/* experiment: the whole page in hard dots (see index.html) */
-html.px1 main,html.px1 #gest,html.px1 #radial{filter:url(#px1)}

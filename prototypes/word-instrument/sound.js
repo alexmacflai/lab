@@ -111,17 +111,17 @@ window.Sound = (() => {
       blip(f, 0.05, 0.12);
       setTimeout(() => ready() && blip(f * 1.5, 0.06, 0.09), 38);
     },
-    /* a rate changes: three metallic steps, climbing for faster, descending and a little further apart for slower */
+    /* a rate changes: three metallic steps, climbing for faster, descending, longer and further apart for slower */
     shift(up) {
       haptic(5);
       if (!ready()) return;
-      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.05, t0 = ctx.currentTime;
+      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.075, len = up ? 0.028 : 0.045, t0 = ctx.currentTime;
       notes.forEach((f, i) => {
         const t = t0 + i * gap, g = ctx.createGain(), band = ctx.createBiquadFilter();
         band.type = 'bandpass'; band.frequency.value = f * 4.2; band.Q.value = 5;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
         /* partials that are not whole multiples of each other ring like struck metal */
-        [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + 0.035); });
+        [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + len + 0.008); });
         band.connect(g).connect(out);
       });
     },

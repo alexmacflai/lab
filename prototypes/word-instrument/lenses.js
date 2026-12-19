@@ -72,12 +72,22 @@ window.Lenses = (() => {
   function pronounce(st) {
     const S = L.syllables, size = [2 / 3, 1, 1], name = ['Unstressed', 'Primary stress', 'Secondary stress'];
     const arrow = ['M2 8h12M9 3l5 5-5 5', 'M8 14V2M3 7l5-5 5 5', 'M3.5 12.5l9-9M5 3.5h7.5V11'].map(d => `<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="${d}"/></svg>`);
+    /* the whole word's sounds in one line, each in its own span, so the one being said can be marked */
+    const all = S.map(s => s.ipa).join('');
+    let line = '', at = 0;
+    L.phones.forEach(([p], n) => {
+      const k = all.indexOf(p, at);
+      if (k < 0) return;
+      line += all.slice(at, k) + `<span data-ph="${n}"${st.ph === n ? ' class="on"' : ''}>${p}</span>`;
+      at = k + p.length;
+    });
+    line += all.slice(at);
     return {
       word: S.map((s, i) => `<span class="syl-w s${s.stress}${st.now === i ? ' now' : ''}${st.now >= 0 && st.now !== i ? ' rest' : ''}" style="font-size:${size[s.stress]}em">${cut(s)}<sub>${s.ipa}</sub><button type="button" class="sm" aria-label="${name[s.stress]}">${arrow[s.stress]}<span class="stt">${arrow[s.stress]}${name[s.stress]}</span></button></span>`).join('<span class="g"></span>') + '<i class="base"></i>',
       sub: '',
       body: `<div class="say"><button type="button" class="pl${st.playing ? ' on' : ''}" data-say>${st.playing ? 'Pause' : 'Play'}</button>` +
         `<button type="button" class="speed${st.slow ? ' slow' : ''}" data-speed role="switch" aria-checked="${!!st.slow}" aria-label="Half speed"><svg viewBox="-6 -30 60 60" width="60" height="60" aria-hidden="true"><path class="arc" d="M35.3-16.5A39 39 0 0 1 34.4 18.3l-4.5-2.2"/><g class="lv"><path d="M0 0h41"/></g><circle r="3.5"/></svg><span>1×</span><span>0.5×</span></button>` +
-        window.Mouth.svg() + '</div>'
+        window.Mouth.svg() + `<p class="ipa${st.playing || st.resume ? ' live' : ''}" aria-hidden="true">${line}</p></div>`
     };
   }
   return { define, compare, transform, dissect, pronounce, family };
