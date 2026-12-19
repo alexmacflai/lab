@@ -12,6 +12,7 @@
       $('head').classList.toggle('ipa', st.lens === 'pronounce'); $('head').classList.toggle('tf', st.lens === 'transform');
       $('main').dataset.lens = st.lens;
       $('lens').innerHTML = v.body;
+      window.Mouth.rest();
       settle();
       $('word').classList.remove('out'); $('lens').classList.remove('out');
     };
