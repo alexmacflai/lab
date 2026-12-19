@@ -79,12 +79,10 @@ window.Mouth = (() => {
     return { hole, teeth, tongue, floor };
   }
   /* The face is shown the way a small monochrome display on an instrument would show it: on a coarse grid,
-     every dot fully on or off. One dot is PX screen pixels. Two fixed ticks, one on each side, mark the line
-     where the lips rest. */
-  const PX = 1, W = 230, H = 210, REST = pts.lic[0][1], SCALE = 74;
-  const ink = { me: '#2A2F30', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', sc: '#5B6466', mint: '#5DF6C1' };
+     every dot fully on or off. One dot is PX screen pixels. */
+  const PX = 1, W = 230, H = 210;
+  const ink = { me: '#2A2F30', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', mint: '#5DF6C1' };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const scale = `M${SCALE} ${REST}h6M-${SCALE + 6} ${REST}h6`;
   function paint(cv, name, live) {
     const s = shape[name], g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
     const tmp = paint.tmp || (paint.tmp = document.createElement('canvas')), t = tmp.getContext('2d', { willReadFrequently: true });
@@ -99,7 +97,7 @@ window.Mouth = (() => {
       const a = t.getImageData(0, 0, w, h).data, c = rgb(colour);
       for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105 && (fill !== 'dots' || ((i / 4) % w + Math.floor(i / 4 / w)) % 2 === 0)) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
     };
-    layer(lines(mesh, s), ink.me); layer(lines(edge, s), ink.ed); layer(scale, ink.sc);
+    layer(lines(mesh, s), ink.me); layer(lines(edge, s), ink.ed);
     if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole, 'solid');
     if (mouth.tongue) layer(mouth.tongue, ink.tg, mouth.hole, 'dots');
     layer(lines(ribs, s), live ? ink.mint : ink.lr); layer(lines(lips, s), live ? ink.mint : ink.li);
