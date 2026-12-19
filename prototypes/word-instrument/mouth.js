@@ -95,7 +95,7 @@ window.Mouth = (() => {
       if (clip) t.clip(new Path2D(clip));
       t.lineWidth = PX; t.strokeStyle = t.fillStyle = '#fff'; t.lineCap = 'square'; fill ? t.fill(new Path2D(d)) : t.stroke(new Path2D(d)); t.restore();
       const a = t.getImageData(0, 0, w, h).data, c = rgb(colour);
-      for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105 && (fill !== 'dots' || ((i / 4) % w + Math.floor(i / 4 / w)) % 2 === 0)) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
+      for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105 && (fill !== 'dots' || ((i / 4) % w % 2 === 0 && Math.floor(i / 4 / w) % 2 === 0))) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
     };
     layer(lines(mesh, s), ink.me); layer(lines(edge, s), ink.ed);
     if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole, 'solid');
