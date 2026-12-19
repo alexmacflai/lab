@@ -137,7 +137,7 @@
     if (fam) setFam(+fam.dataset.fam);
     if (say) speak();
     const speed = e.target.closest('[data-speed]'), mark = e.target.closest('.sm');
-    if (speed) { st.slow = !st.slow; S.detent(st.slow ? 0.3 : 0.7); speed.classList.toggle('slow', st.slow); speed.setAttribute('aria-checked', st.slow); }
+    if (speed) { st.slow = !st.slow; S.shift(!st.slow); speed.classList.toggle('slow', st.slow); speed.setAttribute('aria-checked', st.slow); }
     if (mark && !hovers) mark.classList.toggle('open');
   });
   let over = null;
@@ -154,6 +154,7 @@
     const from = st.resume;
     st.playing = window.Voice.say(L.word, L.phones.length, from, st.slow, (n, ms) => {
       st.ph = n; window.Mouth.set(L.phones[n][0], true, ms);
+      document.querySelectorAll('#word [data-ph]').forEach(el => el.classList.toggle('on', +el.dataset.ph === n));
       if (L.phones[n][1] !== st.now) { st.now = L.phones[n][1]; word(); }
     }, () => { st.playing = false; st.resume = 0; st.ph = -1; st.now = -1; window.Mouth.set(null); word(); button(); });
     button();

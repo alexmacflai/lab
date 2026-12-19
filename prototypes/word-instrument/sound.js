@@ -1,8 +1,9 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   Four sounds, one per kind of action:
+   Five sounds, one per kind of action:
    tick    the pointer crosses or reveals something, and nothing has changed yet
    detent  a control moves one step and its value changes
    lock    a choice is made: a lens opens, a piece is picked
+   shift   a rate changes: the pitch bends up for faster, down and longer for slower
    dull    the action leads nowhere, because that is already the place */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
@@ -109,6 +110,21 @@ window.Sound = (() => {
       const f = 880 * Math.pow(2, p);
       blip(f, 0.05, 0.12);
       setTimeout(() => ready() && blip(f * 1.5, 0.06, 0.09), 38);
+    },
+    /* a rate changes: the pitch bends up for faster, and down and a little longer for slower */
+    shift(up) {
+      haptic(5);
+      if (!ready()) return;
+      const t = ctx.currentTime, d = up ? 0.07 : 0.11, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(up ? 420 : 840, t);
+      o.frequency.exponentialRampToValueAtTime(up ? 840 : 420, t + d * 0.8);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.003);
+      g.gain.setValueAtTime(0.16, t + d * 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.01);
+      noise(0.012, 0.3, up ? 2600 : 1300, 4);
     },
     /* nothing there */
     dull() {
