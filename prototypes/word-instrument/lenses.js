@@ -6,15 +6,21 @@ window.Lenses = (() => {
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const ROW = 68 / 48, FORM = 93; /* wheel steps: ems of the wheel's type, and px */
 
-  /* the plain word, split into its pieces so a pointer can find them; the first two are the stem */
-  const plain = () => L.morphemes.map((x, i) => `<span data-hp="${x.id}" class="${i < 2 ? 'st' : 'en'}" style="--c:${hue[x.kind]}">${cut(x)}</span>`).join('');
+  /* the plain word, split into its pieces so a pointer can find them, and again where the stem gives way
+     to the ending, which need not be where a piece ends */
+  const plain = () => {
+    const stem = L.word.length - L.roles[L.role].end.length;
+    return L.morphemes.map(x => [[x.a, Math.min(x.b + 1, stem), 'st'], [Math.max(x.a, stem), x.b + 1, 'en']].filter(([a, b]) => b > a)
+      .map(([a, b, c]) => `<span data-hp="${x.id}" class="${c}" style="--c:${hue[x.kind]}">${L.word.slice(a, b)}</span>`).join('')).join('');
+  };
 
   function define(st) {
     return {
       word: plain(), sub: '',
       body: L.senses.map((s, i) => `<p class="sense"><span>${i + 1}</span>${s}</p>`).join('') +
-        `<button type="button" class="more" data-more><span>${st.more ? '−' : '+'}</span>${st.more ? 'Hide examples' : 'Show examples'}</button>` +
-        (st.more ? `<p class="ex">${L.example}</p><div class="phr">${L.collocations.map(c => `<span>${c}</span>`).join('')}</div>` : '')
+        /* a word with no example and no phrases has nothing to open */
+        (L.example || L.collocations.length ? `<button type="button" class="more" data-more><span>${st.more ? '−' : '+'}</span>${st.more ? 'Hide examples' : 'Show examples'}</button>` : '') +
+        (st.more ? (L.example ? `<p class="ex">${L.example}</p>` : '') + (L.collocations.length ? `<div class="phr">${L.collocations.map(c => `<span>${c}</span>`).join('')}</div>` : '') : '')
     };
   }
 
@@ -23,11 +29,12 @@ window.Lenses = (() => {
   function compare(st) {
     const row = ([w, c, g], side, i) => {
       const pct = (c * 50).toFixed(1), id = (side > 0 ? 's' : 'a') + i;
-      return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g"><b>${L.pos}</b>${g}</span></li>`;
+      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g"><b>${L.pos}</b>${g}</span></li>`;
     };
     return {
       word: plain(), sub: '',
-      body: '<div class="axis"><span>Synonym</span><span>Antonym</span></div><ul class="scale">' +
+      /* a side with no words has no label either */
+      body: `<div class="axis"><span>${L.synonyms.length ? 'Synonym' : ''}</span><span>${L.antonyms.length ? 'Antonym' : ''}</span></div><ul class="scale">` +
         L.synonyms.slice(0, L.shown.syn).map((r, i) => row(r, 1, i)).join('') +
         L.antonyms.slice(0, L.shown.ant).map((r, i) => row(r, -1, i)).reverse().join('') + '</ul>'
     };
@@ -50,7 +57,7 @@ window.Lenses = (() => {
   function family(st) {
     const m = L.morphemes.find(x => x.id === st.piece) || L.morphemes[0], txt = cut(m);
     const at = w => (m.kind === 'suffix' ? w.lastIndexOf(txt) : w.indexOf(txt));
-    const list = [...L.families[m.id], [L.word, L.senses[0]]].filter(([w]) => at(w) >= 0).sort((a, b) => a[0].localeCompare(b[0]));
+    const list = [...(L.families[m.id] || []).filter(([w]) => w !== L.word), [L.word, L.senses[0]]].filter(([w]) => at(w) >= 0).sort((a, b) => a[0].localeCompare(b[0]));
     const key = L.word + ':' + m.id, home = list.findIndex(([w]) => w === L.word);
     return { m, txt, at, list, key, idx: st.fam[key] ?? home };
   }
@@ -64,7 +71,7 @@ window.Lenses = (() => {
       word, sub: '',
       body: `<div class="wdial" style="--c:${hue[m.kind]}"><div class="wreel" data-to="${-f.idx * ROW}" style="transform:translateY(${-from * ROW}em)">` + f.list.map(([w], i) => {
         const a = f.at(w), d = Math.abs(i - f.idx);
-        return `<div class="wr${d === 0 ? ' on' : d < 3 ? ' d' + d : ''}${i > f.idx ? ' after' : ''}" data-fam="${i}" style="top:${i * ROW}em"><span class="a">${w.slice(0, a)}</span><span class="k">${f.txt}</span><span class="z">${w.slice(a + f.txt.length)}</span></div>`;
+        return `<div class="wr${d === 0 ? ' on' : d < 3 ? ' d' + d : ''}${i > f.idx ? ' after' : ''}" data-fam="${i}" data-w="${w}" style="top:${i * ROW}em"><span class="a">${w.slice(0, a)}</span><span class="k">${f.txt}</span><span class="z">${w.slice(a + f.txt.length)}</span></div>`;
       }).join('') + `</div><span class="fix">${f.txt}</span><p class="fmean">${f.list[f.idx][1]}</p></div>`
     };
   }

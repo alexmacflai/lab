@@ -60,7 +60,7 @@ main[data-lens=compare] #lens{padding-top:8px}
 .scale{list-style:none;margin:0;padding:0;position:relative}
 .scale::before{content:'';position:absolute;left:64.5%;top:6px;bottom:7px;border-left:1px solid var(--mid)}
 .scale li{display:grid;grid-template-columns:29% minmax(0,1fr);height:39px;align-items:center;position:relative}
-.scale .w{font:32px/39px var(--serif);white-space:nowrap}
+.scale .w{font:32px/39px var(--serif);white-space:nowrap;justify-self:start;cursor:pointer}
 .scale li.hit .w{color:var(--syn)}
 .scale li.hit.ant .w{color:var(--ant)}
 .bar{position:relative;height:8px;background:#282C2D}

@@ -1,10 +1,11 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
   const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
-  const st = { lens: 'define', role: 1, piece: 'spect', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
+  const st = { lens: 'define', role: L.role, piece: '', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
 
   function paint(fade) {
-    if (!L.morphemes.some(x => x.id === st.piece)) st.piece = 'spect';
+    /* the piece being examined: the one already picked if this word has it, or else its root */
+    if (!L.morphemes.some(x => x.id === st.piece)) st.piece = (L.morphemes.find(x => x.kind === 'root') || L.morphemes[0]).id;
     const v = X[st.lens](st);
     st.roleFrom = st.famFrom = undefined;
     const apply = () => {
@@ -61,16 +62,44 @@
     hush(); window.Scrub?.end(); st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
+    note(true);
     paint(true);
   }
+
+  /* Each word opened is a step in the browser's history, so Back returns to the word before, in the lens
+     it was left in. Where the page may not change its own address, the step is kept without one. */
+  function note(replace) {
+    const s = { w: L.word, lens: st.lens }, f = replace ? 'replaceState' : 'pushState';
+    try { history[f](s, '', '#' + L.word); } catch (e) { try { history[f](s, ''); } catch (x) { /* no history here: Back is not available */ } }
+  }
+  function show(w, lens) {
+    hush(); window.Scrub?.end(); window.Radial?.close();
+    L.open(w); st.role = L.role; st.now = -1; st.open = st.hit = null;
+    if (lens && order.includes(lens)) st.lens = lens;
+    $('main').scrollTo({ top: 0 });
+    paint(true);
+  }
+  /* open another word of the collection, staying in the lens; a word that is not in it goes nowhere */
+  function openWord(w) {
+    if (w === L.word) return;
+    if (!L.has(w)) { S.dull(); return; }
+    note(true); show(w); note(false);
+    S.lock(0.5);
+  }
+  addEventListener('popstate', e => {
+    let w = e.state?.w;
+    if (!w) { try { w = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (x) { return; } }
+    if (L.has(w) && (w !== L.word || (e.state?.lens && e.state.lens !== st.lens))) show(w, e.state?.lens);
+  });
 
   /* choosing a form makes it the word in every lens */
   function setRole(i) {
     i = Math.max(0, Math.min(L.roles.length - 1, i));
     if (i === st.role) { S.dull(); return; }
     hush(); st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
-    L.set(L.roles[i].w);
+    L.open(L.roles[i].w);
     S.detent(1 - i / 4);
+    note(true);
     paint();
   }
   function setFam(i) {
@@ -132,9 +161,12 @@
     const say = e.target.closest('[data-say]');
     if (e.target.closest('[data-more]')) { st.more = !st.more; S.tick(0.5); paint(); }
     /* a pointer that can hover shows a row's meaning by hovering; a finger taps for it */
-    if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
+    /* a click on a word opens it: in Compare any row's word, with a finger once its meaning is showing; in Dissect the word in the middle of the wheel */
+    if (row && e.target.closest('.w') && (hovers || st.open === row.dataset.row)) openWord(row.dataset.w);
+    else if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role) setRole(+role.dataset.role);
-    if (fam) setFam(+fam.dataset.fam);
+    if (fam && fam.classList.contains('on') && fam.dataset.w !== L.word) openWord(fam.dataset.w);
+    else if (fam) setFam(+fam.dataset.fam);
     if (say) speak();
     const speed = e.target.closest('[data-speed]'), mark = e.target.closest('.sm');
     if (speed) { if (lever.moved) lever.moved = false; else setSlow(!st.slow); }
@@ -184,6 +216,7 @@
     window.Voice.stop(); st.playing = false; st.resume = 0; st.ph = -1; st.now = -1;
   }
 
-  window.App = { st, order, go, paint, speak, setRole };
+  window.App = { st, order, go, paint, speak, setRole, openWord };
+  note(true);
   paint();
 }
