@@ -113,6 +113,7 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 #word .syl-w.s0{color:var(--mid)}
 #word .syl-w.s1{color:var(--stress)}
 #word .syl-w.now{color:var(--ink)}
+#word .syl-w.now.spk{color:var(--mint)}
 #word .syl-w.rest{color:#767777}
 #word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
 #word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
@@ -136,9 +137,6 @@ main[data-lens=pronounce] #lens{padding-top:0}
 .say .speed.slow span{color:var(--mid)}
 .say .speed.slow span+span{color:var(--ink)}
 #mouth{position:absolute;left:238px;top:6px;width:230px;height:210px}
-.say .ipa{position:absolute;left:138px;width:430px;top:214px;margin:0;text-align:center;font:16px/22px var(--mono);letter-spacing:.06em;color:#5B6466;white-space:nowrap}
-.say .ipa.live{color:var(--ink)}
-.say .ipa.live .on{color:var(--mint)}
 #mouth canvas{display:block;width:230px;height:210px;image-rendering:pixelated}
 #play{position:absolute;width:2px;margin-left:-1px;background:var(--mint);opacity:0;pointer-events:none}
 #play.on{opacity:1}
