@@ -1,7 +1,7 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
   const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
-  const st = { lens: 'define', role: 1, piece: 'spect', open: null, now: -1, fam: {}, more: false };
+  const st = { lens: 'define', role: 1, piece: 'spect', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
 
   function paint(fade) {
     if (!L.morphemes.some(x => x.id === st.piece)) st.piece = 'spect';
@@ -34,7 +34,7 @@
     const base = $('word').querySelector('.base');
     if (!base) return;
     const y = base.getBoundingClientRect().bottom;
-    $('word').querySelectorAll('.syl-w').forEach(s => { s.querySelector('sub').style.top = (y - s.getBoundingClientRect().top + 8) + 'px'; });
+    $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 26) + 'px'; s.querySelector('.sm').style.top = (top + 56) + 'px'; });
   }
   /* In the wheel of words every row is a whole word, so its letters keep their own spacing. Slide each row
      until the shared piece sits under its own column in the big word, where the piece that does not move
@@ -57,7 +57,7 @@
 
   function go(lens) {
     if (lens === st.lens) return;
-    st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
+    hush(); st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
     paint(true);
@@ -67,7 +67,7 @@
   function setRole(i) {
     i = Math.max(0, Math.min(L.roles.length - 1, i));
     if (i === st.role) { S.dull(); return; }
-    st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
+    hush(); st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
     L.set(L.roles[i].w);
     S.detent(1 - i / 4);
     paint();
@@ -134,7 +134,10 @@
     if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role) setRole(+role.dataset.role);
     if (fam) setFam(+fam.dataset.fam);
-    if (say) speak(say.dataset.say === '1');
+    if (say) speak();
+    const speed = e.target.closest('[data-speed]'), mark = e.target.closest('.sm');
+    if (speed) { st.slow = !st.slow; S.detent(st.slow ? 0.3 : 0.7); speed.classList.toggle('slow', st.slow); speed.setAttribute('aria-checked', st.slow); }
+    if (mark && !hovers) mark.classList.toggle('open');
   });
   let over = null;
   $('lens').addEventListener('pointerover', e => {
@@ -142,9 +145,22 @@
     if (row !== over) { over = row; if (row) S.tick(0.6); }
   });
 
-  function speak(slow) {
-    const stress = L.syllables.map(x => x.stress);
-    window.Voice.say(L.phones, stress, slow, i => { st.now = i; if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } });
+  /* Play speaks the word from where it stopped; while it speaks, the same button pauses it there */
+  const word = () => { if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } };
+  const button = () => { const b = document.querySelector('[data-say]'); if (b) { b.textContent = st.playing ? 'Pause' : 'Play'; b.classList.toggle('on', st.playing); } };
+  function speak() {
+    if (st.playing) { window.Voice.stop(); st.playing = false; st.resume = Math.max(0, st.ph); button(); return; }
+    const from = st.resume, stress = L.syllables.map(x => x.stress);
+    st.playing = window.Voice.say(L.phones.slice(from), stress, st.slow, i => {
+      if (i < 0) { st.playing = false; st.resume = 0; st.ph = -1; window.Mouth.set(null); button(); }
+      st.now = i; word();
+    }, false, n => { st.ph = from + n; window.Mouth.set(L.phones[st.ph][0], true); });
+    button();
+  }
+  /* leaving the lens, or changing the word, ends whatever was being said */
+  function hush() {
+    if (!st.playing && !st.resume) return;
+    window.Voice.stop(); st.playing = false; st.resume = 0; st.ph = -1; st.now = -1;
   }
 
   window.App = { st, order, go, paint, speak, setRole };

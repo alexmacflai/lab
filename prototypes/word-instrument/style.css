@@ -105,14 +105,42 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 .fmean{position:absolute;top:186px;left:0;margin:0;max-width:100%;font:16px/24px var(--sans);color:var(--mid)}
 
 /* Pronounce */
-#head.ipa{padding-bottom:40px}
+#head.ipa{padding-bottom:79px}
+#head.ipa #word .g{width:32px}
 #word .syl-w{display:inline-block;position:relative;transition:color .08s}
 #word .base{display:inline-block;width:0;height:0}
-#word .syl-w sub{position:absolute;left:0;right:0;text-align:center;font:15px/1.8 var(--mono);color:var(--mid)}
-#word .syl-w.now sub{color:var(--ink)}
-#word .syl-w.rest{color:var(--line)}
-.say{display:flex;gap:8px}
-#play{position:absolute;width:1px;background:var(--mint);opacity:0;pointer-events:none}
+#word .syl-w.s0{color:var(--mid)}
+#word .syl-w.s1{color:var(--stress)}
+#word .syl-w.now{color:var(--ink)}
+#word .syl-w.rest{color:#767777}
+#word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
+#word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
+#word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
+#word .stt{display:none;position:absolute;left:-4px;top:38px;align-items:center;gap:4px;padding:0 8px;background:var(--mint);color:var(--bg);white-space:nowrap}
+#word .sm.open .stt,#word .sm:focus-visible .stt{display:flex}
+#word .stt svg{width:16px;height:16px;flex:none;stroke-width:1.5}
+@media(hover:hover){#word .sm:hover .stt{display:flex}}
+main[data-lens=pronounce] #lens{padding-top:0}
+.say{position:relative;height:216px}
+.say .pl{position:absolute;left:0;top:98px;width:87px;height:47px;padding:0;border-color:#404547;border-radius:2px}
+.say .pl.on{color:var(--mint);border-color:var(--mint)}
+.say .speed{position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
+.say .speed svg{position:absolute;left:0;top:0;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round}
+.say .speed .arc{stroke:#46504F;stroke-width:1;stroke-linecap:butt}
+.say .speed circle{fill:var(--bg);stroke-width:1.5}
+.say .speed .lv{transform:rotate(-29deg);transition:transform .12s var(--ease)}
+.say .speed.slow .lv{transform:rotate(29deg)}
+.say .speed span{position:absolute;left:55px;top:3px;font:16px/22px var(--mono);color:var(--ink)}
+.say .speed span+span{top:39px;color:var(--mid)}
+.say .speed.slow span{color:var(--mid)}
+.say .speed.slow span+span{color:var(--ink)}
+#mouth{position:absolute;left:238px;top:6px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mouth .me{stroke:#464E4F;stroke-width:.6}
+#mouth .ed{stroke:#97A4A3;stroke-width:1}
+#mouth .li{stroke:var(--ink);stroke-width:1.75}
+#mouth .lr{stroke:#C9CECD;stroke-width:1}
+#mouth.live .li,#mouth.live .lr{stroke:var(--mint)}
+#play{position:absolute;width:2px;margin-left:-1px;background:var(--mint);opacity:0;pointer-events:none}
 #play.on{opacity:1}
 
 /* Drag on the word: a dashed line for as long as the drag lasts, solid marks for its steps */

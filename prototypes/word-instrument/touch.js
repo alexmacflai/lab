@@ -63,6 +63,8 @@
   word.addEventListener('pointermove', e => {
     if (g.press?.ring) { window.Radial.track(e.clientX, e.clientY); return; }
     if (g.press?.drag) return;
+    /* the stress marks under the word are their own small controls */
+    if (!g.press && e.target.closest('.sm')) { window.Scrub.end(); return; }
     if (g.press && Math.hypot(e.clientX - g.press.x, e.clientY - g.press.y) > 10) {
       /* a drag, in any lens: sideways compares, up and down changes level */
       clearTimeout(g.press.hold); g.press.drag = true; g.reset(); window.Scrub.end(); window.Gesture.start(g.press.x, g.press.y, e);
@@ -73,7 +75,7 @@
     aim(e.clientX, e.clientY);
   });
   word.addEventListener('pointerdown', e => {
-    if (e.button === 2) return;
+    if (e.button === 2 || e.target.closest('.sm')) return;
     word.setPointerCapture(e.pointerId);
     const p = g.press = { x: e.clientX, y: e.clientY };
     if (e.pointerType !== 'mouse') {
