@@ -154,7 +154,6 @@
     const from = st.resume;
     st.playing = window.Voice.say(L.word, L.phones.length, from, st.slow, (n, ms) => {
       st.ph = n; window.Mouth.set(L.phones[n][0], true, ms);
-      document.querySelectorAll('#word [data-ph]').forEach(el => el.classList.toggle('on', +el.dataset.ph === n));
       if (L.phones[n][1] !== st.now) { st.now = L.phones[n][1]; word(); }
     }, () => { st.playing = false; st.resume = 0; st.ph = -1; st.now = -1; window.Mouth.set(null); word(); button(); });
     button();

@@ -3,7 +3,7 @@
    tick    the pointer crosses or reveals something, and nothing has changed yet
    detent  a control moves one step and its value changes
    lock    a choice is made: a lens opens, a piece is picked
-   shift   a rate changes: the pitch bends up for faster, down and longer for slower
+   shift   a rate changes: three metallic steps, up for faster, down and further apart for slower
    dull    the action leads nowhere, because that is already the place */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
@@ -111,20 +111,19 @@ window.Sound = (() => {
       blip(f, 0.05, 0.12);
       setTimeout(() => ready() && blip(f * 1.5, 0.06, 0.09), 38);
     },
-    /* a rate changes: the pitch bends up for faster, and down and a little longer for slower */
+    /* a rate changes: three metallic steps, climbing for faster, descending and a little further apart for slower */
     shift(up) {
       haptic(5);
       if (!ready()) return;
-      const t = ctx.currentTime, d = up ? 0.07 : 0.11, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(up ? 420 : 840, t);
-      o.frequency.exponentialRampToValueAtTime(up ? 840 : 420, t + d * 0.8);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.16, t + 0.003);
-      g.gain.setValueAtTime(0.16, t + d * 0.5);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.01);
-      noise(0.012, 0.3, up ? 2600 : 1300, 4);
+      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.05, t0 = ctx.currentTime;
+      notes.forEach((f, i) => {
+        const t = t0 + i * gap, g = ctx.createGain(), band = ctx.createBiquadFilter();
+        band.type = 'bandpass'; band.frequency.value = f * 4.2; band.Q.value = 5;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+        /* partials that are not whole multiples of each other ring like struck metal */
+        [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + 0.035); });
+        band.connect(g).connect(out);
+      });
     },
     /* nothing there */
     dull() {

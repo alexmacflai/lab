@@ -115,13 +115,15 @@ window.Mouth = (() => {
   /* A position stays on screen for at least HOLD ms, even when its sound is shorter, so the quick ones
      (p, t, k) can be seen. The ones after it wait their turn and catch up during the longer sounds. */
   const HOLD = 90;
-  let free = 0;
+  let free = 0, waiting = [];
   function queue(name, live, after = 0) {
     const now = performance.now(), at = Math.max(now, free, now + after);
     free = at + HOLD;
-    if (at <= now) show(name, live); else setTimeout(() => show(name, live), at - now);
+    if (at <= now) show(name, live); else waiting.push(setTimeout(() => show(name, live), at - now));
   }
-  function set(phone, live, ms = 160) {
+  /* now: show it at once and drop whatever was waiting, for a pointer that moves faster than the positions can follow */
+  function set(phone, live, ms = 160, now = false) {
+    if (now) { waiting.forEach(clearTimeout); waiting = []; free = 0; }
     const [a, b] = phone ? of(phone) : ['rest'];
     queue(a, live);
     if (b && b !== a) queue(b, live, ms / 2);

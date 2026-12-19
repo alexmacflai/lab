@@ -115,7 +115,6 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 #word .syl-w.now{color:var(--ink)}
 #word .syl-w.rest{color:#767777}
 #word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
-#word .syl-w sub .on{color:var(--mint)}
 #word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
 #word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
 #word .stt{display:none;position:absolute;left:-4px;top:38px;align-items:center;gap:4px;padding:0 8px;background:var(--mint);color:var(--bg);white-space:nowrap}
