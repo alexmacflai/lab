@@ -1,0 +1,205 @@
+/* The dictionary: the level above the lenses, where a word is found. It is one continuous alphabetical index.
+   Typing does not filter it: it moves the index to the nearest entry, which sits in a fixed reading position
+   with its neighbours above and below. The typed letters, the suggested rest of the word and the selected
+   entry share that position. A native text input does the editing; what is seen is drawn over it. */
+window.Dict = (() => {
+  const L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
+  const el = $('dict'), col = el.querySelector('.dcol'), wrap = el.querySelector('.dw'), input = $('dq'), mirror = el.querySelector('.dm');
+  const rowsEl = el.querySelector('.drows'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
+  /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
+  const Y = [0, 104, 171, 226, 268], SIZE = [1, 0.5, 0.375, 0.292, 0.23], ALPHA = [1, 1, 1, 1, 0];
+  const INK = [[246, 246, 245], [163, 166, 167], [124, 132, 135], [77, 82, 84], [77, 82, 84]];
+  const SPREAD = 15, WAIT = 450, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const at = (t, a) => { const i = Math.min(t.length - 2, Math.floor(a)), f = Math.min(1, a - i); return t[i] + (t[i + 1] - t[i]) * f; };
+  const hue = a => { const i = Math.min(INK.length - 2, Math.floor(a)), f = Math.min(1, a - i); return INK[i].map((v, k) => Math.round(v + (INK[i + 1][k] - v) * f)); };
+
+  /* Kept apart although they share one place on screen: what was typed (raw), the rest of the word on offer (sug),
+     the entry selected (sel), where the index stands (pos, moving towards target), and the state of the interaction. */
+  const st = { on: false, raw: '', sug: '', sel: -1, ins: 0, unknown: false, floating: false, browsing: false, glide: false };
+  let words = [], pos = 0, target = 0, gap = 0, gapTo = 0, raf = 0, timer = 0, onOpen = null;
+  const pool = new Map(), ticks = new Map();
+
+  /* where the typed text leads: its own entry, or the first entry that starts with it, or a gap between two entries */
+  function seek() {
+    const q = st.raw.trim().toLowerCase(), was = el.classList.contains('empty');
+    clearTimeout(timer);
+    st.sug = ''; st.unknown = false;
+    if (!q) { st.sel = -1; st.floating = false; el.classList.add('empty'); draw(); return; }
+    let i = words.indexOf(q);
+    if (i < 0) { i = words.findIndex(w => w.startsWith(q)); if (i >= 0) st.sug = words[i].slice(q.length); }
+    if (i >= 0) { st.sel = i; st.floating = false; target = i; gapTo = 0; }
+    else {
+      /* no entry: the typed word takes its alphabetical place between two entries, without joining the dictionary */
+      st.sel = -1; st.unknown = true; st.ins = words.filter(w => w < q).length; target = st.ins - 0.5; gapTo = 1;
+      if (!st.floating) timer = setTimeout(() => { st.floating = true; draw(); }, WAIT);
+    }
+    if (was) { pos = target; gap = gapTo; }
+    el.classList.remove('empty');
+    draw(); run();
+  }
+  /* step to a neighbouring entry: it becomes the text of the input, whole and ready to be typed over */
+  function browse(d, to) {
+    if (el.classList.contains('empty')) return;
+    const from = st.unknown ? (d < 0 ? st.ins : st.ins - 1) : st.sel;
+    const i = Math.max(0, Math.min(words.length - 1, to ?? from + d));
+    if (i === st.sel && !st.sug) { S.dull(); return; }
+    clearTimeout(timer);
+    Object.assign(st, { raw: words[i], sug: '', sel: i, unknown: false, floating: false, browsing: true, glide: true });
+    input.value = st.raw; input.select();
+    target = i; gapTo = 0;
+    S.detent(0.5);
+    draw(); run();
+  }
+  function open() {
+    if (st.sel < 0 || el.classList.contains('empty')) { if (st.raw.trim()) S.dull(); return; }
+    onOpen?.(words[st.sel]);
+  }
+
+  /* what is seen in the reading position: the typed letters, the caret, the rest of the word on offer */
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function draw() {
+    const empty = el.classList.contains('empty'), a = input.selectionStart ?? st.raw.length, b = input.selectionEnd ?? a;
+    el.classList.toggle('unknown', st.floating); el.classList.toggle('browsing', st.browsing);
+    if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Enter a word</span>';
+    else if (st.floating) {
+      /* letters that cannot settle into a word: each drifts on its own slow course, in its place and still readable */
+      mirror.innerHTML = [...st.raw].map((c, i) => `<span class="fl" style="--y:${((i * 37) % 11 - 5) * 2.2}px;--r:${((i * 53) % 9 - 4) * 1.5}deg;--t:${3.2 + (i * 29) % 17 / 10}s;--d:${-((i * 41) % 30) / 10}s">${esc(c)}</span>`).join('') +
+        '<i class="caret"></i>' + [0, 1, 2].map(i => `<span class="qm q${i}" style="--y:${[-9, 7, -5][i]}px;--r:${[-6, 8, 5][i]}deg;--t:${[4.1, 3.4, 4.8][i]}s;--d:${[-1, -2.3, -0.6][i]}s">?</span>`).join('');
+    } else mirror.innerHTML = `<span class="ty">${esc(st.raw)}</span><i class="caret"></i><span class="sg">${esc(st.sug)}</span><i class="selbox"></i>`;
+    const caret = mirror.querySelector('.caret'), ty = mirror.querySelector('.ty');
+    const x = n => {
+      if (st.floating) { const s = mirror.querySelectorAll('.fl'); return n >= s.length ? (s.length ? s[s.length - 1].offsetLeft + s[s.length - 1].offsetWidth : 0) : s[n].offsetLeft; }
+      if (!ty || !ty.firstChild) return 0;
+      const r = document.createRange(); r.setStart(ty.firstChild, 0); r.setEnd(ty.firstChild, Math.min(n, st.raw.length));
+      return r.getBoundingClientRect().width;
+    };
+    if (!empty) {
+      caret.style.left = x(b) + 'px';
+      const box = mirror.querySelector('.selbox');
+      if (box && a !== b && !st.browsing) { box.style.left = x(a) + 'px'; box.style.width = (x(b) - x(a)) + 'px'; box.style.display = 'block'; }
+    }
+    input.style.width = Math.max(620, mirror.offsetWidth + 60) + 'px';
+    hint.innerHTML = empty ? '' : (st.unknown && st.floating ? '<b class="none">No entry</b>' : st.unknown ? '<b></b>' :
+      '<b class="open"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 6v7H5M9 9l-4 4 4 4"/></svg>Open</b>') +
+      '<b class="br"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 19V6M4.5 9.5 8 6l3.5 3.5M16 5v13M12.5 14.5 16 18l3.5-3.5"/></svg>Browse</b>';
+    frame();
+  }
+
+  /* the index and its dial, placed for the current position. Only the entries near it exist on the page. */
+  const far = (a, g) => { const known = at(Y, a), open = a < 0.5 ? a / 0.5 * (at(Y, 1) + SPREAD) : at(Y, a + 0.5) + SPREAD; return known + (open - known) * g; };
+  function frame() {
+    const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - 4.5), hi = Math.ceil(pos + 4.5), seen = new Set();
+    const still = !st.glide;
+    for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
+      const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
+      if (e >= 4) continue;
+      let r = pool.get(j);
+      if (!r) { r = document.createElement('div'); r.className = 'dr'; r.textContent = words[j]; r.dataset.j = j; rowsEl.append(r); pool.set(j, r); }
+      seen.add(j);
+      /* at rest the entry in the reading position is the input itself, so its row gives way to it */
+      const here = still ? Math.min(1, e * 2) : 1;
+      r.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px) scale(${at(SIZE, e)})`;
+      r.style.color = `rgb(${hue(e)})`; r.style.opacity = at(ALPHA, e) * here;
+      r.style.pointerEvents = e < 0.5 ? 'none' : '';
+    }
+    pool.forEach((r, j) => { if (!seen.has(j)) { r.remove(); pool.delete(j); } });
+    /* the dial is a tape that moves with the entries: a long mark at each entry, short ones between */
+    const live = new Set();
+    for (let m = Math.ceil((pos - 3.6) * 8); m <= Math.floor((pos + 3.6) * 8); m++) {
+      if (m < 0 || m > (words.length - 1) * 8) continue;
+      const k = m / 8 - pos, a = Math.abs(k), e = a + 0.5 * gap, major = m % 8 === 0;
+      let t = ticks.get(m);
+      if (!t) { t = document.createElement('i'); t.className = major ? 'M' : ''; tape.append(t); ticks.set(m, t); }
+      live.add(m);
+      t.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
+      t.style.opacity = at([1, 1, 0.75, 0.45, 0], Math.min(3.99, e)) * (major || m % 2 === 0 ? 1 : Math.max(0, Math.min(1, (1.3 - e) * 4)));
+    }
+    ticks.forEach((t, m) => { if (!live.has(m)) { t.remove(); ticks.delete(m); } });
+    mirror.style.opacity = st.glide ? 0 : 1;
+  }
+  /* The index travels to where it is wanted and settles there. A new keystroke only changes where that is,
+     so nothing waits its turn; a long way is cut short, so it never takes long. */
+  function run() {
+    if (raf) return;
+    const step = () => {
+      raf = 0;
+      if (Math.abs(target - pos) > 5) pos = target - Math.sign(target - pos) * 5;
+      const k = calm.matches ? 1 : 0.24;
+      pos += (target - pos) * k; gap += (gapTo - gap) * k;
+      if (Math.abs(target - pos) < 0.004 && Math.abs(gapTo - gap) < 0.004) { pos = target; gap = gapTo; st.glide = false; frame(); return; }
+      frame(); raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  input.addEventListener('input', () => { st.raw = input.value; st.browsing = false; st.glide = false; seek(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); browse(e.key === 'ArrowDown' ? 1 : -1); }
+    if (e.key === 'Enter') { e.preventDefault(); open(); }
+  });
+  /* moving the caret or selecting inside a browsed word turns it back into text being edited */
+  document.addEventListener('selectionchange', () => {
+    if (!st.on || document.activeElement !== input) return;
+    if (st.browsing && !(input.selectionStart === 0 && input.selectionEnd === input.value.length)) st.browsing = false;
+    draw();
+  });
+  /* a plain click on the word opens it; a drag across it selects text, as in any input */
+  let down = null;
+  input.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  input.addEventListener('click', e => {
+    const plain = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4;
+    down = null;
+    if (plain && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) open();
+  });
+  rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r) { browse(0, +r.dataset.j); input.focus(); } });
+  el.addEventListener('pointerdown', e => { if (e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
+  let acc = 0, last = 0;
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - last > 220) acc = 0;
+    last = now;
+    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(acc) >= 50) { browse(Math.sign(acc)); acc = 0; }
+  }, { passive: false });
+  const dial = el.querySelector('.ddial');
+  let drag = null;
+  dial.addEventListener('pointerdown', e => { e.preventDefault(); dial.setPointerCapture(e.pointerId); drag = e.clientY; });
+  dial.addEventListener('pointermove', e => { if (drag != null && Math.abs(drag - e.clientY) >= 36) { browse(Math.sign(drag - e.clientY)); drag = e.clientY; } });
+  ['pointerup', 'pointercancel'].forEach(t => dial.addEventListener(t, () => { drag = null; input.focus(); }));
+  addEventListener('resize', () => { if (st.on) draw(); });
+
+  /* Show the dictionary. With a word, it stands at that word, selected; without one, it waits for typing.
+     from: where the word stood on the page, so that it can travel from there to the reading position. */
+  function enter(word, from) {
+    words = L.all();
+    const i = word ? words.indexOf(word) : -1;
+    clearTimeout(timer);
+    Object.assign(st, { on: true, raw: i < 0 ? '' : word, sug: '', sel: i, unknown: false, floating: false, browsing: i >= 0, glide: false });
+    input.value = st.raw;
+    el.classList.toggle('empty', i < 0); el.classList.add('on'); document.body.classList.add('dict');
+    if (i >= 0) { pos = target = i; gap = gapTo = 0; }
+    input.focus({ preventScroll: true }); if (i >= 0) input.select();
+    draw();
+    if (from && i >= 0) travel(from, true);
+  }
+  /* the selected word moves between the reading position and its place as the main word, while the index recedes */
+  function travel(rect, coming, done) {
+    const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = calm.matches ? 0 : 320;
+    const there = `translate(${dx}px,${dy}px)`;
+    wrap.style.transition = 'none'; wrap.style.transform = coming ? there : '';
+    el.classList.toggle('going', true);
+    void wrap.offsetWidth;
+    wrap.style.transition = `transform ${T}ms cubic-bezier(.2,.8,.2,1)`; wrap.style.transform = coming ? '' : there;
+    if (coming) el.classList.remove('going');
+    setTimeout(() => { done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
+  }
+  function leave(rect, done) {
+    const end = () => { st.on = false; el.classList.remove('on'); document.body.classList.remove('dict'); input.blur(); done?.(); };
+    if (!rect) return end();
+    /* the whole word, in white, is what travels */
+    Object.assign(st, { raw: words[st.sel] ?? st.raw, sug: '', browsing: true }); draw();
+    travel(rect, false, end);
+  }
+  return { enter, leave, st, set onOpen(f) { onOpen = f; }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
+})();

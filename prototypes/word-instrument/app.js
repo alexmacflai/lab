@@ -1,9 +1,11 @@
 {
   const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
-  const order = ['compare', 'define', 'transform', 'dissect', 'pronounce'];
+  /* the levels, from the whole dictionary down to the sounds of one word */
+  const order = ['dictionary', 'compare', 'define', 'transform', 'dissect', 'pronounce'], D = window.Dict;
   const st = { lens: 'define', role: L.role, piece: '', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
 
   function paint(fade) {
+    if (st.lens === 'dictionary') return;
     /* the piece being examined: the one already picked if this word has it, or else its root */
     if (!L.morphemes.some(x => x.id === st.piece)) st.piece = (L.morphemes.find(x => x.kind === 'root') || L.morphemes[0]).id;
     const v = X[st.lens](st);
@@ -59,8 +61,11 @@
 
   function go(lens) {
     if (lens === st.lens) return;
-    hush(); window.Scrub?.end(); st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
-    S.lock(order.indexOf(lens) / 4);
+    hush(); window.Scrub?.end();
+    /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
+    if (lens === 'dictionary') { const from = $('word').getBoundingClientRect(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, from); window.App?.onLens?.(lens); return; }
+    st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
+    S.lock((order.indexOf(lens) - 1) / 4);
     $('main').scrollTo({ top: 0 });
     note(true);
     paint(true);
@@ -69,13 +74,15 @@
   /* Each word opened is a step in the browser's history, so Back returns to the word before, in the lens
      it was left in. Where the page may not change its own address, the step is kept without one. */
   function note(replace) {
-    const s = { w: L.word, lens: st.lens }, f = replace ? 'replaceState' : 'pushState';
-    try { history[f](s, '', '#' + L.word); } catch (e) { try { history[f](s, ''); } catch (x) { /* no history here: Back is not available */ } }
+    const blank = st.lens === 'dictionary' && !D.word, s = { w: blank ? null : D.st.on && D.word || L.word, lens: st.lens }, f = replace ? 'replaceState' : 'pushState';
+    try { history[f](s, '', '#' + (s.w || '')); } catch (e) { try { history[f](s, ''); } catch (x) { /* no history here: Back is not available */ } }
   }
   function show(w, lens) {
     hush(); window.Scrub?.end(); window.Radial?.close();
-    L.open(w); st.role = L.role; st.now = -1; st.open = st.hit = null;
+    if (w) { L.open(w); st.role = L.role; } st.now = -1; st.open = st.hit = null;
     if (lens && order.includes(lens)) st.lens = lens;
+    if (st.lens === 'dictionary') { D.enter(w); window.App?.onLens?.(st.lens); return; }
+    if (D.st.on) D.leave();
     $('main').scrollTo({ top: 0 });
     paint(true);
   }
@@ -86,8 +93,17 @@
     note(true); show(w); note(false);
     S.lock(0.5);
   }
+  /* a word chosen in the dictionary opens in Define: it travels up to its place as the main word */
+  D.onOpen = w => {
+    note(true);
+    L.open(w); st.role = L.role; st.now = -1; st.open = st.hit = null; st.lens = 'define';
+    paint();
+    S.lock(0.25);
+    D.leave($('word').getBoundingClientRect(), () => note(false));
+  };
   addEventListener('popstate', e => {
     let w = e.state?.w;
+    if (e.state?.lens === 'dictionary') { if (!w || L.has(w)) show(w, 'dictionary'); return; }
     if (!w) { try { w = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (x) { return; } }
     if (L.has(w) && (w !== L.word || (e.state?.lens && e.state.lens !== st.lens))) show(w, e.state?.lens);
   });
@@ -122,7 +138,7 @@
   addEventListener('keydown', e => {
     if (e.target.closest('input, #dial')) return;
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (d) go(order[(order.indexOf(st.lens) + d + 5) % 5]);
+    if (d && st.lens !== 'dictionary') go(order[1 + (order.indexOf(st.lens) - 1 + d + 5) % 5]);
     if (t && dialled()) { e.preventDefault(); turn(t); }
   });
 
@@ -217,6 +233,8 @@
   }
 
   window.App = { st, order, go, paint, speak, setRole, openWord };
+  /* the page opens on the empty dictionary, unless its address names a word */
+  if (!location.hash.slice(1) || !L.has(decodeURIComponent(location.hash.slice(1)).toLowerCase())) { st.lens = 'dictionary'; D.enter(null); }
   note(true);
   paint();
 }

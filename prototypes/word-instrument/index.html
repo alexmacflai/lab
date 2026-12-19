@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Word instrument</title>
-<meta name="claude:search" content="A one-word dictionary entry for introspection, read through five lenses: Compare (nearest and opposite words), Define (meaning, examples, common phrases), Transform (the word as verb, adjective and adverb), Dissect (prefix, root and suffix, with their families) and Pronounce (syllables sized by stress, spoken by a robotic 1970s-style voice). The word itself is the control: tap it, hover or hold its pieces, drag it sideways to compare or up and down to change level, and right-click it for a ring of its forms. Transform and Dissect each have a dial of words that turns as you scroll. Dark, austere and instrument-like, with colour for each piece of the word and tiny ticking sounds.">
+<meta name="claude:search" content="A small dictionary you find a word in by typing into a continuous alphabetical index, and then read through five lenses: Compare (nearest and opposite words), Define (meaning, examples, common phrases), Transform (the word as verb, adjective and adverb), Dissect (prefix, root and suffix, with their families) and Pronounce (syllables sized by stress, spoken by a robotic 1970s-style voice). The word itself is the control: tap it, hover or hold its pieces, drag it sideways to compare or up and down to change level, and right-click it for a ring of its forms. Transform and Dissect each have a dial of words that turns as you scroll. Dark, austere and instrument-like, with colour for each piece of the word and tiny ticking sounds.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -20,6 +20,12 @@
   </div>
   <section id="lens" aria-live="polite"></section>
 </main>
+<div id="dict"><div class="dcol">
+  <div class="drows"></div>
+  <div class="dw"><input id="dq" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Enter a word"><div class="dm" aria-hidden="true"></div></div>
+  <div class="ddial" aria-hidden="true"><div class="dtape"></div></div>
+  <div class="dhint" aria-live="polite"></div>
+</div></div>
 <div id="gest" aria-hidden="true"><i class="o"></i><i class="ln"></i><div class="steps"></div><span class="tip"></span></div>
 <div id="radial"></div>
 <script src="sound.js"></script>
@@ -28,6 +34,7 @@
 <script src="voice.js"></script>
 <script src="mouth.js"></script>
 <script src="lenses.js"></script>
+<script src="dict.js"></script>
 <script src="app.js"></script>
 <script src="touch.js"></script>
 <script src="gesture.js"></script>

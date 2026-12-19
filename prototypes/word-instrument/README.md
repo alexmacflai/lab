@@ -20,11 +20,14 @@ Every lens is meant to be possible for any word from open data, although morphol
 
 ## How to use
 
+- The page opens on the dictionary: one line, waiting for a word. Type, and the index moves to the nearest entry. What you typed stays white, the rest of the word on offer is grey, and the entries before and after it show above and below. Nothing is filtered: the up and down arrows, the wheel, the tall dial or a click on a neighbour move through the whole index, and the word you land on becomes the text. Enter, or a click on the word, opens it in Define. A word with no entry takes its alphabetical place with its letters adrift, and cannot be opened.
+- From a word, the top of the lens dial or a drag upwards past Compare returns to the dictionary, standing at that word.
+
 - The word is the control. A quick click or tap goes to Pronounce. Rest on a piece in the middle of the word, or press and hold on a phone, and it lights up; click to open Dissect on it. Rest low on the stem (introspect) for a line under it; click to open Transform. From any lens, a click on the word returns to Define. In Dissect, a click picks a piece, and a click on the picked one returns to Define.
 - Drag on the word, in any lens. Sideways compares: left towards the same meaning, right towards the opposite, with three levels a side and a label at the pointer. The line leans a little with the pointer. Push towards upright and the control becomes the levels: up zooms out, down zooms in, one step a lens. Let go past a step to go there.
 - Right-click the word, or press and hold it for a moment on a phone, for a ring of its forms around the word, with the needle on the current one. Point towards another and click, or slide to it and let go.
 - The dial beside the word shows the current lens and its neighbours. Turn it with a drag, the wheel or a trackpad, one lens at a time, or tap a neighbour.
-- The left and right arrow keys, or up and down on the focused dial, step through the lenses. The page always opens on Define.
+- The left and right arrow keys, or up and down on the focused dial, step through the lenses. An address that ends in a word, such as `#cat`, opens that word on Define.
 - Compare: hover a word on the scale to read its meaning, or tap it on a phone. Click the word to open it; on a phone, tap it again once its meaning shows.
 - Opening a word keeps you in the same lens. A word outside the collection answers with the dull thud and stays where it is. The browser's Back returns to the word before, and the address ends in the current word, so `#cat` opens *cat*.
 - Define: Show examples opens the example and the phrases.
