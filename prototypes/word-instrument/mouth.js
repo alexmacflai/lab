@@ -63,25 +63,20 @@ window.Mouth = (() => {
   const poly = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
   /* teeth and tongue, drawn only inside the opening between the lips. The top teeth are fixed to the skull;
      the bottom ones and the tongue ride on the jaw. */
-  const BITE = 103, cuts = [0, 8, 16, 23, 29];
+  const BITE = 103;
   function inside(s) {
     const top = ['m', 'ui', 'ui2', 'uic'].map(id => at(id, s)), low = ['lic', 'li2', 'li', 'm'].map(id => at(id, s));
     const mirror = l => l.map(([x, y]) => [-x, y]).reverse();
     const hole = poly([...top, ...mirror(top).slice(1), ...mirror(low).slice(1), ...low.slice(1)]) + 'Z';
     const floor = at('lic', s)[1], edge = x => -x * x / 420;
     let teeth = '', tongue = '';
-    if (s.top) {
-      teeth += poly(cuts.slice().reverse().map(x => [-x, BITE + edge(x)]).concat(cuts.slice(1).map(x => [x, BITE + edge(x)])));
-      teeth += cuts.map(x => (x ? [x, -x] : [0]).map(k => `M${k} ${(BITE + edge(x)).toFixed(1)}V80`).join('')).join('');
-    }
-    if (s.gap != null) {
-      const y = BITE + s.gap;
-      teeth += poly(cuts.slice().reverse().map(x => [-x * 0.9, y - edge(x)]).concat(cuts.slice(1).map(x => [x * 0.9, y - edge(x)])));
-      teeth += cuts.map(x => (x ? [x, -x] : [0]).map(k => `M${(k * 0.9).toFixed(1)} ${(y - edge(x)).toFixed(1)}V140`).join('')).join('');
-    }
-    if (s.tip === 'up') tongue = poly([[-21, floor + 2], [-14, BITE + 2.5], [0, BITE + 0.5], [14, BITE + 2.5], [21, floor + 2]]) + `M0 ${BITE + 0.5}V${floor + 2}`;
-    if (s.tip === 'out') tongue = poly([[-23, BITE + 0.5], [-16, BITE + 7.5], [0, BITE + 10], [16, BITE + 7.5], [23, BITE + 0.5]]) + `M0 ${BITE + 0.5}V${BITE + 10}`;
-    if (s.tip === 'low') tongue = poly([[-27, floor + 1], [-16, floor - 7], [0, floor - 9.5], [16, floor - 7], [27, floor + 1]]) + `M0 ${(floor - 9.5).toFixed(1)}V${floor + 1}`;
+    /* one line for each row of teeth, one for the tongue: marks on a small display, not a drawing */
+    const row = (y, k) => poly([-29, -15, 0, 15, 29].map(x => [x * k, y + edge(x) * (k < 1 ? -1 : 1)]));
+    if (s.top) teeth += row(BITE, 1);
+    if (s.gap != null) teeth += row(BITE + s.gap, 0.9);
+    if (s.tip === 'up') tongue = poly([[-14, floor + 2], [-14, BITE + 3], [14, BITE + 3], [14, floor + 2]]);
+    if (s.tip === 'out') tongue = poly([[-16, BITE + 0.5], [-16, BITE + 8], [16, BITE + 8], [16, BITE + 0.5]]);
+    if (s.tip === 'low') tongue = poly([[-18, floor - 6], [18, floor - 6]]);
     return `<clipPath id="mhole"><path d="${hole}"/></clipPath><g clip-path="url(#mhole)"><path class="th" d="${teeth}"/><path class="tg" d="${tongue}"/></g>`;
   }
   const draw = s => `<path class="me" d="${lines(mesh, s)}"/><path class="ed" d="${lines(edge, s)}"/>${inside(s)}<path class="lr" d="${lines(ribs, s)}"/><path class="li" d="${lines(lips, s)}"/>`;

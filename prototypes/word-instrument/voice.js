@@ -2,8 +2,10 @@
    (vendor/espeak-ng, GPL-3.0). It turns a written word into sound and reports when each sound starts, which is
    what lets the mouth, the syllables, the pause and the scrub follow it. Played through the page's Web Audio graph. */
 window.Voice = (() => {
-  /* Klatt's synthesiser, a low pitch and almost no melody: a machine reading, not a person */
-  const VOICE = 'en-gb+klatt', PITCH = 38, RANGE = 12, RATE = 175, SLOW = 80;
+  /* Klatt's synthesiser, a low pitch and no melody: a machine reading, not a person */
+  const VOICE = 'en-gb+klatt', PITCH = 38, RANGE = 0, RATE = 175, SLOW = 80;
+  /* then roughened the way a speech chip would: each sample held for HOLD steps (about 5.5 kHz) and cut to BITS bits */
+  const HOLD = 4, BITS = 5;
   let engine = null, cur = null;
   const made = {};
   Promise.all([import('./vendor/espeak-ng/espeak-ng.js'), import('./vendor/espeak-ng/espeak-ng-data.js')])
@@ -32,6 +34,8 @@ window.Voice = (() => {
     const rate = engine.get_samplerate(), buffer = g.ctx.createBuffer(1, n, rate), d = buffer.getChannelData(0);
     let o = 0;
     for (const p of parts) { for (let i = 0; i < p.length; i++) d[o + i] = p[i] / 32768; o += p.length; }
+    const steps = 2 ** (BITS - 1);
+    for (let i = 0, held = 0; i < n; i++) { if (i % HOLD === 0) held = Math.round(d[i] * steps) / steps; d[i] = held; }
     return (made[key] = { buffer, marks, end: Math.min(end || n / rate, n / rate) });
   }
   /* the stretch of the reading that belongs to sound n of count, when the lexicon and the engine split the word alike */
