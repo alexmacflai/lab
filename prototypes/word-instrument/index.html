@@ -10,6 +10,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- An experiment: open the page with #pixels and everything is drawn in hard dots, like the mouth. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="px1" x="-10%" y="-10%" width="120%" height="120%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feFlood x="0" y="0" width="0.5" height="0.5"/><feComposite width="1" height="1"/><feTile result="grid"/>
+    <feComposite in="SourceGraphic" in2="grid" operator="in"/><feMorphology operator="dilate" radius="0.5"/>
+  </filter>
+</svg>
+<script>document.documentElement.classList.toggle('px1', location.hash === '#pixels');</script>
 <main id="main">
   <div id="head">
     <div id="row">

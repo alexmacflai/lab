@@ -171,3 +171,6 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #radial button.cur{color:var(--bg);background:var(--mint)}
 
 @media(prefers-reduced-motion:reduce){#word,#lens,#sub,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
+
+/* experiment: the whole page in hard dots (see index.html) */
+html.px1 main,html.px1 #gest,html.px1 #radial{filter:url(#px1)}
