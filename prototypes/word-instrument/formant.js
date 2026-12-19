@@ -38,8 +38,10 @@ window.Formant = (() => {
      this an n glides like an l. */
   const SHUT = { 'm': [300, 1000, 2200], 'n': [300, 1700, 2600], 'ŋ': [300, 2000, 2500] };
   const STEP = 0.005, PITCH = 96, GLIDE = 0.025;
+  /* Stress is a step up in pitch, held flat for the whole syllable: none, secondary, primary (Hz) */
+  const TONE = [PITCH, 104, 116];
   const frame = (dur, f, o) => ({
-    duration: dur, f0: PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : 0, gainDb: 0, agcRmsLevel: 0,
+    duration: dur, f0: o.tone || PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : 0, gainDb: 0, agcRmsLevel: 0,
     nasalFormantFreq: o.nasal ? 270 : NaN, nasalFormantBw: 100, nasalAntiformantFreq: o.nasal ? 450 : NaN, nasalAntiformantBw: 100,
     oralFormantFreq: [f[0], f[1], f[2], 3300, 4500, 6000], oralFormantBw: o.nasal ? [100, 300, 300, 400, 400, 500] : [60, 90, 150, 250, 250, 500],
     cascadeEnabled: true, cascadeVoicingDb: o.voice ?? -99, cascadeAspirationDb: o.breath ?? -99, cascadeAspirationMod: 0,
@@ -50,9 +52,12 @@ window.Formant = (() => {
   function frames(marks, end) {
     /* first split every written sound into plain ones, each with its own stretch of time */
     const seg = [];
+    /* a stressed vowel lifts itself and the consonants that lead into it */
+    const tone = marks.map(m => m.id.includes('ˈ') ? 2 : m.id.includes('ˌ') ? 1 : 0), vowel = m => T[parts(m.id)[0]][0] === 'v';
+    for (let i = marks.length - 1; i > 0; i--) if (tone[i] && !vowel(marks[i - 1])) tone[i - 1] = tone[i];
     marks.forEach((m, i) => {
       const stop = i + 1 < marks.length ? marks[i + 1].t : end, p = parts(m.id), each = (stop - m.t) / p.length;
-      p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1) }));
+      p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1), tone: TONE[tone[i]] }));
     });
     const out = [];
     for (let t = 0; t < end - 1e-6; t += STEP) {
@@ -74,6 +79,7 @@ window.Formant = (() => {
       else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': 4, 'ð': 4 }[s.p], bands, around };
       /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
       else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
+      o.tone = s.tone;
       out.push(frame(STEP, form, o));
     }
     return out;
