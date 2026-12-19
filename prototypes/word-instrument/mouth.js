@@ -24,23 +24,23 @@ window.Mouth = (() => {
   /* One position per group of sounds that look alike, after the fifteen visemes of Meta's lip sync reference.
      o: how far the lips part, w: how far they spread (+) or round (-), up: how far the top lip lifts,
      gap: how far the bottom teeth sit under the top ones (none: no bottom teeth showing), top: the top teeth show,
-     tip: where the tongue tip is. Each is pushed past a natural mouth so it reads at a glance. */
+     tip: where the tongue tip is. Each is pushed past a natural mouth, more in height than in width, so it reads at a glance. */
   const shape = {
     rest: { o: 0, w: 0 },
-    PP: { o: 0, w: -0.9 },
-    FF: { o: 0.4, w: 0.6, up: 2.5, top: 1 },
-    TH: { o: 0.85, w: 0.3, up: 1, top: 1, tip: 'out' },
-    DD: { o: 0.7, w: 0.9, up: 1, top: 1, gap: 4, tip: 'up' },
-    nn: { o: 1.1, w: 0.3, up: 1, top: 1, gap: 10, tip: 'up' },
-    kk: { o: 1.05, w: -0.2, top: 1, gap: 9 },
-    CH: { o: 0.85, w: -1.8, up: 2, top: 1, gap: 2 },
-    SS: { o: 0.55, w: 1.5, up: 1.5, top: 1, gap: 1 },
-    RR: { o: 0.6, w: -1.5 },
-    U: { o: 0.4, w: -2.3 },
-    O: { o: 1.35, w: -2 },
-    I: { o: 0.5, w: 1.9, top: 1, gap: 4 },
-    E: { o: 0.75, w: 0, top: 1, tip: 'low' },
-    aa: { o: 1.75, w: 0.3, top: 1, gap: 26, tip: 'low' }
+    PP: { o: 0, w: -0.5 },
+    FF: { o: 0.45, w: 0.2, up: 2.5, top: 1 },
+    TH: { o: 0.9, w: 0.1, up: 1, top: 1, tip: 'out' },
+    DD: { o: 0.8, w: 0.3, up: 1, top: 1, tip: 'up' },
+    nn: { o: 1.2, w: 0.1, up: 1, top: 1, tip: 'up' },
+    kk: { o: 1.2, w: -0.2 },
+    CH: { o: 1, w: -1.4, up: 2 },
+    SS: { o: 0.6, w: 0.6, up: 1.5, top: 1, gap: 1.5 },
+    RR: { o: 0.75, w: -1.2, up: 1 },
+    U: { o: 0.55, w: -1.9, up: 1.5 },
+    O: { o: 1.6, w: -2.1, up: 2.5 },
+    I: { o: 0.6, w: 0.8 },
+    E: { o: 0.95, w: 0 },
+    aa: { o: 1.7, w: 0, up: 2.5 }
   };
   const group = { PP: 'pbm', FF: 'fv', TH: 'θð', DD: 'td', nn: 'nl', kk: 'kgŋh', CH: 'ʃʒ', SS: 'sz', RR: 'rɹ', U: 'wuʊ', O: 'ɔɒo', I: 'ɪij', E: 'əɜʌɛeɚɝ', aa: 'æɑa' };
   /* a sound that moves is two positions, one after the other; an affricate ends on its hiss */
@@ -61,22 +61,21 @@ window.Mouth = (() => {
     return [1, -1].map(k => `M${(a[0] * k).toFixed(1)} ${a[1].toFixed(1)}L${(b[0] * k).toFixed(1)} ${b[1].toFixed(1)}`).join('');
   }).join('');
   const poly = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
-  /* teeth and tongue, drawn only inside the opening between the lips. The top teeth are fixed to the skull;
-     the bottom ones and the tongue ride on the jaw. */
+  /* teeth and tongue, drawn only inside the opening between the lips. The top teeth are fixed to the skull. */
   const BITE = 103;
   function inside(s) {
     const top = ['m', 'ui', 'ui2', 'uic'].map(id => at(id, s)), low = ['lic', 'li2', 'li', 'm'].map(id => at(id, s));
     const mirror = l => l.map(([x, y]) => [-x, y]).reverse();
     const hole = poly([...top, ...mirror(top).slice(1), ...mirror(low).slice(1), ...low.slice(1)]) + 'Z';
     const floor = at('lic', s)[1], edge = x => -x * x / 420;
+    /* what is inside is filled, not outlined, so it cannot be taken for a lip: teeth are a solid bar,
+       the tongue a patch of dots. They show only for the sounds that are made with them. */
     let teeth = '', tongue = '';
-    /* one line for each row of teeth, one for the tongue: marks on a small display, not a drawing */
-    const row = (y, k) => poly([-29, -15, 0, 15, 29].map(x => [x * k, y + edge(x) * (k < 1 ? -1 : 1)]));
-    if (s.top) teeth += row(BITE, 1);
-    if (s.gap != null) teeth += row(BITE + s.gap, 0.9);
-    if (s.tip === 'up') tongue = poly([[-14, floor + 2], [-14, BITE + 3], [14, BITE + 3], [14, floor + 2]]);
-    if (s.tip === 'out') tongue = poly([[-16, BITE + 0.5], [-16, BITE + 8], [16, BITE + 8], [16, BITE + 0.5]]);
-    if (s.tip === 'low') tongue = poly([[-18, floor - 6], [18, floor - 6]]);
+    const bar = (y, k, d) => poly([-29, -15, 0, 15, 29].map(x => [x * k, y + edge(x) * d]).concat([[29 * k, y - 12 * d], [-29 * k, y - 12 * d]])) + 'Z';
+    if (s.top) teeth += bar(BITE, 1, 1);
+    if (s.gap != null) teeth += bar(BITE + s.gap, 0.9, -1);
+    if (s.tip === 'up') tongue = poly([[-14, floor + 2], [-14, BITE + 5], [-9, BITE + 1.5], [9, BITE + 1.5], [14, BITE + 5], [14, floor + 2]]) + 'Z';
+    if (s.tip === 'out') tongue = poly([[-17, BITE + 1], [-17, BITE + 6], [-11, BITE + 10], [11, BITE + 10], [17, BITE + 6], [17, BITE + 1]]) + 'Z';
     return { hole, teeth, tongue, floor };
   }
   /* The face is shown the way a small monochrome display on an instrument would show it: on a coarse grid,
@@ -92,17 +91,17 @@ window.Mouth = (() => {
     tmp.width = w; tmp.height = h;
     const out = g.createImageData(w, h), mouth = inside(s);
     /* each layer is stroked on its own, then every dot it covers enough is switched fully on in its colour */
-    const layer = (d, colour, clip) => {
+    const layer = (d, colour, clip, fill) => {
       t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, w, h); t.save();
       t.setTransform(1 / PX, 0, 0, 1 / PX, W / 2 / PX, 0);
       if (clip) t.clip(new Path2D(clip));
-      t.lineWidth = PX; t.strokeStyle = '#fff'; t.lineCap = 'square'; t.stroke(new Path2D(d)); t.restore();
+      t.lineWidth = PX; t.strokeStyle = t.fillStyle = '#fff'; t.lineCap = 'square'; fill ? t.fill(new Path2D(d)) : t.stroke(new Path2D(d)); t.restore();
       const a = t.getImageData(0, 0, w, h).data, c = rgb(colour);
-      for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
+      for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105 && (fill !== 'dots' || ((i / 4) % w + Math.floor(i / 4 / w)) % 2 === 0)) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
     };
     layer(lines(mesh, s), ink.me); layer(lines(edge, s), ink.ed); layer(scale, ink.sc);
-    if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole);
-    if (mouth.tongue) layer(mouth.tongue, ink.tg, mouth.hole);
+    if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole, 'solid');
+    if (mouth.tongue) layer(mouth.tongue, ink.tg, mouth.hole, 'dots');
     layer(lines(ribs, s), live ? ink.mint : ink.lr); layer(lines(lips, s), live ? ink.mint : ink.li);
     g.putImageData(out, 0, 0);
   }
