@@ -1,5 +1,5 @@
 /* The voice is two existing programs in a row. eSpeak NG (vendor/espeak-ng, GPL-3.0) reads the written word: it
-   decides which sounds the word is made of and how long each lasts. Klatt's formant synthesiser of 1980, in
+   decides which sounds the word is made of, how long each lasts and how loud each moment is. Klatt's formant synthesiser of 1980, in
    Christian d'Heureuse's version (vendor/klatt-syn, MIT), then makes the sound from the plain instructions in
    formant.js. Knowing when each sound starts is what lets the mouth, the syllables, the pause and the scrub
    follow it. Played through the page's Web Audio graph. */
@@ -19,11 +19,12 @@ window.Voice = (() => {
     if (made[key]) return made[key];
     const g = window.Sound.graph();
     if (!engine || !g) return null;
-    /* eSpeak reads the word; only its list of sounds and their times is kept */
+    /* eSpeak reads the word. Its list of sounds and their times is kept, and its own audio only as a measure of how loud each moment should be */
     engine.set_rate(slow ? SLOW : RATE);
-    const marks = [];
+    const marks = [], heard = [];
     let end = 0;
     engine.synthesize(text, (audio, events) => {
+      for (const x of audio) heard.push(x / 32768);
       for (const e of events) {
         if (e.type === 'phoneme' && e.id) marks.push({ id: e.id, t: e.audio_position / 1000 });
         if (e.type === 'end') end = e.audio_position / 1000;
@@ -32,7 +33,7 @@ window.Voice = (() => {
     });
     if (!marks.length || !end) return null;
     /* Klatt's synthesiser makes the sound, with its plain pulse as the source */
-    const wave = klatt.generateSound({ sampleRate: HZ, glottalSourceType: 0 }, window.Formant.frames(marks, end));
+    const wave = window.Formant.match(klatt.generateSound({ sampleRate: HZ, glottalSourceType: 0 }, window.Formant.frames(marks, end)), HZ, heard, engine.get_samplerate());
     let peak = 0;
     for (const v of wave) peak = Math.max(peak, Math.abs(v));
     const buffer = g.ctx.createBuffer(1, wave.length, HZ), d = buffer.getChannelData(0);

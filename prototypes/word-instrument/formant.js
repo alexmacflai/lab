@@ -19,10 +19,10 @@ window.Formant = (() => {
   };
   /* where the hiss of each sound sits: the level of the six parallel resonances (dB), and of the path around them */
   const HISS = {
-    'f': [[-99, -99, -99, -99, -99, -99], -8], 'v': [[-99, -99, -99, -99, -99, -99], -8],
-    'θ': [[-99, -99, -99, -99, -99, -14], -14], 'ð': [[-99, -99, -99, -99, -99, -14], -14],
+    'f': [[-99, -99, -99, -6, -4, 0], -99], 'v': [[-99, -99, -99, -6, -4, 0], -99],
+    'θ': [[-99, -99, -99, -14, -6, 0], -99], 'ð': [[-99, -99, -99, -14, -6, 0], -99],
     's': [[-99, -99, -99, -99, -12, 0], -99], 'z': [[-99, -99, -99, -99, -12, 0], -99],
-    'ʃ': [[-99, -99, 0, 2, -6, -12], -99], 'ʒ': [[-99, -99, 0, 2, -6, -12], -99],
+    'ʃ': [[-99, -99, -8, 0, 0, -8], -99], 'ʒ': [[-99, -99, -8, 0, 0, -8], -99],
     'p': [[-99, -99, -99, -99, -99, -99], -4], 'b': [[-99, -99, -99, -99, -99, -99], -4],
     't': [[-99, -99, -99, -12, -4, 0], -99], 'd': [[-99, -99, -99, -12, -4, 0], -99],
     'k': [[-99, -99, 0, -4, -12, -99], -99], 'g': [[-99, -99, 0, -4, -12, -99], -99]
@@ -66,15 +66,36 @@ window.Formant = (() => {
       else if (kind === 'g') o = { voice: -4 };
       else if (kind === 'n') o = { voice: -6, nasal: true };
       else if (kind === 'h') o = { breath: -23 };
-      else if (kind === 'f') o = { hiss: { 's': 22, 'ʃ': 15, 'f': -10, 'θ': -8 }[s.p], bands, around };
-      else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': -16, 'ð': -14 }[s.p], bands, around };
-      /* a stop is silence (or a low hum when voiced), then a short burst, then breath */
-      else if (into < 0.6) o = kind === 'b' ? { voice: -18 } : {};
-      else if (into < 0.8) o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -10 : undefined };
-      else o = kind === 'b' ? { voice: -6 } : { breath: -26 };
+      else if (kind === 'f') o = { hiss: { 's': 22, 'ʃ': 15, 'f': 12, 'θ': 12 }[s.p], bands, around };
+      else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': 4, 'ð': 4 }[s.p], bands, around };
+      /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
+      else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
       out.push(frame(STEP, form, o));
     }
     return out;
   }
-  return { frames, parts };
+  /* Gives the synthesiser's sound the loudness of a reference reading, moment by moment: where the reference is
+     silent this goes silent, where it bursts this bursts. The tone stays the synthesiser's. Loudness is read over
+     WIN seconds, a little more than one beat of the voice's pitch, so the buzz itself is left alone. */
+  const WIN = 0.012, HOP = 0.004;
+  function level(x, hz) {
+    const hop = Math.round(HOP * hz), half = Math.round(WIN * hz / 2), out = [];
+    for (let c = 0; c < x.length; c += hop) {
+      let sum = 0, n = 0;
+      for (let i = Math.max(0, c - half); i < Math.min(x.length, c + half); i++) { sum += x[i] * x[i]; n++; }
+      out.push(Math.sqrt(sum / (n || 1)));
+    }
+    return out;
+  }
+  function match(wave, hz, ref, refHz) {
+    const mine = level(wave, hz), theirs = level(ref, refHz), top = Math.max(...theirs) || 1, hop = Math.round(HOP * hz);
+    const gain = mine.map((m, i) => { const want = (theirs[i] || 0) / top; return want < 0.01 ? 0 : Math.min(40, want / (m + 1e-4)); });
+    const out = new Float32Array(wave.length);
+    for (let i = 0; i < wave.length; i++) {
+      const k = Math.min(gain.length - 1, Math.floor(i / hop)), f = (i % hop) / hop;
+      out[i] = wave[i] * (gain[k] * (1 - f) + (gain[Math.min(gain.length - 1, k + 1)]) * f);
+    }
+    return out;
+  }
+  return { frames, parts, match, level };
 })();
