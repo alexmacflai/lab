@@ -5,10 +5,10 @@ window.Mouth = (() => {
   const u = (x, y) => [(x - 905) / 8, y / 8];
   /* each point: where it rests, and where it sits with the mouth wide open */
   const pts = {
-    n1: [u(1010, 128)], n2: [u(1090, 335)], a: [u(1010, 440)], c: [u(905, 478)], nb: [u(1045, 400)], nc: [u(985, 392)],
-    k1: [u(1265, 400)], k2: [u(1152, 552)], p: [u(1445, 600)], j1: [u(1675, 263)], j2: [u(1605, 635)], q: [u(985, 595)], r: [u(905, 605)],
-    j3: [u(1515, 1015), u(1515, 1085)], j4: [u(1242, 1312), u(1242, 1470)], c0: [u(905, 1385), u(905, 1545)],
-    g: [u(1128, 1118), u(1128, 1278)], h: [u(905, 1175), u(905, 1335)],
+    n1: [u(1068, 280)], n2: [u(1090, 335)], a: [u(1010, 440)], c: [u(905, 478)], nb: [u(1045, 400)], nc: [u(985, 392)],
+    k1: [u(1265, 400)], k2: [u(1152, 552)], p: [u(1445, 600)], j1: [u(1615, 263)], j2: [u(1555, 635)], q: [u(985, 595)], r: [u(905, 605)],
+    j3: [u(1470, 985), u(1470, 1055)], j4: [u(1215, 1240), u(1215, 1398)], c0: [u(905, 1305), u(905, 1465)],
+    g: [u(1110, 1085), u(1110, 1245)], h: [u(905, 1130), u(905, 1290)],
     m: [u(1278, 773), u(1360, 830)],
     uo: [u(1130, 718), u(1185, 740)], up: [u(1005, 668), u(1005, 688)], uc: [u(905, 692), u(905, 712)],
     ui: [u(1130, 768), u(1185, 775)], ui2: [u(1005, 760), u(1005, 755)], uic: [u(905, 775), u(905, 775)],
@@ -16,7 +16,7 @@ window.Mouth = (() => {
     lo: [u(1140, 850), u(1200, 970)], lo2: [u(1025, 897), u(1025, 1042)], loc: [u(905, 905), u(905, 1050)]
   };
   /* how far the corners and the sides of the lips move when the mouth spreads (+) or rounds (-) */
-  const wide = { m: 10, uo: 6, ui: 6, li: 6, lo: 6 };
+  const wide = { m: 10, uo: 6, ui: 6, li: 6, lo: 6, up: 2, ui2: 2, li2: 2, lo2: 2 };
   const mesh = 'n1-k1 k1-j1 k1-n2 k1-a n2-p k1-p j1-p p-j2 k1-m p-m j2-m m-j3 a-q q-r q-up r-up c-r r-uc q-m loc-h h-c0 lo2-g lo2-h lo-g m-g lo-j3 j3-g g-h g-j4 h-j4';
   const edge = 'n1-n2 n2-a a-c nb-nc nc-c j1-j2 j2-j3 j3-j4 j4-c0 k1-k2 k2-m';
   const lips = 'm-uo uo-up up-uc m-ui ui-ui2 ui2-uic m-li li-li2 li2-lic m-lo lo-lo2 lo2-loc';
@@ -35,9 +35,9 @@ window.Mouth = (() => {
     kk: { o: 1.2, w: -0.2 },
     CH: { o: 1, w: -1.4, up: 2 },
     SS: { o: 0.6, w: 0.6, up: 1.5, top: 1, gap: 1.5 },
-    RR: { o: 0.75, w: -1.2, up: 1 },
-    U: { o: 0.55, w: -1.9, up: 1.5 },
-    O: { o: 1.6, w: -2.1, up: 2.5 },
+    RR: { o: 0.75, w: -1.5, up: 1 },
+    U: { o: 0.5, w: -3, up: 1.5 },
+    O: { o: 1.35, w: -2.6, up: 2.5 },
     I: { o: 0.6, w: 0.8 },
     E: { o: 0.95, w: 0 },
     aa: { o: 1.7, w: 0, up: 2.5 }
@@ -106,18 +106,25 @@ window.Mouth = (() => {
   const svg = () => `<div id="mouth" aria-hidden="true"><canvas width="${W / PX}" height="${H / PX}"></canvas></div>`;
   /* phone: the sound being made, or null for the mouth at rest; live marks it as the current reading.
      ms: how long the sound lasts, so that one made of two positions can change halfway. Nothing is tweened. */
-  let next = 0;
   function show(name, live) {
     const el = document.getElementById('mouth');
     if (!el) return;
     paint(el.firstChild, name, live);
     el.classList.toggle('live', !!live);
   }
+  /* A position stays on screen for at least HOLD ms, even when its sound is shorter, so the quick ones
+     (p, t, k) can be seen. The ones after it wait their turn and catch up during the longer sounds. */
+  const HOLD = 90;
+  let free = 0;
+  function queue(name, live, after = 0) {
+    const now = performance.now(), at = Math.max(now, free, now + after);
+    free = at + HOLD;
+    if (at <= now) show(name, live); else setTimeout(() => show(name, live), at - now);
+  }
   function set(phone, live, ms = 160) {
-    clearTimeout(next);
     const [a, b] = phone ? of(phone) : ['rest'];
-    show(a, live);
-    if (b && b !== a) next = setTimeout(() => show(b, live), ms / 2);
+    queue(a, live);
+    if (b && b !== a) queue(b, live, ms / 2);
   }
   /* the canvas is empty until it is painted, so the lens calls this once it has put the face on the page */
   const rest = () => show('rest', false);
