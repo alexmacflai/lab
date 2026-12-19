@@ -80,12 +80,12 @@ window.Mouth = (() => {
     return { hole, teeth, tongue, floor };
   }
   /* The face is shown the way a small monochrome display on an instrument would show it: on a coarse grid,
-     every dot fully on or off. One dot is PX screen pixels. Beside the mouth, a fixed scale measures how far
-     the lips are parted, from the line where they rest; a mark on it gives the reading. */
-  const PX = 2, W = 230, H = 210, REST = pts.lic[0][1], SCALE = 74;
-  const ink = { me: '#464E4F', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', sc: '#5B6466', mint: '#5DF6C1' };
+     every dot fully on or off. One dot is PX screen pixels. Two fixed ticks, one on each side, mark the line
+     where the lips rest. */
+  const PX = 1, W = 230, H = 210, REST = pts.lic[0][1], SCALE = 74;
+  const ink = { me: '#2A2F30', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', sc: '#5B6466', mint: '#5DF6C1' };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const scale = [0, 6, 12, 18, 24, 30, 36].map((d, i) => `M${SCALE} ${REST + d}h${i % 3 ? 3 : 6}`).join('') + `M-${SCALE + 6} ${REST}h6`;
+  const scale = `M${SCALE} ${REST}h6M-${SCALE + 6} ${REST}h6`;
   function paint(cv, name, live) {
     const s = shape[name], g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
     const tmp = paint.tmp || (paint.tmp = document.createElement('canvas')), t = tmp.getContext('2d', { willReadFrequently: true });
@@ -104,10 +104,9 @@ window.Mouth = (() => {
     if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole);
     if (mouth.tongue) layer(mouth.tongue, ink.tg, mouth.hole);
     layer(lines(ribs, s), live ? ink.mint : ink.lr); layer(lines(lips, s), live ? ink.mint : ink.li);
-    if (live) layer(`M${SCALE - 4} ${mouth.floor.toFixed(1)}h14`, ink.mint);
     g.putImageData(out, 0, 0);
   }
-  const svg = () => `<div id="mouth" aria-hidden="true"><canvas width="${W / PX}" height="${H / PX}"></canvas><span></span></div>`;
+  const svg = () => `<div id="mouth" aria-hidden="true"><canvas width="${W / PX}" height="${H / PX}"></canvas></div>`;
   /* phone: the sound being made, or null for the mouth at rest; live marks it as the current reading.
      ms: how long the sound lasts, so that one made of two positions can change halfway. Nothing is tweened. */
   let next = 0;
@@ -115,7 +114,6 @@ window.Mouth = (() => {
     const el = document.getElementById('mouth');
     if (!el) return;
     paint(el.firstChild, name, live);
-    el.lastChild.textContent = name === 'rest' ? '' : name;
     el.classList.toggle('live', !!live);
   }
   function set(phone, live, ms = 160) {
