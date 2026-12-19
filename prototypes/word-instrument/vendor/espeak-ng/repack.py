@@ -1,4 +1,4 @@
-import re,sys,os
+import re,sys,os,base64
 src,dst=sys.argv[1],sys.argv[2]
 s=open(src+'/espeak-ng.js',encoding='utf8').read()
 d=open(src+'/espeak-ng.data','rb').read()
@@ -16,4 +16,6 @@ n=s2.count('remote_package_size:%d'%len(d));
 s2=s2.replace('remote_package_size:%d'%len(d),'remote_package_size:%d'%len(out))
 print('kept',len(man),'bytes',len(out),'size refs',n, [x for x in re.findall(r'\b%d\b'%len(d),s2)])
 os.makedirs(dst,exist_ok=True)
-open(dst+'/espeak-ng.js','w',encoding='utf8').write(s2); open(dst+'/espeak-ng.data','wb').write(out)
+open(dst+'/espeak-ng.js','w',encoding='utf8').write(s2)
+# the data travels as text, so that any static host serves it
+open(dst+'/espeak-ng-data.js','w').write('export default "'+base64.b64encode(bytes(out)).decode()+'";\n')

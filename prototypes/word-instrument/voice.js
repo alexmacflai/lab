@@ -6,7 +6,8 @@ window.Voice = (() => {
   const VOICE = 'en-gb+klatt', PITCH = 38, RANGE = 12, RATE = 175, SLOW = 80;
   let engine = null, cur = null;
   const made = {};
-  import('./vendor/espeak-ng/espeak-ng.js').then(m => m.default()).then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
+  Promise.all([import('./vendor/espeak-ng/espeak-ng.js'), import('./vendor/espeak-ng/espeak-ng-data.js')])
+    .then(([m, d]) => m.default({ getPreloadedPackage: () => Uint8Array.from(atob(d.default), c => c.charCodeAt(0)).buffer })).then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
     .catch(e => console.error('The voice did not load', e));
 
   /* the word as sound, with the start of each of its sounds in seconds. slow is the same reading at about half speed */
