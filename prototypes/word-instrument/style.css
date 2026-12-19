@@ -21,7 +21,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 #word.stemlit .en,#word .end{color:var(--lime)}
 #sub{margin-top:6px;font:20px/30px var(--sans);transition:opacity .18s}
 #sub:empty{display:none}
-#sub span{font:18px/30px var(--mono);color:var(--mid);margin-right:16px}
+#sub span{font:18px/30px var(--mono);color:var(--mint);margin-right:16px}
 #lens{padding-top:32px;transition:opacity .18s}
 #lens.out{opacity:0}
 body.ctl #word{opacity:.25}
@@ -64,7 +64,8 @@ main[data-lens=compare] #lens{padding-top:8px}
 .bar{position:relative;height:8px;background:#282C2D}
 .bar s{position:absolute;top:0;height:8px;background:var(--syn)}
 .scale li.ant .bar s{background:var(--ant)}
-.scale .g{display:none;position:absolute;left:0;top:calc(100% - 2px);z-index:2;white-space:nowrap;font:16px/22px var(--sans);background:var(--bg);border:1px solid var(--line);padding:8px 12px}
+.scale .g{display:none;position:absolute;left:29%;top:calc(100% - 12px);width:51.3%;min-height:66px;box-sizing:border-box;z-index:2;padding:9px 8px 7px 66px;font:20px/25px var(--sans);background:var(--bg)}
+.scale .g b{position:absolute;left:1.5px;top:9px;font:400 16px/25px var(--mono);color:var(--mint)}
 .scale li.open .g{display:block}
 @media(hover:hover){.scale li:hover .g{display:block}}
 

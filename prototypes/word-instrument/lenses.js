@@ -23,7 +23,7 @@ window.Lenses = (() => {
   function compare(st) {
     const row = ([w, c, g], side, i) => {
       const pct = (c * 50).toFixed(1), id = (side > 0 ? 's' : 'a') + i;
-      return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g">${g}</span></li>`;
+      return `<li data-row="${id}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g"><b>${L.pos}</b>${g}</span></li>`;
     };
     return {
       word: plain(), sub: '',
