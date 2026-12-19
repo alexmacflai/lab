@@ -58,7 +58,7 @@
 
   function go(lens) {
     if (lens === st.lens) return;
-    hush(); st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
+    hush(); window.Scrub?.end(); st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     S.lock(order.indexOf(lens) / 4);
     $('main').scrollTo({ top: 0 });
     paint(true);

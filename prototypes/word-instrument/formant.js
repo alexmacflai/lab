@@ -33,11 +33,15 @@ window.Formant = (() => {
     const c = [...id.normalize('NFD')].filter(x => !/[ˈˌːˑ.\u0300-\u036f]/.test(x)).map(x => alias[x] || x).filter(x => T[x]);
     return c.length ? c.slice(0, 2) : ['ə'];
   }
+  /* A nasal is a low hum that switches on and off at once: the mouth is shut and the sound leaves by the nose.
+     The vowel beside it slides towards where the tongue shuts the mouth, not towards the hum itself. Without
+     this an n glides like an l. */
+  const SHUT = { 'm': [300, 1000, 2200], 'n': [300, 1700, 2600], 'ŋ': [300, 2000, 2500] };
   const STEP = 0.005, PITCH = 96, GLIDE = 0.025;
   const frame = (dur, f, o) => ({
-    duration: dur, f0: PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: 0, gainDb: 0, agcRmsLevel: 0,
+    duration: dur, f0: PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : 0, gainDb: 0, agcRmsLevel: 0,
     nasalFormantFreq: o.nasal ? 270 : NaN, nasalFormantBw: 100, nasalAntiformantFreq: o.nasal ? 450 : NaN, nasalAntiformantBw: 100,
-    oralFormantFreq: [f[0], f[1], f[2], 3300, 4500, 6000], oralFormantBw: [o.nasal ? 100 : 60, 90, 150, 250, 250, 500],
+    oralFormantFreq: [f[0], f[1], f[2], 3300, 4500, 6000], oralFormantBw: o.nasal ? [100, 300, 300, 400, 400, 500] : [60, 90, 150, 250, 250, 500],
     cascadeEnabled: true, cascadeVoicingDb: o.voice ?? -99, cascadeAspirationDb: o.breath ?? -99, cascadeAspirationMod: 0,
     parallelEnabled: o.hiss != null, parallelVoicingDb: -99, parallelAspirationDb: -99, parallelAspirationMod: 0,
     fricationDb: o.hiss ?? -99, fricationMod: 0, parallelBypassDb: o.around ?? -99, nasalFormantDb: NaN, oralFormantDb: o.bands || [0, -8, -15, -19, -30, -35]
@@ -56,8 +60,8 @@ window.Formant = (() => {
       /* near a boundary the resonances slide towards the neighbour's, in a straight line */
       let form = f;
       const nb = t - s.a < GLIDE ? seg[i - 1] : s.b - t < GLIDE ? seg[i + 1] : null;
-      if (nb) {
-        const g = T[nb.p].slice(1), near = t - s.a < GLIDE ? (t - s.a) / GLIDE : (s.b - t) / GLIDE, w = 0.5 + near / 2;
+      if (nb && kind !== 'n') {
+        const g = SHUT[nb.p] || T[nb.p].slice(1), near = t - s.a < GLIDE ? (t - s.a) / GLIDE : (s.b - t) / GLIDE, w = 0.5 + near / 2;
         form = f.map((v, k) => v * w + g[k] * (1 - w));
       }
       const into = (t - s.a) / (s.b - s.a), [bands, around] = HISS[s.p] || [];
