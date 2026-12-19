@@ -16,14 +16,14 @@ window.Mouth = (() => {
     lo: [u(1140, 850), u(1200, 970)], lo2: [u(1025, 897), u(1025, 1042)], loc: [u(905, 905), u(905, 1050)]
   };
   /* how far the corners and the sides of the lips move when the mouth spreads (+) or rounds (-) */
-  const wide = { m: 7, uo: 4, ui: 4, li: 4, lo: 4 };
+  const wide = { m: 10, uo: 6, ui: 6, li: 6, lo: 6 };
   const mesh = 'n1-k1 k1-j1 k1-n2 k1-a n2-p k1-p j1-p p-j2 k1-m p-m j2-m m-j3 a-q q-r q-up r-up c-r r-uc q-m loc-h h-c0 lo2-g lo2-h lo-g m-g lo-j3 j3-g g-h g-j4 h-j4';
   const edge = 'n1-n2 n2-a a-c nb-nc nc-c j1-j2 j2-j3 j3-j4 j4-c0 k1-k2 k2-m';
   const lips = 'm-uo uo-up up-uc m-ui ui-ui2 ui2-uic m-li li-li2 li2-lic m-lo lo-lo2 lo2-loc';
   const ribs = 'uo-ui up-ui2 uc-uic li-lo li2-lo2 lic-loc';
-  /* [how open, how wide] for each kind of sound */
+  /* [how open, how wide] for each kind of sound, pushed past a natural mouth so each reads at a glance */
   const shape = {
-    rest: [0, 0], shut: [0, -0.2], teeth: [0.16, 0.3], round: [0.24, -1], mid: [0.42, 0], near: [0.3, 0.6], open: [0.8, 0.3], wide: [1, 0]
+    rest: [0, 0], shut: [0, -0.7], teeth: [0.22, 0.8], round: [0.45, -1.7], mid: [0.62, -0.3], near: [0.36, 1.3], open: [1.1, 0.6], wide: [1.4, 0]
   };
   const of = p => 'pbm'.includes(p) ? 'shut' : 'ʃrwuʊɔɒ'.includes(p) ? 'round' : 'ɛæ'.includes(p) ? 'open' : 'ɑʌ'.includes(p) ? 'wide' : 'ɪij'.includes(p) ? 'near' : 'əɜ'.includes(p) ? 'mid' : 'teeth';
   const at = (id, [o, w]) => {
