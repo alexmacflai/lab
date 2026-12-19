@@ -126,7 +126,7 @@ main[data-lens=pronounce] #lens{padding-top:0}
 .say{position:relative;height:216px}
 .say .pl{position:absolute;left:0;top:98px;width:87px;height:47px;padding:0;border-color:#404547;border-radius:2px}
 .say .pl.on{color:var(--mint);border-color:var(--mint)}
-.say .speed{position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
+.say .speed{touch-action:none;position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
 .say .speed svg{position:absolute;left:0;top:0;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round}
 .say .speed .arc{stroke:#46504F;stroke-width:1;stroke-linecap:butt}
 .say .speed circle{fill:var(--bg);stroke-width:1.5}

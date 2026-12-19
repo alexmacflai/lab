@@ -137,9 +137,29 @@
     if (fam) setFam(+fam.dataset.fam);
     if (say) speak();
     const speed = e.target.closest('[data-speed]'), mark = e.target.closest('.sm');
-    if (speed) { st.slow = !st.slow; S.shift(!st.slow); speed.classList.toggle('slow', st.slow); speed.setAttribute('aria-checked', st.slow); }
+    if (speed) { if (lever.moved) lever.moved = false; else setSlow(!st.slow); }
     if (mark && !hovers) mark.classList.toggle('open');
   });
+  /* the speed lever: click it to flip it, or drag it down to half speed and up to full speed */
+  const lever = { y: null, moved: false };
+  function setSlow(v) {
+    if (v === st.slow) return;
+    st.slow = v; S.shift(!v);
+    const el = document.querySelector('[data-speed]');
+    if (el) { el.classList.toggle('slow', v); el.setAttribute('aria-checked', v); }
+  }
+  $('lens').addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-speed]');
+    if (!el) return;
+    lever.y = e.clientY; lever.moved = false;
+    try { el.setPointerCapture(e.pointerId); } catch (x) { /* no capture, the drag still works inside the lever */ }
+  });
+  $('lens').addEventListener('pointermove', e => {
+    if (lever.y == null || Math.abs(e.clientY - lever.y) < 10) return;
+    lever.moved = true;
+    setSlow(e.clientY > lever.y);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => $('lens').addEventListener(t, () => { lever.y = null; }));
   let over = null;
   $('lens').addEventListener('pointerover', e => {
     const row = e.pointerType === 'mouse' && e.target.closest('.scale li');

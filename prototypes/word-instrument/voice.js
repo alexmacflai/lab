@@ -1,15 +1,16 @@
-/* The voice is eSpeak NG, a formant speech synthesiser in the line of the talking machines of the 1970s and 80s
-   (vendor/espeak-ng, GPL-3.0). It turns a written word into sound and reports when each sound starts, which is
-   what lets the mouth, the syllables, the pause and the scrub follow it. Played through the page's Web Audio graph. */
+/* The voice is two existing programs in a row. eSpeak NG (vendor/espeak-ng, GPL-3.0) reads the written word: it
+   decides which sounds the word is made of and how long each lasts. Klatt's formant synthesiser of 1980, in
+   Christian d'Heureuse's version (vendor/klatt-syn, MIT), then makes the sound from the plain instructions in
+   formant.js. Knowing when each sound starts is what lets the mouth, the syllables, the pause and the scrub
+   follow it. Played through the page's Web Audio graph. */
 window.Voice = (() => {
-  /* Klatt's synthesiser, a low pitch and no melody: a machine reading, not a person */
-  const VOICE = 'en-gb+klatt', PITCH = 38, RANGE = 0, RATE = 175, SLOW = 80;
-  /* then roughened the way a speech chip would: each sample held for HOLD steps (about 5.5 kHz) and cut to BITS bits */
-  const HOLD = 4, BITS = 5;
+  const VOICE = 'en-gb', RATE = 175, SLOW = 80, HZ = 16000;
+  let klatt = null;
   let engine = null, cur = null;
   const made = {};
-  Promise.all([import('./vendor/espeak-ng/espeak-ng.js'), import('./vendor/espeak-ng/espeak-ng-data.js')])
-    .then(([m, d]) => m.default({ getPreloadedPackage: () => Uint8Array.from(atob(d.default), c => c.charCodeAt(0)).buffer })).then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
+  Promise.all([import('./vendor/espeak-ng/espeak-ng.js'), import('./vendor/espeak-ng/espeak-ng-data.js'), import('./vendor/klatt-syn/Klatt.js')])
+    .then(([m, d, k]) => { klatt = k; return m.default({ getPreloadedPackage: () => Uint8Array.from(atob(d.default), c => c.charCodeAt(0)).buffer }); })
+    .then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
     .catch(e => console.error('The voice did not load', e));
 
   /* the word as sound, with the start of each of its sounds in seconds. slow is the same reading at about half speed */
@@ -18,25 +19,25 @@ window.Voice = (() => {
     if (made[key]) return made[key];
     const g = window.Sound.graph();
     if (!engine || !g) return null;
-    engine.set_rate(slow ? SLOW : RATE); engine.set_pitch(PITCH); engine.set_range(RANGE);
-    const parts = [], marks = [];
+    /* eSpeak reads the word; only its list of sounds and their times is kept */
+    engine.set_rate(slow ? SLOW : RATE);
+    const marks = [];
     let end = 0;
     engine.synthesize(text, (audio, events) => {
-      parts.push(audio);
       for (const e of events) {
         if (e.type === 'phoneme' && e.id) marks.push({ id: e.id, t: e.audio_position / 1000 });
         if (e.type === 'end') end = e.audio_position / 1000;
       }
       return false;
     });
-    const n = parts.reduce((a, p) => a + p.length, 0);
-    if (!n || !marks.length) return null;
-    const rate = engine.get_samplerate(), buffer = g.ctx.createBuffer(1, n, rate), d = buffer.getChannelData(0);
-    let o = 0;
-    for (const p of parts) { for (let i = 0; i < p.length; i++) d[o + i] = p[i] / 32768; o += p.length; }
-    const steps = 2 ** (BITS - 1);
-    for (let i = 0, held = 0; i < n; i++) { if (i % HOLD === 0) held = Math.round(d[i] * steps) / steps; d[i] = held; }
-    return (made[key] = { buffer, marks, end: Math.min(end || n / rate, n / rate) });
+    if (!marks.length || !end) return null;
+    /* Klatt's synthesiser makes the sound, with its plain pulse as the source */
+    const wave = klatt.generateSound({ sampleRate: HZ, glottalSourceType: 0 }, window.Formant.frames(marks, end));
+    let peak = 0;
+    for (const v of wave) peak = Math.max(peak, Math.abs(v));
+    const buffer = g.ctx.createBuffer(1, wave.length, HZ), d = buffer.getChannelData(0);
+    for (let i = 0; i < wave.length; i++) d[i] = wave[i] / (peak || 1) * 0.6;
+    return (made[key] = { buffer, marks, end: Math.min(end, wave.length / HZ) });
   }
   /* the stretch of the reading that belongs to sound n of count, when the lexicon and the engine split the word alike */
   const span = (r, n, count) => {

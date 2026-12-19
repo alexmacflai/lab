@@ -14,7 +14,7 @@ The definitive version of the one-word dictionary explorations, for *introspecti
 - **Define** (semantics): its senses. An example and common phrases open under them.
 - **Transform** (grammar): the same word as noun, verb, adjective and adverb. Under the word, a wheel of its forms turns past a fixed mark, and the form you stop on becomes the word in every lens.
 - **Dissect** (morphology): its prefix, root and suffix standing apart, each over its kind and meaning. Under the picked one, a wheel of the words that share it: the piece stands still and the rest of each word turns past it.
-- **Pronounce** (phonology): the syllables standing apart, sized and coloured by their stress, each over its sounds and an arrow for its stress. The word is spoken by eSpeak NG, a formant synthesiser in the line of the talking machines of the 1970s and 80s, set to a low, flat voice. It reads any written word and reports when each sound starts. Each syllable turns mint as it is spoken, and a wireframe mouth, drawn in coarse dots like the small display of a synthesiser, snaps to one of fifteen positions for each sound.
+- **Pronounce** (phonology): the syllables standing apart, sized and coloured by their stress, each over its sounds and an arrow for its stress. The word is spoken by two existing programs in a row. eSpeak NG reads the written word, any word, and says which sounds it is made of and how long each lasts. Klatt's formant synthesiser of 1980 then makes the sound, from one plain target per sound and a flat pitch. Each syllable turns mint as it is spoken, and a wireframe mouth, drawn in coarse dots like the small display of a synthesiser, snaps to one of fifteen positions for each sound.
 
 Every lens is meant to be possible for any word from open data, although morphology is patchier than the rest.
 
@@ -31,4 +31,5 @@ Every lens is meant to be possible for any word from open data, although morphol
 - Dissect: tap a piece of the word. One piece is always selected. Scroll anywhere, or drag up or down, to turn the wheel of words. The meaning of the word in the middle shows under it.
 - Pronounce: Play speaks the word and turns into Pause, which stops it where it is. The lever beside it switches between full and half speed. Rest on an arrow to read the kind of stress. Move the pointer along the word to scrub through its sounds, one at a time, in either direction; it stops when you start a drag or open the ring.
 - Sound starts on the first tap. There are five sounds: a tick when the pointer crosses or reveals something, a heavier step when a control changes value, a two-note lock when a choice is made, three metallic steps up in pitch, or down and slower, when the speed changes, and a dull thud when there is nowhere to go.
-- The voice lives in `vendor/espeak-ng` and is licensed under GPL-3.0; see the notes there.
+- The voice lives in `vendor/espeak-ng` (GPL-3.0) and `vendor/klatt-syn` (MIT); see the notes in each. `formant.js` holds the targets for each sound.
+- The speed lever flips on a click, or drag it down for half speed and up for full speed.
