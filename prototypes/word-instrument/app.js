@@ -50,7 +50,7 @@
     const d = document.querySelector('.wdial'), col = $('word').querySelector('.col.on');
     if (!d || !col) return;
     /* the meanings wrap inside their columns: the wheel starts below the tallest of them */
-    d.style.marginTop = (114 + Math.max(0, ...cols.map(c => c.querySelector('.note').offsetHeight - 48))) + 'px';
+    d.style.marginTop = (114 + Math.max(0, ...cols.map(c => c.querySelector('.note').offsetHeight - 45))) + 'px';
     const box = d.getBoundingClientRect(), on = d.querySelector('.wr.on');
     let x = col.getBoundingClientRect().left - box.left;
     /* a word that starts before the picked piece, as disability does before abil, would leave the page on the

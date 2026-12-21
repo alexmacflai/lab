@@ -90,7 +90,7 @@ main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
 #word .col .pc{transition:color .18s}
 #word .col.on .pc{color:var(--c)}
 #word .col.on::after{height:2px;background:var(--c)}
-#word .note{position:absolute;left:0;right:0;top:calc(100% + 31px);font:16px/24px var(--sans);color:var(--ter);white-space:normal;overflow-wrap:break-word;hyphens:auto}
+#word .note{position:absolute;left:0;right:0;top:calc(100% + 31px);font:14px/21px var(--sans);color:var(--ter);white-space:normal;overflow-wrap:break-word;hyphens:auto}
 #word .note b{display:block;font:400 16px/20px var(--mono);margin-bottom:4px}
 #word .col.on .note{color:var(--ink)}
 #word .col.on .note b{color:var(--c)}
