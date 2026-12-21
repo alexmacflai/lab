@@ -14,7 +14,7 @@ const WORDS = Object.keys(WK).sort(), IN = new Set(WORDS);
 const uniq = a => [...new Set(a)];
 const POSNAME = { adj: 'adjective', adv: 'adverb', conj: 'conjunction', intj: 'interjection', prep: 'preposition', pron: 'pronoun', det: 'determiner', num: 'numeral' };
 const sentence = s => { s = s.trim().replace(/\s+/g, ' '); return s ? s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.') : ''; };
-const brief = s => s.replace(/^\([^)]*\)\s*/, '').split(/;|\(/)[0].trim();
+const brief = s => s.replace(/\s*\([^)]*\)/g, '').split(';')[0].trim();
 const plainWord = w => /^[a-z][a-z' -]*$/.test(w);
 const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos === pos) || all[0]; return s ? brief(s.def) : WK[w] && WK[w].senses[0] ? brief(WK[w].senses[0].def).replace(/\.$/, '') : ''; };
 
@@ -81,6 +81,67 @@ function compare(word, m) {
   return { syn, ant: ant.slice(0, 9) };
 }
 
+/* ---- Dissect: words that came whole from Latin ----
+   Design was never put together in English: it came as Latin designare, de + signare. Wiktionary gives such a
+   word no English pieces, but it names the Latin word it came from and often that word's two parts with their
+   meanings. A word is split here when its Latin ancestor starts with a Latin prefix that the word still starts
+   with, and either Wiktionary states the two parts or what follows the prefix is a root from the list below.
+   So de + sign and con + tain are found, and decorate, whose Latin is decus and not de-, is left whole. */
+const plainLa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^-|-$/g, '');
+/* each prefix: the spellings it takes before different letters, longest first; the Latin words Wiktionary may
+   name it by; a short meaning */
+const LAPRE = [
+  ['de-', ['de'], ['de'], 'down, away'], ['con-', ['con', 'com', 'col', 'cor', 'co'], ['con', 'com', 'cum', 'co'], 'together, with'],
+  ['sub-', ['sub', 'suc', 'suf', 'sug', 'sup', 'sus'], ['sub'], 'under'], ['in-', ['in', 'im', 'il', 'ir'], ['in'], 'in, into'],
+  ['ex-', ['ex', 'ef', 'e'], ['ex', 'e'], 'out'], ['re-', ['red', 're'], ['re', 'red'], 'back, again'], ['pro-', ['pro'], ['pro'], 'forward'],
+  ['pre-', ['pre'], ['prae'], 'before'], ['per-', ['per'], ['per'], 'through'], ['trans-', ['trans', 'tra'], ['trans'], 'across'],
+  ['ad-', ['ad', 'ac', 'af', 'ag', 'al', 'an', 'ap', 'ar', 'as', 'at', 'a'], ['ad'], 'to, towards'], ['ob-', ['ob', 'oc', 'of', 'op'], ['ob'], 'against, towards'],
+  ['dis-', ['dis', 'dif', 'di'], ['dis', 'di'], 'apart'], ['inter-', ['inter'], ['inter'], 'between'], ['ab-', ['abs', 'ab', 'a'], ['ab', 'a', 'abs'], 'away'],
+  ['se-', ['se'], ['se'], 'apart'], ['circum-', ['circum'], ['circum'], 'around'], ['super-', ['super'], ['super'], 'over'],
+  ['contra-', ['contra'], ['contra'], 'against'], ['intro-', ['intro'], ['intro'], 'inwards'], ['post-', ['post'], ['post'], 'after']
+];
+/* roots English took from Latin and never used alone, in the spellings they take, with what they meant */
+const LAROOT = Object.entries({
+  'sign': 'to mark', 'tain tin ten': 'to hold', 'cide cis': 'to cut', 'scribe script': 'to write', 'mit miss': 'to send', 'duce duct': 'to lead',
+  'ceive cept cip': 'to take', 'spect spic': 'to look', 'port': 'to carry', 'pose pone posit pound': 'to put', 'tract': 'to pull', 'ject': 'to throw',
+  'vert vers': 'to turn', 'fer': 'to carry', 'form': 'shape', 'press': 'to press', 'struct': 'to build', 'clude clus': 'to shut', 'pel puls': 'to drive',
+  'rupt': 'to break', 'sist': 'to stand', 'cede ceed cess': 'to go', 'cur curs': 'to run', 'dict': 'to say', 'fect fic fact': 'to make, to do',
+  'flect flex': 'to bend', 'fuse fund': 'to pour', 'gress grade': 'to step', 'lect leg': 'to choose, to read', 'move mot': 'to move',
+  'pend pens': 'to hang, to weigh', 'ply plic plex': 'to fold', 'quire quest quis': 'to seek', 'sent sens': 'to feel', 'sequ secut': 'to follow',
+  'serve serv': 'to keep, to serve', 'solve solut': 'to loosen', 'spire spir': 'to breathe', 'sume sumpt': 'to take up', 'tend tens': 'to stretch',
+  'vene vent': 'to come', 'vide vis': 'to see', 'voke voc': 'to call', 'volve volut': 'to roll', 'vince vict': 'to conquer', 'cline': 'to lean',
+  'cern cret': 'to separate', 'cord': 'heart', 'cred': 'to believe', 'fide fid': 'to trust', 'fine fin': 'end, limit', 'firm': 'strong',
+  'flu flux': 'to flow', 'fort': 'strong', 'fract fring': 'to break', 'gest': 'to carry', 'habit hibit': 'to have, to hold', 'here hes': 'to stick',
+  'jure jur': 'to swear', 'late': 'to carry', 'lude lus': 'to play', 'merge mers': 'to dip', 'mand mend': 'to order', 'mute mut': 'to change',
+  'nounce nunci': 'to report', 'part': 'part', 'pute put': 'to reckon', 'rect': 'straight, to rule', 'sect': 'to cut', 'sert': 'to join',
+  'side sid sess': 'to sit', 'sorb sorpt': 'to suck in', 'sperse spers': 'to scatter', 'stant stance stat stit': 'to stand', 'strict strain': 'to draw tight',
+  'sult': 'to leap', 'test': 'to witness', 'tort': 'to twist', 'tribute': 'to give', 'trude trus': 'to push', 'turb': 'to stir up', 'vade vas': 'to go',
+  'vive viv': 'to live', 'vail val': 'to be strong'
+}).flatMap(([k, m]) => k.split(' ').map(r => [r, m])).sort((a, b) => b[0].length - a[0].length);
+const LATAIL = ['ation', 'ition', 'ion', 'ive', 'or', 'ure', 'ent', 'ence', 'ency', 'ant', 'ance', 'ancy', 'ate', 'ible', 'able', 'al', 'ory', 'ity', 'ment', 'ous', 'ic'];
+const firstClause = g => g.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').split(/[,;]/)[0].trim();
+function latin(word) {
+  const wk = WK[word]; if (!wk || !wk.la || !wk.la.length || !/^[a-z]+$/.test(word)) return null;
+  const said = wk.plus && wk.plus.map(([x, g]) => [plainLa(x), g]);
+  for (const [key, forms, names, meaning] of LAPRE) for (const f of forms) {
+    const rest = word.slice(f.length);
+    if (!word.startsWith(f) || rest.length < 3 || !wk.la.some(l => plainLa(l).startsWith(f === 'pre' ? 'prae' : f))) continue;
+    /* an assimilated prefix doubles the next letter, as in accept and support: af- before anything but f is not one */
+    if (forms.length > 1 && f.length === 2 && f !== forms[0] && !['co', 'di', 're'].includes(f) && rest[0] !== f[1]) continue;
+    const stated = said && names.includes(said[0][0]) && said[1][0];
+    const root = LAROOT.find(([r]) => rest.startsWith(r) && (rest === r || rest === r + 'e' || LATAIL.includes(rest.slice(r.length))));
+    if (f.length === 1 && !(stated && root)) continue;
+    if (!stated && !root) continue;
+    const pre = { txt: f, kind: 'prefix', src: key, said: (stated && firstClause(said[0][1])) || meaning };
+    const tail = root && rest !== root[0] && rest !== root[0] + 'e' ? rest.slice(root[0].length) : '';
+    const body = tail ? rest.slice(0, -tail.length) : rest;
+    const out = [pre, { txt: body, kind: 'root', src: body, stem: body, said: (stated && !tail && firstClause(said[1][1])) || (root ? root[1] : '') }];
+    if (tail) out.push({ txt: tail, kind: 'suffix', src: '-' + tail });
+    return out;
+  }
+  return null;
+}
+
 /* ---- Dissect: the pieces Wiktionary's etymology names, laid over the letters ---- */
 const bare = p => p.replace(/^-|-$/g, '');
 function lay(text, pieces, depth = 0) {
@@ -89,7 +150,7 @@ function lay(text, pieces, depth = 0) {
   let a = 0, b = text.length; const out = [];
   for (let i = 0; i < r; i++) { const t = bare(pieces[i]); if (!text.startsWith(t, a)) return null; out.push({ txt: t, kind: 'prefix', src: pieces[i] }); a += t.length; }
   const tail = [];
-  for (let i = pieces.length - 1; i > r; i--) { const t = bare(pieces[i]); if (!text.slice(a, b).endsWith(t)) return null; tail.unshift({ txt: t, kind: /^-/.test(pieces[i]) ? 'suffix' : 'root', src: pieces[i] }); b -= t.length; }
+  for (let i = pieces.length - 1; i > r; i--) { const t = bare(pieces[i]); if (!text.slice(a, b).endsWith(t)) return null; const kind = /^-/.test(pieces[i]) || (SHORT['-' + t] && (t.length < 4 || !known(t))) ? 'suffix' : 'root'; tail.unshift({ txt: t, kind, src: kind === 'suffix' && !/^-/.test(pieces[i]) ? '-' + t : pieces[i], stem: t }); b -= t.length; }
   if (b <= a) return null;
   const root = text.slice(a, b), stem = bare(pieces[r]);
   /* the root may be a word with pieces of its own */
@@ -99,6 +160,7 @@ function lay(text, pieces, depth = 0) {
 function best(text, word, depth = 0) {
   const tries = ((WK[word] || {}).piecesAll || []).map(p => lay(text, p, depth)).filter(Boolean);
   if (!tries.length && depth < 3) tries.push(...guess(word).map(p => lay(text, p, depth)).filter(Boolean));
+  if (!tries.length && text === word) { const l = latin(word); if (l) tries.push(l); }
   return tries.sort((x, y) => y.length - x.length)[0] || null;
 }
 /* Where Wiktionary names no pieces, as for disadvantage, the word may still be a known prefix or suffix on
@@ -126,13 +188,86 @@ function guess(word) {
   }
   return out;
 }
+/* ---- Dissect: what each piece means, in a few words ----
+   Wiktionary's senses for a prefix or suffix are written for a dictionary entry and run to a line or more:
+   under a piece there is room for a few words. So the common ones are written here by hand, by the class of
+   word they make where that changes the meaning. Others fall back on Wiktionary's sense, cut to its core. */
+const SHORT = {
+  '-ly': { adverb: 'in this way', adjective: 'like, typical of', '*': 'in this way' }, '-ally': 'in this way', '-ness': 'the state of being',
+  '-er': { adjective: 'more', '*': 'one who, that which' }, '-or': 'one who, that which', '-ing': { adjective: 'doing', '*': 'the act or its result' },
+  '-ion': 'the act or its result', '-ation': 'the act or its result', '-ition': 'the act or its result', '-sion': 'the act or its result', '-tion': 'the act or its result',
+  '-al': { noun: 'the act of', '*': 'relating to' }, '-ial': 'relating to', '-ual': 'relating to', '-able': 'able to be', '-ible': 'able to be',
+  '-y': { noun: 'the state or act of', '*': 'full of, like' }, '-ity': 'the quality of being', '-ty': 'the quality of being',
+  '-ive': 'tending to', '-ative': 'tending to', '-itive': 'tending to', '-ed': 'having, having been', '-less': 'without',
+  '-ful': { noun: 'as much as fills', '*': 'full of' }, '-ist': 'one who practises or believes', '-ic': 'relating to', '-ical': 'relating to', '-atic': 'relating to',
+  '-ment': 'the act or its result', '-ism': 'a practice, belief or condition', '-ous': 'full of, having', '-ious': 'full of, having', '-eous': 'full of, having',
+  '-ize': 'to make, to become', '-ise': 'to make, to become', '-ish': 'somewhat, like', '-ant': { noun: 'one who, that which', '*': 'doing' }, '-ent': { noun: 'one who, that which', '*': 'doing' },
+  '-ance': 'the state or act of', '-ence': 'the state or act of', '-ancy': 'the state of being', '-ency': 'the state of being', '-cy': 'the state of being',
+  '-ate': { verb: 'to make, to do', noun: 'one who, that which', '*': 'having' }, '-ship': 'the state or skill of', '-age': 'the act, result or collection of',
+  '-ary': { noun: 'one who, a place for', '*': 'relating to' }, '-ory': { noun: 'a place for', '*': 'relating to' }, '-ee': 'one who receives the action', '-ar': 'relating to',
+  '-man': 'a person who', '-t': 'the act or state of', '-th': 'the act or state of', '-like': 'resembling', '-en': { verb: 'to make, to become', '*': 'made of' },
+  '-hood': 'the state of being', '-dom': 'the state or realm of', '-ure': 'the act or its result', '-ify': 'to make', '-fy': 'to make',
+  '-ian': 'relating to, one who', '-an': 'relating to, one who', '-ward': 'in the direction of', '-wards': 'in the direction of', '-wise': 'in the manner of',
+  '-some': 'tending to', '-let': 'a small one', '-ling': 'a small one', '-ette': 'a small one', '-ess': 'a female', '-eer': 'one who works with', '-ier': 'one who works with',
+  '-ery': 'a place, practice or collection', '-ry': 'a place, practice or collection', '-oid': 'resembling', '-logy': 'the study of', '-ology': 'the study of',
+  '-graphy': 'writing, recording', '-ics': 'the study or practice of', '-itis': 'inflammation', '-ile': 'able to, relating to', '-ine': 'relating to', '-ose': 'full of',
+  '-ster': 'one who', '-most': 'furthest', '-fold': 'times', '-proof': 'resistant to', '-free': 'without', '-worthy': 'deserving',
+  'un-': { verb: 'to reverse', '*': 'not' }, 're-': 'again, back', 'dis-': 'not, the reverse of', 'non-': 'not', 'mis-': 'wrongly, badly', 'pre-': 'before',
+  'in-': 'not', 'im-': 'not', 'il-': 'not', 'ir-': 'not', 'ex-': 'former', 'de-': 'to reverse, to remove', 'pro-': 'in favour of', 'con-': 'together, with', 'com-': 'together, with',
+  'per-': 'through', 'sub-': 'under', 'inter-': 'between', 'trans-': 'across', 'over-': 'too much, above', 'under-': 'too little, below', 'out-': 'beyond, outside',
+  'anti-': 'against', 'co-': 'together', 'counter-': 'against', 'fore-': 'before, front', 'micro-': 'small', 'mid-': 'middle', 'mono-': 'one', 'uni-': 'one',
+  'multi-': 'many', 'super-': 'above, beyond', 'tri-': 'three', 'bi-': 'two', 'semi-': 'half', 'up-': 'up', 'auto-': 'self', 'bio-': 'life', 'tele-': 'far',
+  'photo-': 'light', 'geo-': 'earth', 'hyper-': 'over, too much', 'hypo-': 'under', 'poly-': 'many', 'neo-': 'new', 'pseudo-': 'false', 'a-': 'not, without',
+  'en-': 'to put into, to make', 'em-': 'to put into, to make', 'be-': 'thoroughly, to make', 'extra-': 'outside, beyond', 'ultra-': 'beyond', 'philo-': 'loving',
+  'sym-': 'together', 'syn-': 'together', 'para-': 'beside', 'dia-': 'through', 'epi-': 'upon', 'mal-': 'bad', 'omni-': 'all', 'intro-': 'inwards', 'post-': 'after',
+  'ab-': 'away', 'ad-': 'to, towards', 'ob-': 'against, towards', 'se-': 'apart', 'circum-': 'around', 'contra-': 'against', 'demo-': 'people', 'psycho-': 'mind',
+  '-ability': 'the ability to be', '-ibility': 'the ability to be', '-tic': 'relating to', '-istic': 'relating to', '-etic': 'relating to', '-ification': 'the act of making', '-ization': 'the act of making', '-isation': 'the act of making',
+  '-arian': 'one who, relating to', '-ie': 'a small or dear one', '-el': 'a small one, a tool', '-ard': 'one who is', '-itude': 'the state of being', '-le': 'tending to',
+  '-aceous': 'relating to', '-woman': 'a woman who', '-crat': 'one who rules', 'grand-': 'one generation further', 'with-': 'against', 'ant-': 'against', 'anthropo-': 'human',
+  '-work': 'things made of or by', '-s': 'a linking letter', '-i': 'a linking letter', '-u': 'a linking letter', '-o': 'a linking letter',
+  'thermo-': 'heat', 'hydro-': 'water', 'electro-': 'electric', 'aero-': 'air', 'astro-': 'star', 'chrono-': 'time', 'eco-': 'environment', 'homo-': 'same', 'hetero-': 'different'
+};
+const short = (key, pos) => { const m = SHORT[key]; return !m ? '' : typeof m === 'string' ? m : m[pos] || m['*']; };
+/* a sense cut to its core: no asides, no 'Used to form nouns meaning', and only its first clause */
+function core(def) {
+  let d = def.replace(/\([^)]*\)/g, ' ').replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
+  const lead = /^(used|added|appended|attached|suffix used|forms?|forming|creates?|an? \w+ suffix)\b.*?\b(meaning|denoting|indicating|signifying|in the sense of|with the sense of|to mean|expressing|to show)\s+/i;
+  if (lead.test(d)) d = d.replace(lead, ''); else d = d.replace(/^used to form (\w+)\b.*$/i, 'forms $1');
+  d = d.split(/[;:.]|, (?=(?:or|and|often|especially|usually)\b)/)[0].trim().replace(/^(that|the|a|an) (?=\w+ (of|or) being\b)/i, '');
+  return d;
+}
+const lower = g => (/^[A-Z][a-z]/.test(g) ? g[0].toLowerCase() + g.slice(1) : g).replace(/\.$/, '');
+/* a root that is a word shows that word's meaning in its main class. A long definition gives way to the words
+   WordNet lists beside it for the same meaning, as nation has country and land */
+function rootGloss(stem) {
+  let m; try { m = meaning(stem); } catch (e) { return ''; }
+  if (m.short.length <= 34 || !m.mine.length) return m.short;
+  const same = m.mine[0].words.filter(w => w !== stem && /^[a-z]+$/.test(w)).slice(0, 2);
+  return same.length ? same.join(', ') : firstClause(m.short);
+}
 function dissect(word, pos) {
   const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }], gloss = glosses(word, 'pieceGloss'), id = glosses(word, 'pieceId');
+  /* a word that came from Latin keeps the Latin sense of its prefix: pro is forward in prospect, not in favour of */
+  const la = ((WK[word] || {}).la || []).map(plainLa);
+  const fromLatin = p => { const l = LAPRE.find(x => x[1].includes(p.txt)); return l && la.some(w => w.startsWith(p.txt === 'pre' ? 'prae' : p.txt)) ? l : null; };
   return got.map((p, i) => {
     if (p.kind !== 'root') (USED[p.src] ||= []).push(word);
     const rest = got.slice(i + 1).map(q => q.txt).join('');
-    const said = gloss[p.src] || (p.kind === 'root' ? (p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '') : affixMeaning(p, pos, id[p.src], rest));
-    return `${p.txt}:${p.kind}:${said}`;
+    let said;
+    if (p.said !== undefined) said = p.said;
+    else if (gloss[p.src]) said = gloss[p.src].length > 34 ? firstClause(gloss[p.src]) : gloss[p.src];
+    else if (p.kind === 'root') {
+      /* a root English never used alone, such as spect, takes its Latin meaning; so does one that is also a
+         word when this word came from Latin: the port of transport carries, and is no harbour */
+      const bound = LAROOT.find(([r]) => r === p.txt), isWord = p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length);
+      said = /^-|-$/.test(p.src) && short(p.src, pos) ? short(p.src, pos) : bound && (la.length || !isWord) ? bound[1] : isWord ? rootGloss(p.stem) : '';
+    } else if (p.kind === 'prefix' && /^(in|im|il|ir)$/.test(p.txt)) {
+      /* in- is not when the word is the opposite of what follows it, as inactive is of active; else it is into */
+      const is = (w, c) => WN.lookup(w).some(x => x.pos === c), next = got[i + 1] ? p.txt + got[i + 1].txt : '';
+      said = linked(word, rest, ['!']) || pos === 'adjective' || pos === 'adverb' || is(rest, 'adjective') ? 'not' : pos === 'verb' || is(next, 'verb') || is(rest, 'verb') ? 'in, into' : 'not';
+    } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
+    else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
+    return `${p.txt}:${p.kind}:${lower(said)}`;
   }).join('|');
 }
 /* the sense of a prefix or suffix that fits the word: the one Wiktionary names for this word; for a suffix, the
