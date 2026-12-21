@@ -214,12 +214,46 @@ function families(entries) {
     for (const o of [...((WK[w] || {}).relWords || []), ...((WK[w] || {}).derWords || [])]) if (IN.has(o) && suffixed(w, o)) join(w, o);
     for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem)) join(w, stem); }
   }
+  /* Links chain: common leads to commune, and commune to communicate, until one group holds 28 words. A group
+     of more than eight is taken apart again. Each word looks for the word it is made from: a shorter word of
+     the group, linked to it, that it comes down to when one suffix is taken off, the closest in spelling first.
+     A word made from none of the others starts a group, and the words made from it, straight or through
+     another, are its group. A group still over eight is cut once more below its first word: that word keeps
+     the words made straight from it that have made no others, and each one that has stands with its own. So
+     common keeps commonly and commonness, and communicate has communication and communicative. */
+  const one = w => SUF.filter(f => w.length >= f.length + 3 && w.endsWith(f)).map(f => w.slice(0, -f.length));
+  const down = (w, h) => one(w).some(y => { const sh = shared(y, h); return sh >= 3 && y.length - sh <= 1 && h.length - sh <= 2; });
+  function split(g) {
+    const kids = Object.create(null), roots = [], all = w => [w, ...(kids[w] || []).flatMap(all)], near = (h, w) => link[h].has(w) ? 2 : [...link[h]].some(x => link[x].has(w)) ? 1 : 0;
+    for (const w of g) {
+      const from = g.filter(h => h !== w && h.length <= w.length && near(h, w) && down(w, h) && !(kids[w] || []).includes(h)).sort((a, b) => near(b, w) - near(a, w) || shared(b, w) - shared(a, w) || b.length - a.length)[0];
+      if (from) (kids[from] ||= []).push(w); else roots.push(w);
+    }
+    /* a word left with no forms at all goes back to the linked word nearest in spelling, as analysis to
+       analyst, unless one is whole inside the other, as air is in airport */
+    for (const w of roots.filter(w => !kids[w])) {
+      const from = g.filter(h => h !== w && link[h].has(w) && !w.startsWith(h) && !h.startsWith(w) && shared(h, w) >= Math.max(4, Math.min(h.length, w.length) - 2)).sort((a, b) => shared(b, w) - shared(a, w))[0];
+      if (from && !all(w).includes(from)) { (kids[from] ||= []).push(w); roots.splice(roots.indexOf(w), 1); }
+    }
+    /* each part: its words, and the ones whose ring it is */
+    const cut = (w, up) => {
+      const t = all(w), top = up ? [up] : [];
+      if (t.length + top.length <= 8) return [[[...top, ...t], t]];
+      const k = kids[w] || [];
+      return [[[...top, w, ...k], [w, ...k.filter(x => !kids[x])]], ...k.filter(x => kids[x]).flatMap(x => cut(x, w))];
+    };
+    return roots.flatMap(w => cut(w)).filter(p => p[0].length > 1);
+  }
   const done = new Set(), groups = [];
   for (const w of WORDS) if (link[w] && !done.has(w)) {
     const g = [], todo = [w]; while (todo.length) { const x = todo.pop(); if (done.has(x)) continue; done.add(x); g.push(x); todo.push(...link[x]); }
     g.sort((a, b) => a.length - b.length || a.localeCompare(b));
-    const stem = g.reduce((s, x) => s.slice(0, shared(s, x)), g[0]);
-    groups.push(g.map(x => [x, x.slice(stem.length)]));
+    for (const [part, whose] of g.length > 8 ? split(g) : [[g, g]]) {
+      part.sort((a, b) => a.length - b.length || a.localeCompare(b));
+      const stem = part.reduce((s, x) => s.slice(0, shared(s, x)), part[0]), list = part.map(x => [x, x.slice(stem.length)]);
+      list.whose = whose;
+      groups.push(list);
+    }
   }
   return groups;
 }
@@ -252,7 +286,7 @@ const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change 
    their own, read when Dissect asks for them. */
 const PER = 200, low = s => s.toLowerCase(), out = path.join(__dirname, '..'), dir = path.join(out, 'data');
 const order = Object.keys(words).sort((a, b) => (low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : a < b ? -1 : 1));
-for (const g of groups) for (const [w] of g) words[w].g = g.map(([x, end]) => [x, end, words[x].pos, words[x].short]);
+for (const g of groups) for (const w of g.whose) words[w].g = g.map(([x, end]) => [x, end, words[x].pos, words[x].short]);
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
 const file = (name, call, data) => fs.writeFileSync(path.join(dir, name), `${call}${JSON.stringify(data)});\n`);
 const pad = n => String(n).padStart(3, '0');

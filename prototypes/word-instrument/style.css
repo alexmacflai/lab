@@ -169,10 +169,14 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #radial .grad{stroke:var(--mid);opacity:.6}
 #radial line{stroke:var(--ink);stroke-width:2}
 #radial .needle{stroke-width:2}
-#radial button{position:absolute;border:0;min-height:0;padding:0 6px;font:400 15px/22px var(--sans);color:var(--mid);transform:translate(-50%,-50%)}
+#radial button{position:absolute;border:0;min-height:0;padding:2px 6px;font:400 15px/20px var(--sans);color:var(--mid);text-align:center;transform:translate(-50%,-50%)}
 #radial button.r{transform:translate(0,-50%)}
 #radial button.l{transform:translate(-100%,-50%)}
 #radial button.m{transform:translate(-50%,-100%)}
+#radial button.b{transform:translate(-50%,0)}
+#radial button.r{text-align:left}
+#radial button.l{text-align:right}
+#radial button span{display:block;font:400 13px/16px var(--mono);white-space:nowrap}
 #radial button.aim{color:var(--ink)}
 #radial button.cur{color:var(--bg);background:var(--mint)}
 
