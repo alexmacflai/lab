@@ -142,6 +142,15 @@
   const dialled = () => st.lens === 'transform' || st.lens === 'dissect';
 
   addEventListener('keydown', e => {
+    const ctl = document.body.classList.contains('ctl');
+    /* Escape steps back: out of an open control, then from a word to the dictionary, then to an empty dictionary */
+    if (e.key === 'Escape') {
+      if (ctl) window.Gesture.cancel();
+      else if (st.lens !== 'dictionary') go('dictionary');
+      else D.clear();
+      return;
+    }
+    if (ctl) { if (!e.target.closest('input')) e.preventDefault(); return; }
     if (e.target.closest('input, #dial')) return;
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (d && st.lens !== 'dictionary') go(order[1 + (order.indexOf(st.lens) - 1 + d + 5) % 5]);
@@ -153,6 +162,7 @@
   $('main').addEventListener('wheel', e => {
     if (!dialled() || e.target.closest('#dial')) return;
     e.preventDefault();
+    if (document.body.classList.contains('ctl')) return;
     const now = performance.now();
     if (now < lock) { acc = 0; return; }
     if (now - last > 220) acc = 0;

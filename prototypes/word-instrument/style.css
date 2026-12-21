@@ -198,9 +198,10 @@ body.dict main{visibility:hidden}
 @keyframes dfloat{0%{transform:translateY(calc(var(--y)*.5)) rotate(calc(var(--r)*.5))}25%{transform:translateY(var(--y)) rotate(var(--r))}50%{transform:translateY(calc(var(--y)*-.5)) rotate(0deg)}75%{transform:translateY(calc(var(--y)*-1)) rotate(calc(var(--r)*-1))}}
 @keyframes dshow{from{visibility:hidden}}
 .dm .qm{font-family:var(--sans);margin-left:.22em}
+.dm .qm{color:var(--mint)}
 .dm .q0{font-size:.68em;vertical-align:.25em}
-.dm .q1{font-size:.42em;color:var(--mid);margin-left:.02em}
-.dm .q2{font-size:.3em;color:var(--ter);margin-left:.06em;vertical-align:.9em}
+.dm .q1{font-size:.42em;opacity:.7;margin-left:.02em}
+.dm .q2{font-size:.3em;opacity:.45;margin-left:.06em;vertical-align:.9em}
 #dict.unknown .caret{margin-left:.06em}
 .drows,.dtape,.dhint{transition:opacity .2s}
 #dict.empty .drows,#dict.empty .ddial,#dict.going .drows,#dict.going .ddial,#dict.going .dhint{opacity:0;pointer-events:none}
@@ -215,7 +216,7 @@ body.dict main{visibility:hidden}
 .dhint b{display:flex;align-items:center;gap:20px;height:30px;font:400 18px/30px var(--sans);color:var(--mid)}
 .dhint b+b{margin-top:3px}
 .dhint .open{color:var(--ink)}
-.dhint .none{font:16px/30px var(--mono);color:var(--quat)}
+.dhint .none{color:var(--quat)}
 .dhint .none svg{stroke:var(--quat)}
 body.ctl .dw{opacity:.25}
 body.ctl .drows,body.ctl .ddial,body.ctl .dhint{opacity:.5}

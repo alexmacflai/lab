@@ -9,7 +9,7 @@ window.Dict = (() => {
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
   const Y = [0, 104, 171, 226, 268], SIZE = [1, 0.5, 0.375, 0.292, 0.23], ALPHA = [1, 1, 1, 1, 0];
   const INK = [[246, 246, 245], [163, 166, 167], [124, 132, 135], [77, 82, 84], [77, 82, 84]];
-  const SPREAD = 15, WAIT = 200, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const SPREAD = 15, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const at = (t, a) => { const i = Math.min(t.length - 2, Math.floor(a)), f = Math.min(1, a - i); return t[i] + (t[i + 1] - t[i]) * f; };
   const hue = a => { const i = Math.min(INK.length - 2, Math.floor(a)), f = Math.min(1, a - i); return INK[i].map((v, k) => Math.round(v + (INK[i + 1][k] - v) * f)); };
 
@@ -31,7 +31,8 @@ window.Dict = (() => {
     else {
       /* no entry: the typed word takes its alphabetical place between two entries, without joining the dictionary */
       st.sel = -1; st.unknown = true; st.ins = words.filter(w => w < q).length; target = st.ins - 0.5; gapTo = 1;
-      if (!st.floating) timer = setTimeout(() => { st.floating = true; draw(); }, WAIT);
+      /* its letters come adrift at once, while the index is still on its way to the gap */
+      st.floating = true;
     }
     if (was) { pos = target; gap = gapTo; }
     el.classList.remove('empty');
@@ -63,7 +64,7 @@ window.Dict = (() => {
     if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Enter a word</span>';
     else if (st.floating) {
       /* Letters that cannot settle into a word. Each holds a pose, then jumps to the next, on its own clock:
-         whole pixels and a few fixed tilts, like a slow display, never a glide. They leave the line one after
+         up or down by whole pixels, like a slow display, never a glide and never a tilt. They leave the line one after
          another, left to right. A letter already adrift is left alone, so moving the caret or typing on does
          not start the others again. */
       const had = [...mirror.querySelectorAll('.fl')], fresh = !had.length, chars = [...st.raw];
@@ -73,7 +74,7 @@ window.Dict = (() => {
         let s = had[i];
         if (!s) {
           s = document.createElement('span'); s.className = 'fl';
-          s.style.cssText = `--y:${((i * 37) % 7 - 3) * 4}px;--r:${((i * 53) % 5 - 2) * 3}deg;--t:${1.7 + (i * 29) % 13 / 10}s;--d:${fresh ? i * 0.04 : 0}s`;
+          s.style.cssText = `--y:${((i * 37) % 7 - 3) * 4}px;--r:0deg;--t:${1.7 + (i * 29) % 13 / 10}s;--d:${fresh ? i * 0.04 : 0}s`;
           caretEl.before(s);
         }
         if (s.textContent !== c) s.textContent = c;
@@ -93,7 +94,7 @@ window.Dict = (() => {
       if (box && a !== b && !st.browsing) { box.style.left = x(a) + 'px'; box.style.width = (x(b) - x(a)) + 'px'; box.style.display = 'block'; }
     }
     input.style.width = Math.max(620, mirror.offsetWidth + 60) + 'px';
-    const hints = empty ? '' : (st.unknown && st.floating ? '<b class="none"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>No entry</b>' : st.unknown ? '<b></b>' :
+    const hints = empty ? '' : (st.unknown && st.floating ? '<b class="none"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>No entry</b>' :
       '<b class="open"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 6v7H5M9 9l-4 4 4 4"/></svg>Open</b>') +
       '<b class="br"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 19V6M4.5 9.5 8 6l3.5 3.5M16 5v13M12.5 14.5 16 18l3.5-3.5"/></svg>Browse</b>';
     if (hint.innerHTML !== hints && hint.dataset.h !== hints) { hint.innerHTML = hints; hint.dataset.h = hints; }
@@ -153,7 +154,10 @@ window.Dict = (() => {
     S.tick(/^delete/.test(e.inputType || '') ? 0.35 : 0.6 + (input.value.length % 5) * 0.06);
     st.raw = input.value; st.browsing = false; st.glide = false; seek();
   });
+  /* while a control is open on the word, the index stands still */
+  const busy = () => document.body.classList.contains('ctl');
   input.addEventListener('keydown', e => {
+    if (busy()) { if (e.key !== 'Escape') e.preventDefault(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); browse(e.key === 'ArrowDown' ? 1 : -1); }
     if (e.key === 'Enter') { e.preventDefault(); open(); }
     /* Tab takes the rest of the word on offer: it becomes typed text, with the caret after it */
@@ -180,10 +184,11 @@ window.Dict = (() => {
     if (held()) { e.preventDefault(); input.focus({ preventScroll: true }); input.setPointerCapture(e.pointerId); }
   });
   input.addEventListener('pointermove', e => {
-    if (!down || down.drag || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
+    if (!down || down.drag || e.buttons !== 1 || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
     down.drag = true; onHold?.(words[st.sel]); window.Gesture.start(down.x, down.y, e);
   });
-  input.addEventListener('pointerup', e => { if (down?.drag) { down.done = true; window.Gesture.end(e); } });
+  /* a press that ends without a click, as a drag across text does, must not be remembered as still held */
+  input.addEventListener('pointerup', e => { if (down?.drag) { down.done = true; window.Gesture.end(e); } else { const d = down; setTimeout(() => { if (down === d) down = null; }, 0); } });
   input.addEventListener('pointercancel', () => { if (down?.drag) window.Gesture.cancel(); down = null; });
   input.addEventListener('contextmenu', e => {
     if (!held()) return;
@@ -196,11 +201,12 @@ window.Dict = (() => {
     down = null;
     if (plain && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) open();
   });
-  rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r) { browse(0, +r.dataset.j); input.focus(); } });
+  rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r && !busy()) { browse(0, +r.dataset.j); input.focus(); } });
   el.addEventListener('pointerdown', e => { if (e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
   let acc = 0, last = 0;
   el.addEventListener('wheel', e => {
     e.preventDefault();
+    if (busy()) return;
     const now = performance.now();
     if (now - last > 220) acc = 0;
     last = now;
@@ -246,5 +252,11 @@ window.Dict = (() => {
     Object.assign(st, { raw: words[st.sel] ?? st.raw, sug: '', browsing: true }); draw();
     travel(rect, false, end);
   }
-  return { enter, leave, st, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
+  /* empty the input: back to the bare line that waits for a word */
+  function clear() {
+    if (!st.raw) return false;
+    st.raw = input.value = ''; st.browsing = false; st.glide = false; S.tick(0.35); seek(); input.focus({ preventScroll: true });
+    return true;
+  }
+  return { enter, leave, clear, st, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();
