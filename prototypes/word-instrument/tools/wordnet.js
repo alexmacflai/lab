@@ -22,7 +22,7 @@ function synset(p, off) {
   let q = 4 + n * 2; const np = +f[q++], ptrs = [];
   for (let i = 0; i < np; i++, q += 4) ptrs.push({ sym: f[q], off: +f[q + 1], pos: POS[f[q + 2]], src: parseInt(f[q + 3].slice(0, 2), 16), tgt: parseInt(f[q + 3].slice(2), 16) });
   const parts = gloss.trim().split(/;\s*(?=")/), def = parts[0].replace(/;\s*$/, ''), ex = parts.slice(1).map(s => s.replace(/^"|"$/g, '').replace(/"$/, ''));
-  const s = { pos: NAME[f[2]], p, off, words, ptrs, def, ex };
+  const s = { pos: NAME[f[2]], p, off, lex: +f[1], words, ptrs, def, ex };
   cache.set(k, s); return s;
 }
 function lookup(word) {

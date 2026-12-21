@@ -19,6 +19,9 @@ const plainWord = w => /^[a-z][a-z' -]*$/.test(w);
 const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos === pos) || all[0]; return s ? brief(s.def) : WK[w] && WK[w].senses[0] ? brief(WK[w].senses[0].def).replace(/\.$/, '') : ''; };
 
 /* ---- Define: the word class WordNet uses most, its senses, one example ---- */
+/* what sort of thing a noun names, from the WordNet file its first meaning is kept in: the ring of forms uses it
+   to tell a word's nouns apart, as analyst, a person, from analysis, an act. Sorts too broad to help are left out */
+const NOUNS = { 4: 'act', 5: 'animal', 6: 'thing', 7: 'quality', 9: 'idea', 11: 'event', 12: 'feeling', 13: 'food', 14: 'group', 15: 'place', 18: 'person', 20: 'plant', 22: 'process', 26: 'state', 27: 'substance', 28: 'time' };
 function meaning(word) {
   const all = WN.lookup(word), wk = WK[word];
   if (all.length) {
@@ -27,7 +30,7 @@ function meaning(word) {
     const pos = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], mine = by[pos];
     const stem = new RegExp('\\b' + word.slice(0, Math.max(3, word.length - 2)), 'i');
     const ex = mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
-    return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
+    return { pos, kind: pos === 'noun' ? NOUNS[mine[0].lex] : undefined, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
   }
   if (!wk) throw new Error('No source has ' + word);
   const p = wk.pos[0], pos = POSNAME[p] || p, mine = wk.senses.filter(s => s.pos === p);
@@ -195,7 +198,11 @@ function pronounce(word) {
 
 /* ---- Transform: the words of the collection that are forms of one another ---- */
 function families(entries) {
-  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
+  /* a word that is another word with a whole word after it, as necktie is neck and tie, is a compound and not a
+     form. Endings that are also words, such as less and ship, do not count, nor does a doubled letter, as in mapping */
+  const ENDS = new Set('able ally ance ation less like ness ship hood ward wards ways wise some fold most ling ette ology'.split(' '));
+  const compound = (a, b) => { if (a.length > b.length) [a, b] = [b, a]; const rest = b.slice(a.length).replace(/^-/, ''); return a.length >= 3 && b.startsWith(a) && rest.length >= 4 && rest[0] !== a[a.length - 1] && !ENDS.has(rest) && (IN.has(rest) || WN.lookup(rest).length > 0); };
+  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b) && !compound(a, b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
   const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   /* forms share at least four letters and all but the last two of the shorter word, as happy and happiness do;
      a word shorter than that is whole inside the other, as run in runner. A common start alone, as in introspect
@@ -209,17 +216,55 @@ function families(entries) {
   const strips = w => { const out = new Set([w]); let cur = [w]; for (let d = 0; d < 3; d++) { const nx = []; for (const x of cur) for (const f of SUF) if (x.length >= f.length + 3 && x.endsWith(f)) { const y = x.slice(0, -f.length); if (!out.has(y)) { out.add(y); nx.push(y); } } cur = nx; } return [...out]; };
   const match = (b, c) => { if (b.length < c.length) [b, c] = [c, b]; if (b === c) return true; const sh = shared(b, c); return b.startsWith(c) ? b.length - c.length === 1 && b[b.length - 1] === c[c.length - 1] : sh >= 3 && c.length - sh <= 2 && b.length - sh <= 2 && b.length - c.length <= 1; };
   const suffixed = (a, b) => a !== b && /^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && strips(a).some(x => strips(b).some(y => !(x === a && y === b) && match(x, y)));
+  /* A word's origin is a looser tie than the other two: Wiktionary makes designation from design, which is how
+     the word was built and not what it means today. The origin counts when the ending is one English still
+     adds freely, as in absorbing, thankless or neutralize, or when the stem's own entry lists the word as made from it */
+  const PLAIN = /(ing|ed|er|ly|ness|less|able|ful|ish|ize|ise|ism|ist|ess|ology)$/;
   for (const w of WORDS) {
     for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && (kin(w, o) || suffixed(w, o))) join(w, o); }
     for (const o of [...((WK[w] || {}).relWords || []), ...((WK[w] || {}).derWords || [])]) if (IN.has(o) && suffixed(w, o)) join(w, o);
-    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem)) join(w, stem); }
+    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem) && (PLAIN.test(w) || ((WK[stem] || {}).derWords || []).includes(w))) join(w, stem); }
+  }
+  /* Links chain: common leads to commune, and commune to communicate, until one group holds 28 words. A group
+     of more than eight is taken apart again. Each word looks for the word it is made from: a shorter word of
+     the group, linked to it, that it comes down to when one suffix is taken off, the closest in spelling first.
+     A word made from none of the others starts a group, and the words made from it, straight or through
+     another, are its group. A group still over eight is cut once more below its first word: that word keeps
+     the words made straight from it that have made no others, and each one that has stands with its own. So
+     common keeps commonly and commonness, and communicate has communication and communicative. */
+  const one = w => SUF.filter(f => w.length >= f.length + 3 && w.endsWith(f)).map(f => w.slice(0, -f.length));
+  const down = (w, h) => one(w).some(y => { const sh = shared(y, h); return sh >= 3 && y.length - sh <= 1 && h.length - sh <= 2; });
+  function split(g) {
+    const kids = Object.create(null), roots = [], all = w => [w, ...(kids[w] || []).flatMap(all)], near = (h, w) => link[h].has(w) ? 2 : [...link[h]].some(x => link[x].has(w)) ? 1 : 0;
+    for (const w of g) {
+      const from = g.filter(h => h !== w && h.length <= w.length && near(h, w) && down(w, h) && !(kids[w] || []).includes(h)).sort((a, b) => near(b, w) - near(a, w) || shared(b, w) - shared(a, w) || b.length - a.length)[0];
+      if (from) (kids[from] ||= []).push(w); else roots.push(w);
+    }
+    /* a word left with no forms at all goes back to the linked word nearest in spelling, as analysis to
+       analyst, unless one is whole inside the other, as air is in airport */
+    for (const w of roots.filter(w => !kids[w])) {
+      const from = g.filter(h => h !== w && link[h].has(w) && !w.startsWith(h) && !h.startsWith(w) && shared(h, w) >= Math.max(4, Math.min(h.length, w.length) - 2)).sort((a, b) => shared(b, w) - shared(a, w))[0];
+      if (from && !all(w).includes(from)) { (kids[from] ||= []).push(w); roots.splice(roots.indexOf(w), 1); }
+    }
+    /* each part: its words, and the ones whose ring it is */
+    const cut = (w, up) => {
+      const t = all(w), top = up ? [up] : [];
+      if (t.length + top.length <= 8) return [[[...top, ...t], t]];
+      const k = kids[w] || [];
+      return [[[...top, w, ...k], [w, ...k.filter(x => !kids[x])]], ...k.filter(x => kids[x]).flatMap(x => cut(x, w))];
+    };
+    return roots.flatMap(w => cut(w)).filter(p => p[0].length > 1);
   }
   const done = new Set(), groups = [];
   for (const w of WORDS) if (link[w] && !done.has(w)) {
     const g = [], todo = [w]; while (todo.length) { const x = todo.pop(); if (done.has(x)) continue; done.add(x); g.push(x); todo.push(...link[x]); }
     g.sort((a, b) => a.length - b.length || a.localeCompare(b));
-    const stem = g.reduce((s, x) => s.slice(0, shared(s, x)), g[0]);
-    groups.push(g.map(x => [x, x.slice(stem.length)]));
+    for (const [part, whose] of g.length > 8 ? split(g) : [[g, g]]) {
+      part.sort((a, b) => a.length - b.length || a.localeCompare(b));
+      const stem = part.reduce((s, x) => s.slice(0, shared(s, x)), part[0]), list = part.map(x => [x, x.slice(stem.length)]);
+      list.whose = whose;
+      groups.push(list);
+    }
   }
   return groups;
 }
@@ -228,7 +273,7 @@ function families(entries) {
 const words = {}, report = [];
 for (const word of WORDS) {
   const m = meaning(word), c = compare(word, m), { said, syl } = pronounce(word);
-  words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
+  words[word] = { pos: m.pos, kind: m.kind, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);
@@ -252,7 +297,7 @@ const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change 
    their own, read when Dissect asks for them. */
 const PER = 200, low = s => s.toLowerCase(), out = path.join(__dirname, '..'), dir = path.join(out, 'data');
 const order = Object.keys(words).sort((a, b) => (low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : a < b ? -1 : 1));
-for (const g of groups) for (const [w] of g) words[w].g = g.map(([x, end]) => [x, end, words[x].pos, words[x].short]);
+for (const g of groups) for (const w of g.whose) words[w].g = g.map(([x, end]) => (words[x].kind ? [x, end, words[x].pos, words[x].short, words[x].kind] : [x, end, words[x].pos, words[x].short]));
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
 const file = (name, call, data) => fs.writeFileSync(path.join(dir, name), `${call}${JSON.stringify(data)});\n`);
 const pad = n => String(n).padStart(3, '0');

@@ -27,9 +27,6 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 #sub span{font:18px/30px var(--mono);color:var(--mint);margin-right:16px}
 #lens{padding-top:32px;transition:opacity .18s}
 #lens.out{opacity:0}
-body.ctl #word{opacity:.25}
-body.ctl #lens,body.ctl #sub,body.ctl #dial{opacity:.5}
-body.ctl.deep #lens,body.ctl.deep #sub{opacity:.28}
 
 /* The lens dial: a fixed mint mark reads the current lens off a graduated tape */
 #dial{flex:none;width:140px;margin-right:-11px;height:70px;margin-bottom:calc(var(--w0)*.22 - 5px);position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize;transition:opacity .18s}
@@ -147,7 +144,12 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #play.on{opacity:1}
 
 /* Drag on the word: a dashed line for as long as the drag lasts, solid marks for its steps */
-#gest{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+/* while a control is in use the page steps back behind two veils: one darkest where the control was opened and
+   clearing outwards, and over it an even one */
+#veil{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;background:rgba(13,15,16,.8)}
+#veil::before{content:'';position:absolute;inset:0;opacity:.8;background:radial-gradient(circle 320px at var(--vx,50%) var(--vy,50%),var(--bg),transparent)}
+body.ctl #veil{display:block}
+#gest{position:fixed;inset:0;pointer-events:none;display:none;z-index:6}
 #gest.on{display:block}
 #gest .o{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);background:var(--bg);z-index:1}
 #gest .ln{position:absolute;height:0;border-top:1px dashed currentColor;transform-origin:0 50%}
@@ -161,20 +163,26 @@ main[data-lens=pronounce] #lens{padding-top:0}
 #gest .steps b.cur::before{left:-24px;border-color:var(--mint)}
 
 /* The ring of forms, on the word */
-#radial{position:fixed;inset:0;display:none;z-index:6;touch-action:none}
+#radial{position:fixed;inset:0;display:none;z-index:7;touch-action:none}
 #radial.on{display:block}
 #radial .ring{position:absolute;width:0;height:0}
-#radial .ring::before{content:'';position:absolute;width:162px;height:162px;left:-81px;top:-81px;border-radius:50%;background:rgba(13,15,16,.7)}
 #radial svg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);overflow:visible}
 #radial .grad{stroke:var(--mid);opacity:.6}
 #radial line{stroke:var(--ink);stroke-width:2}
-#radial .needle{stroke-width:2}
-#radial button{position:absolute;border:0;min-height:0;padding:0 6px;font:400 15px/22px var(--sans);color:var(--mid);transform:translate(-50%,-50%)}
-#radial button.r{transform:translate(0,-50%)}
-#radial button.l{transform:translate(-100%,-50%)}
+#radial line.aim,#radial .needle,#radial .hub{stroke:var(--mint)}
+#radial .hub{fill:none;stroke-width:2}
+/* every form shows its word class; the current form and the one pointed at show their word as well */
+#radial button{position:absolute;border:0;min-height:0;padding:0;font:400 15px/20px var(--sans);color:var(--mid);text-align:center;white-space:nowrap;transform:translate(-50%,-10px)}
+#radial button.r{text-align:left;transform:translate(0,-10px)}
+#radial button.l{text-align:right;transform:translate(-100%,-10px)}
 #radial button.m{transform:translate(-50%,-100%)}
+#radial button.b{transform:translate(-50%,0)}
+#radial button b{font-weight:400;padding:0 6px}
+#radial button span{display:none;padding:0 6px;font:32px/36px var(--serif)}
 #radial button.aim{color:var(--ink)}
-#radial button.cur{color:var(--bg);background:var(--mint)}
+#radial button.aim span,#radial button.cur span{display:block}
+#radial button.cur{color:var(--mint)}
+#radial button.cur b{display:inline-block;color:var(--bg);background:var(--mint)}
 
 @media(prefers-reduced-motion:reduce){#word,#lens,#sub,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
 
@@ -221,7 +229,5 @@ body.dict main{visibility:hidden}
 .dhint .open{color:var(--ink)}
 .dhint .none{color:var(--quat)}
 .dhint .none svg{stroke:var(--quat)}
-body.ctl .dw{opacity:.25}
-body.ctl .drows,body.ctl .ddial,body.ctl .dhint{opacity:.5}
 .dhint svg{flex:none;fill:none;stroke:var(--mid);stroke-width:1.5}
 @media(prefers-reduced-motion:reduce){.dm .fl,.dm .qm,.dm .caret{animation:none}}
