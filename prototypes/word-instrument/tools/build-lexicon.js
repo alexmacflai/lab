@@ -1,4 +1,4 @@
-/* Builds lexicon-data.js, the words the prototype reads, from open sources:
+/* Builds lexicon-index.js and data/, the words the prototype reads, from open sources:
    WordNet (meanings, examples, synonyms, antonyms, related forms), Wiktionary through Kaikki (what WordNet
    lacks, and the pieces of a word), Datamuse (the words most often found beside a word), the TeX hyphenation
    patterns (syllable breaks in the spelling) and eSpeak NG (the sounds and their stress).
@@ -246,6 +246,23 @@ const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change 
    Meanings, examples, synonyms, antonyms and related forms: WordNet 3.1, copyright Princeton University.
    Entries WordNet lacks, extra antonyms and the pieces of words: Wiktionary, through Kaikki.org, under CC BY-SA 4.0.
    Words found beside a word: the Datamuse API, from Google Books Ngrams. Sounds: eSpeak NG. Breaks: TeX hyphenation patterns. */\n`;
-fs.writeFileSync(path.join(__dirname, '..', 'lexicon-data.js'), banner + 'window.LEXDATA = ' + JSON.stringify({ words, groups, fam, affixes }, null, 1) + ';\n');
+/* The page does not load every word when it opens. lexicon-index.js is the list of words, which is all the Find
+   level needs; each word's details are in data/, in files of PER words that follow the index's order, and each
+   comes with its forms, so that one file is enough to open a word. The words that share a piece are in files of
+   their own, read when Dissect asks for them. */
+const PER = 200, low = s => s.toLowerCase(), out = path.join(__dirname, '..'), dir = path.join(out, 'data');
+const order = Object.keys(words).sort((a, b) => (low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : a < b ? -1 : 1));
+for (const g of groups) for (const [w] of g) words[w].g = g.map(([x, end]) => [x, end, words[x].pos, words[x].short]);
+fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+const file = (name, call, data) => fs.writeFileSync(path.join(dir, name), `${call}${JSON.stringify(data)});\n`);
+const pad = n => String(n).padStart(3, '0');
+for (let i = 0; i * PER < order.length; i++) file(`words-${pad(i)}.js`, `LEX.take('w',${i},`, Object.fromEntries(order.slice(i * PER, (i + 1) * PER).map(w => [w, words[w]])));
+/* pieces in plain order, a file closing once it holds about 60 KB */
+const pieceStarts = []; let batch = {}, size = 0;
+const flush = () => { if (size) file(`pieces-${pad(pieceStarts.length - 1)}.js`, `LEX.take('p',${pieceStarts.length - 1},`, batch); batch = {}; size = 0; };
+for (const k of Object.keys(fam).sort()) { if (!size) pieceStarts.push(k); batch[k] = fam[k]; size += JSON.stringify(fam[k]).length; if (size > 60000) flush(); }
+flush();
+fs.writeFileSync(path.join(dir, 'affixes.json'), JSON.stringify(affixes, null, 1) + '\n');
+fs.writeFileSync(path.join(out, 'lexicon-index.js'), banner + 'window.LEXINDEX = ' + JSON.stringify({ per: PER, words: order, pieces: pieceStarts }) + ';\n');
 if (process.argv.includes('--report')) console.table(report);
 console.log(`${WORDS.length} words, ${groups.length} groups of forms, ${Object.keys(fam).length} shared pieces`);
