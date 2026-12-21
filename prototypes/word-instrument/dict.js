@@ -211,11 +211,12 @@ window.Dict = (() => {
   let acc = 0, last = 0;
   el.addEventListener('wheel', e => {
     e.preventDefault();
+    const d = window.Wheel.push(e);
     if (busy()) return;
     const now = performance.now();
     if (now - last > 220) acc = 0;
     last = now;
-    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    acc += d;
     if (Math.abs(acc) >= 50) { browse(Math.sign(acc)); acc = 0; }
   }, { passive: false });
   const dial = el.querySelector('.ddial');

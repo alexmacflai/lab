@@ -28,11 +28,13 @@
   dial.addEventListener('wheel', e => {
     e.preventDefault();
     const now = performance.now();
-    if (now < lock) { acc = 0; return; }
+    if (now < lock) { window.Wheel.push(e); acc = 0; return; }
     if (now - last > 220) acc = 0;
     last = now;
-    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
-    if (Math.abs(acc) >= 60) { step(Math.sign(acc)); acc = 0; lock = now + 280; }
+    /* what the trackpad sends after the fingers have left it does not turn the dial, and the scroll that
+       reaches Find ends there: the index below starts with a new scroll */
+    acc += window.Wheel.push(e);
+    if (Math.abs(acc) >= 60) { step(Math.sign(acc)); acc = 0; lock = now + 280; if (A.st.lens === 'dictionary') window.Wheel.hold(); }
   }, { passive: false });
 
   let drag = null;

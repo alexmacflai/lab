@@ -63,8 +63,13 @@ window.Sound = (() => {
     }
   }
 
+  /* These sounds last a hundredth of a second. One timed for this very instant starts a little late, after the
+     audio has moved on, and loses its loud beginning: it comes out faint or not at all. So each is timed a
+     moment ahead, too short a wait to notice */
+  const soon = () => ctx.currentTime + Math.min(0.03, Math.max(0.012, ctx.baseLatency || 0));
+
   function blip(freq, dur, gain, type = 'sine', glide = 1) {
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    const t = soon(), o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
@@ -83,7 +88,7 @@ window.Sound = (() => {
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    const t = soon(), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noiseBuf;
     f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q;
     g.gain.setValueAtTime(gain, t);
@@ -93,7 +98,8 @@ window.Sound = (() => {
     s.stop(t + dur + 0.01);
   }
 
-  const ready = () => on && ctx && ctx.state !== 'closed';
+  /* a context the browser has put to sleep is woken as soon as a sound is asked for */
+  const ready = () => { if (on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return on && ctx && ctx.state !== 'closed'; };
   const api = {
     /* crossing or revealing something. p shifts the pitch, 0..1 */
     tick(p = 0.5) {
@@ -121,7 +127,7 @@ window.Sound = (() => {
     shift(up) {
       haptic(5);
       if (!ready()) return;
-      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.075, len = up ? 0.028 : 0.045, t0 = ctx.currentTime;
+      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.075, len = up ? 0.028 : 0.045, t0 = soon();
       notes.forEach((f, i) => {
         const t = t0 + i * gap, g = ctx.createGain(), band = ctx.createBiquadFilter();
         band.type = 'bandpass'; band.frequency.value = f * 4.2; band.Q.value = 5;
