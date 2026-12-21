@@ -29,7 +29,9 @@
     const word = $('word'), head = $('head');
     head.style.setProperty('--k', 1);
     const room = $('wbox').clientWidth;
-    if (word.offsetWidth > room) head.style.setProperty('--k', (room / word.offsetWidth).toFixed(3));
+    /* the gaps between Dissect's pieces do not shrink with the type, so one step may not be enough.
+       The type stops shrinking where the word would get hard to read */
+    for (let i = 0, k = 1; i < 4 && k > .6 && word.scrollWidth > room; i++) { k = Math.max(.6, k * room / word.scrollWidth); head.style.setProperty('--k', k.toFixed(3)); }
     alignIpa(); alignDial();
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
   }
@@ -42,16 +44,21 @@
   }
   /* In the wheel of words every row is a whole word, so its letters keep their own spacing. Slide each row
      until the shared piece sits under its own column in the big word, where the piece that does not move
-     is drawn once. The same pass gives each column room for its note and centres the meaning. */
+     is drawn once. The same pass makes room for the columns' notes and centres the meaning. */
   function alignDial() {
     const cols = [...$('word').querySelectorAll('.col')];
-    cols.forEach(c => { c.style.minWidth = ''; c.style.minWidth = Math.ceil(Math.max(c.querySelector('.pc').getBoundingClientRect().width, c.querySelector('.note').getBoundingClientRect().width)) + 'px'; });
     const d = document.querySelector('.wdial'), col = $('word').querySelector('.col.on');
     if (!d || !col) return;
-    const box = d.getBoundingClientRect(), x = col.getBoundingClientRect().left - box.left;
+    /* the meanings wrap inside their columns: the wheel starts below the tallest of them */
+    d.style.marginTop = (114 + Math.max(0, ...cols.map(c => c.querySelector('.note').offsetHeight - 48))) + 'px';
+    const box = d.getBoundingClientRect(), on = d.querySelector('.wr.on');
+    let x = col.getBoundingClientRect().left - box.left;
+    /* a word that starts before the picked piece, as disability does before abil, would leave the page on the
+       left: the wheel and its piece step right until the whole word shows */
+    if (on) x = Math.max(x, on.querySelector('.a').getBoundingClientRect().width);
     d.querySelectorAll('.wr').forEach(r => { r.style.left = (x - r.querySelector('.a').getBoundingClientRect().width) + 'px'; });
     d.querySelector('.fix').style.left = x + 'px';
-    const on = d.querySelector('.wr.on'), mean = d.querySelector('.fmean');
+    const mean = d.querySelector('.fmean');
     if (!on) return;
     const w = on.getBoundingClientRect(), left = parseFloat(on.style.left), mw = mean.getBoundingClientRect().width;
     mean.style.left = Math.max(0, Math.min(box.width - mw, left + w.width / 2 - mw / 2)) + 'px';

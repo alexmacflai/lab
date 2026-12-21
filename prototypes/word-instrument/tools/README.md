@@ -33,6 +33,8 @@ node build-lexicon.js --report
 
 Each prefix and suffix the words use has its own entry, `affixes` in `lexicon-data.js`, with its senses. These entries are not in the dictionary's index. A piece's meaning is, in order: the meaning the word's own Wiktionary entry gives it; the sense that entry names, as *agent noun* for the *-er* of *runner*; for a suffix, the sense that makes the word's class; for a prefix on a word of the same class, the sense that names that class, as *in-* means *not* in *inactive*; otherwise the first sense. To refresh them, run `node build-lexicon.js --affixes` to list the affixes, fetch each one's Kaikki file into a folder as `<affix>.jsonl` (`-er` is at `https://kaikki.org/dictionary/English/meaning/-/-e/-er.jsonl`), and run `KK=<folder>/ node affixes.js <affixes>`.
 
+Pieces come from the word's first origin in Wiktionary, so *butter* is not *butt* + *-er*. Where Wiktionary names none, as for *disadvantage*, the build tries a known prefix or suffix on another word and keeps it only when a source ties the two: Wiktionary lists the word as derived from the other and the word has one origin, or WordNet links them, as opposites for a prefix and as derived for a suffix, from a sense in common use. Only prefixes English still builds with are tried, such as *dis-*, *un-* and *re-*.
+
 eSpeak reads a word with a hyphen, such as *X-ray*, with a space in its place, so that each part gets its own sounds.
 
 To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary/English/meaning/<first letter>/<first two letters>/<word>.jsonl`) into a folder, then run `KK=<folder>/ node wiktionary.js --all <words>`, add their rows to `datamuse.json` and `espeak.json`, and build.

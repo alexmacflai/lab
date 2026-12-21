@@ -94,7 +94,33 @@ function lay(text, pieces, depth = 0) {
 }
 function best(text, word, depth = 0) {
   const tries = ((WK[word] || {}).piecesAll || []).map(p => lay(text, p, depth)).filter(Boolean);
+  if (!tries.length && depth < 3) tries.push(...guess(word).map(p => lay(text, p, depth)).filter(Boolean));
   return tries.sort((x, y) => y.length - x.length)[0] || null;
+}
+/* Where Wiktionary names no pieces, as for disadvantage, the word may still be a known prefix or suffix on
+   another word. That is only taken when a source ties the two words: Wiktionary lists the word as made from the
+   other, or WordNet links them as opposites (for a prefix) or as derived (for a suffix). So dis + advantage is found and dis + tress is not. */
+/* Wiktionary's list does not say which word of that spelling it means: butter is listed under butt for the one
+   who butts. So it only counts for a word with a single origin */
+const made = (a, b) => ((WK[b] || {}).derWords || []).includes(a) && (WK[a] || {}).origins === 1;
+/* WordNet's link counts from a sense people use: its first, or one found in its tagged texts. Not butter, a fighter who butts */
+const linked = (a, b, syms) => WN.lookup(a).some(s => (s.rank === 0 || s.tagged) && s.ptrs.some(p => syms.includes(p.sym) && p.tgt && s.words[p.src - 1] === a && WN.synset(p.pos, p.off).words[p.tgt - 1] === b));
+const known = w => !!WK[w] || WN.lookup(w).length > 0;
+/* prefixes English still makes words with; ad- or ob- came in with their Latin words and are not guessed */
+const LIVE = new Set(['anti-', 'co-', 'counter-', 'de-', 'dis-', 'ex-', 'fore-', 'il-', 'im-', 'in-', 'inter-', 'ir-', 'micro-', 'mid-', 'mis-', 'mono-', 'multi-', 'non-', 'out-', 'over-', 'pre-', 're-', 'sub-', 'super-', 'trans-', 'tri-', 'un-', 'under-', 'uni-', 'up-']);
+function guess(word) {
+  const out = [];
+  for (const k of Object.keys(AF)) {
+    if (!AF[k]) continue;
+    const t = bare(k);
+    if (LIVE.has(k) && word.startsWith(t)) { const base = word.slice(t.length); if (base.length > 2 && known(base) && (made(word, base) || linked(word, base, ['!']))) out.push([k, base]); }
+    if (/^-/.test(k) && !/-$/.test(k) && t && word.endsWith(t)) {
+      const stem = word.slice(0, -t.length);
+      /* the base may have lost an e, turned its y to i or doubled its last letter: argue, argument */
+      for (const base of [stem, stem + 'e', stem.replace(/i$/, 'y'), stem.replace(/(.)\1$/, '$1')]) if (base.length > 2 && base !== word && known(base) && (made(word, base) || linked(word, base, ['+', '\\']))) { out.push([base, k]); break; }
+    }
+  }
+  return out;
 }
 function dissect(word, pos) {
   const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }], gloss = glosses(word, 'pieceGloss'), id = glosses(word, 'pieceId');
