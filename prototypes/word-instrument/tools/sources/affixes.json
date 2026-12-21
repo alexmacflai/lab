@@ -138,6 +138,24 @@
    "def": "Added to verbs and adjectives to form nouns conveying a condition or quality associated with the verb."
   }
  ],
+ "-and": [
+  {
+   "id": [
+    "participle"
+   ],
+   "def": "Used to form the present participle of verbs, equivalent to -ing."
+  },
+  {
+   "id": [],
+   "def": "A suffix of Anglo-Saxon origin forming adjectives from verbs analogous to -ing."
+  },
+  {
+   "id": [
+    "patients"
+   ],
+   "def": "A suffix forming nouns denoting patients (i.e., recipients of actions), such as compiland."
+  }
+ ],
  "-ant": [
   {
    "id": [],
@@ -272,6 +290,7 @@
    "def": "forms nouns denoting a state associated with one's social situation"
   }
  ],
+ "-ated": null,
  "-atic": null,
  "-ation": [
   {
@@ -313,6 +332,12 @@
   {
    "id": [],
    "def": "Habitation."
+  }
+ ],
+ "-cast": [
+  {
+   "id": [],
+   "def": "Forming words for audiovisual content distributed to an audience, usually in a manner denoted by the word stem."
   }
  ],
  "-cracy": [
@@ -451,6 +476,24 @@
    "def": "Used to form an occupational noun denoting someone associated with, concerned with, or engaged in a specified activity."
   }
  ],
+ "-el": [
+  {
+   "id": [
+    "agent noun"
+   ],
+   "def": "Suffix forming nouns, originally denoting an instrument, from verbs, usually spelt -le except after n and e."
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Diminutive suffix in words of Germanic origin."
+  },
+  {
+   "id": [],
+   "def": "Suffix, originally diminutive, in words of mostly Romance origin."
+  }
+ ],
  "-en": [
   {
    "id": [],
@@ -525,6 +568,16 @@
   {
    "id": [],
    "def": "One that causes, does, or promotes a certain action."
+  }
+ ],
+ "-eous": [
+  {
+   "id": [],
+   "def": "Used with nouns to form adjectives with the sense of resembling or having the characteristics of the suffixed term; similar to -ous."
+  },
+  {
+   "id": [],
+   "def": "Used to form adjectives meaning resembling or having characteristics of the related term."
   }
  ],
  "-er": [
@@ -753,6 +806,13 @@
    "def": "Used to form the second-person singular present tense and past tense of verbs. (if thou is the subject; not used with you)"
   }
  ],
+ "-esthesia": null,
+ "-esy": [
+  {
+   "id": [],
+   "def": "Noun suffix that denotes a condition, action, or process."
+  }
+ ],
  "-et": [
   {
    "id": [],
@@ -807,7 +867,19 @@
    "def": "Used to indicate qualities or states."
   }
  ],
+ "-ever": [
+  {
+   "id": [],
+   "def": "Attached to interrogatives, forms indefinite pronouns and adverbs."
+  }
+ ],
  "-ey": null,
+ "-facient": [
+  {
+   "id": [],
+   "def": "causing the specified condition"
+  }
+ ],
  "-ferous": [
   {
    "id": [],
@@ -820,6 +892,16 @@
   {
    "id": [],
    "def": "Used to form adjectives from nouns, with the sense “containing a material as specified by the noun”."
+  }
+ ],
+ "-fold": [
+  {
+   "id": [],
+   "def": "Used to make adjectives meaning \"times\"."
+  },
+  {
+   "id": [],
+   "def": "Used to make adverbs meaning \"times\"."
   }
  ],
  "-free": [
@@ -987,12 +1069,99 @@
    "def": "Forms nouns referring to activities."
   }
  ],
+ "-id": [
+  {
+   "id": [],
+   "def": "Forming the names of dynasts, being suffixed to the name of their progenitors and meaning “descendant of”."
+  },
+  {
+   "id": [],
+   "def": "Forming the common names of members of a taxon which has a name ending in -idae."
+  },
+  {
+   "id": [],
+   "def": "Forming the names of cusps or other features of lower (mandibular) teeth."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns from Latin or Greek roots, including certain plant names modelled on Latin sources."
+  },
+  {
+   "id": [],
+   "def": "Forming names of feminine equivalents or of feminine descendants from a masculine name."
+  },
+  {
+   "id": [],
+   "def": "Forming the names of epic poems."
+  },
+  {
+   "id": [
+    "meteor"
+   ],
+   "def": "Forming common names of meteors from their apparent constellation of origin."
+  },
+  {
+   "id": [],
+   "def": "of or pertaining to; appended to various foreign words to make an English adjective or noun form. Often added to words of Greek, sometimes Latin, origin."
+  }
+ ],
+ "-ie": [
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Forming diminutive or affectionate forms of nouns or names."
+  },
+  {
+   "id": [
+    "female"
+   ],
+   "def": "Forming feminine or gender‐neutral forms of given names."
+  },
+  {
+   "id": [
+    "familiariser"
+   ],
+   "def": "Forms colloquial clippings (often functioning as familiarizers), truncating the root to a single stressed syllable."
+  },
+  {
+   "id": [
+    "associated"
+   ],
+   "def": "Forming colloquial nouns signifying the person or thing associated with the suffixed noun or verb."
+  },
+  {
+   "id": [
+    "nominalizer"
+   ],
+   "def": "Forming nouns relative to an adjective."
+  },
+  {
+   "id": [
+    "colloquial"
+   ],
+   "def": "Forming colloquial interjections or phrases."
+  },
+  {
+   "id": [
+    "photograph"
+   ],
+   "def": "A photograph, especially a selfie."
+  }
+ ],
+ "-iety": [
+  {
+   "id": [],
+   "def": "Forming nouns denoting the quality or condition of being what is indicated by the first element of the word."
+  }
+ ],
  "-ification": [
   {
    "id": [],
    "def": "Forms nouns denoting the act or process whereby a subject becomes something else."
   }
  ],
+ "-iform": null,
  "-ify": [
   {
    "id": [],
@@ -1001,6 +1170,44 @@
   {
    "id": [],
    "def": "Forms intransitive verbs meaning \"to become\" from adjectives and nouns."
+  }
+ ],
+ "-ile": [
+  {
+   "id": [],
+   "def": "Tending to, or capable of."
+  },
+  {
+   "id": [],
+   "def": "Any of the values in a sorted data set that splits it into a specified number of equally sized groups."
+  },
+  {
+   "id": [],
+   "def": "Any of the groups formed from the division."
+  }
+ ],
+ "-in": [
+  {
+   "id": [],
+   "def": "A neutral chemical compound."
+  },
+  {
+   "id": [],
+   "def": "An enzyme."
+  },
+  {
+   "id": [],
+   "def": "An antibiotic."
+  },
+  {
+   "id": [],
+   "def": "A pharmaceutical product."
+  },
+  {
+   "id": [
+    "protest"
+   ],
+   "def": "Attached to a word (usually a verb) to denote a protest, demonstration or other type of gathering characterized by the activity denoted by the base word."
   }
  ],
  "-ine": [
@@ -1218,6 +1425,12 @@
   }
  ],
  "-ition": null,
+ "-itude": [
+  {
+   "id": [],
+   "def": "Used to forms nouns of state, condition or quality."
+  }
+ ],
  "-ity": [
   {
    "id": [],
@@ -1432,6 +1645,28 @@
    "def": "Attached to a verb to form a noun meaning the action denoted by the verb or its result."
   }
  ],
+ "-metry": [
+  {
+   "id": [],
+   "def": "Forming nouns relating to measures and measurement."
+  }
+ ],
+ "-morph": [
+  {
+   "id": [],
+   "def": "shape, form, structure"
+  },
+  {
+   "id": [],
+   "def": "morpheme"
+  }
+ ],
+ "-most": [
+  {
+   "id": [],
+   "def": "Furthest; -est; used to form superlatives of certain adjectives, especially directional and inherently-comparative ones."
+  }
+ ],
  "-n": null,
  "-ness": [
   {
@@ -1445,6 +1680,38 @@
   {
    "id": [],
    "def": "Appended to words of other parts of speech to form nouns (often nonce words or terms in philosophy) meaning the state/quality/measure of the idea represented by these words."
+  }
+ ],
+ "-o": [
+  {
+   "id": [
+    "street cry"
+   ],
+   "def": "A vocative or exclamative particle appended to street cries, nautical calls, or names to project a hail or shout."
+  },
+  {
+   "id": [
+    "colloquializing"
+   ],
+   "def": "A colloquializing suffix, typically appended to names, abbreviations of long words, or substantive uses of adjectives."
+  },
+  {
+   "id": [],
+   "def": "Converts certain words to faux Italian or Spanish. Can be used with Spanish el for expressions such as el stinko."
+  },
+  {
+   "id": [],
+   "def": "Added to verb stems to create a noun describing an error relating to the action described by the verb."
+  }
+ ],
+ "-o-": [
+  {
+   "id": [],
+   "def": "A linking vowel inserted interconsonantally between two morphemes, to ease pronunciation, without contributing to the meaning. It frequently joins words or combining forms of Ancient Greek or Classical Latin origin in the classical compounds of New Latin and international scientific vocabulary, but it can also be used to join modern terms and even abbreviations, either formally or informally."
+  },
+  {
+   "id": [],
+   "def": "a monoclonal antibody derived from a murine source"
   }
  ],
  "-ology": [
@@ -1507,6 +1774,16 @@
    "def": "Occurs in some verbs derived from nouns in -osis, with an inchoative meaning “to undergo [a process]”."
   }
  ],
+ "-osity": [
+  {
+   "id": [],
+   "def": "Forming nouns, usually abstract, and usually from adjectives in -ous or -ose."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns from other adjectives for humorous effect."
+  }
+ ],
  "-otic": [
   {
    "id": [],
@@ -1533,6 +1810,70 @@
   {
    "id": [],
    "def": "Used in chemical nomenclature to name chemical compounds in which a specified chemical element has a lower oxidation number than in the equivalent compound whose name ends in the suffix -ic. For example sulphuric acid (H₂SO₄) has more oxygen atoms per molecule than sulphurous acid (H₂SO₃). See Inorganic nomenclature."
+  }
+ ],
+ "-person": [
+  {
+   "id": [],
+   "def": "Someone who is an expert in an area."
+  },
+  {
+   "id": [],
+   "def": "Someone who is employed or holds a position in an area."
+  },
+  {
+   "id": [],
+   "def": "Someone who has special characteristics relating to a topic or area."
+  },
+  {
+   "id": [],
+   "def": "Someone of a particular nationality. (More often, the separate noun \"person\" is used, e.g. \"Norse person\".)"
+  }
+ ],
+ "-phone": [
+  {
+   "id": [],
+   "def": "A type of sound."
+  },
+  {
+   "id": [],
+   "def": "A device that makes a sound."
+  },
+  {
+   "id": [],
+   "def": "Forming adjectives: speaking a certain language."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns: a speaker of a certain language."
+  }
+ ],
+ "-proof": [
+  {
+   "id": [],
+   "def": "Added to a noun to form an adjective denoting imperviousness to that noun."
+  },
+  {
+   "id": [],
+   "def": "Added to a noun to form a verb denoting a process to make something impervious to that noun."
+  }
+ ],
+ "-pterous": [
+  {
+   "id": [],
+   "def": "Having wings (of a specified size, type or number)"
+  }
+ ],
+ "-red": [
+  {
+   "id": [],
+   "def": "A suffix forming nouns of condition or state."
+  }
+ ],
+ "-ress": [
+  {
+   "id": [],
+   "def": "Forms feminine agent nouns."
   }
  ],
  "-ry": null,
@@ -1629,6 +1970,38 @@
   }
  ],
  "-sion": null,
+ "-some": [
+  {
+   "id": [],
+   "def": "Characterized by some specific condition or quality, usually to a considerable degree."
+  },
+  {
+   "id": [
+    "adverbial"
+   ],
+   "def": "Used to form adverbs from adjectives."
+  },
+  {
+   "id": [
+    "group"
+   ],
+   "def": "Denoting a group with a certain number of members."
+  },
+  {
+   "id": [],
+   "def": "Body."
+  },
+  {
+   "id": [
+    "chromosome"
+   ],
+   "def": "Chromosome."
+  },
+  {
+   "id": [],
+   "def": "Plus some indeterminate fraction not amounting to the next higher round number or significant digit; and change; -odd."
+  }
+ ],
  "-ster": [
   {
    "id": [],
@@ -1719,6 +2092,16 @@
    "def": "Used to form nouns meaning \"the action of (a verb)\" or \"the result of (a verb)\". Words ending in this suffix are almost always derived from a similar Latin word; a few (e.g. gumption) are not derived from Latin and are unrelated to any verb. More often, -ation is used."
   }
  ],
+ "-ton": [
+  {
+   "id": [],
+   "def": "Place-name suffix, originally denoting a town or enclosure of buildings."
+  },
+  {
+   "id": [],
+   "def": "A set of specific objects or persons."
+  }
+ ],
  "-tor": null,
  "-ty": [
   {
@@ -1735,6 +2118,20 @@
   }
  ],
  "-ual": null,
+ "-um": [
+  {
+   "id": [],
+   "def": "Denotes singular grammatical number."
+  },
+  {
+   "id": [],
+   "def": "Forms the ends of the names of certain elements (such as molybdenum and platinum)."
+  },
+  {
+   "id": [],
+   "def": "Denotes transitive verbs in the trade pidgins used between English-speakers and indigenous populations; used derogatorily by extension in English by addition to any verb, transitive or not."
+  }
+ ],
  "-ure": [
   {
    "id": [],
@@ -1751,6 +2148,34 @@
    "def": "A tail."
   }
  ],
+ "-version": [
+  {
+   "id": [],
+   "def": "A tilted position of an anatomical structure."
+  },
+  {
+   "id": [],
+   "def": "A movement of both eyes."
+  },
+  {
+   "id": [],
+   "def": "A slanted position of a tooth."
+  },
+  {
+   "id": [],
+   "def": "A personality orientation."
+  },
+  {
+   "id": [],
+   "def": "A conversion or transition."
+  }
+ ],
+ "-vore": [
+  {
+   "id": [],
+   "def": "An organism, usually animal, identified by its kind of diet."
+  }
+ ],
  "-ward": [
   {
    "id": [],
@@ -1759,6 +2184,12 @@
   {
    "id": [],
    "def": "Forming adjectives, as in \"a backward look\", \"the northward road\", etc; used even by speakers who usually use -wards for adverbs."
+  }
+ ],
+ "-wards": [
+  {
+   "id": [],
+   "def": "Forming adjectives and adverbs denoting course or direction to, or motion or tendency toward, as in \"backwards\", \"towards\", etc."
   }
  ],
  "-ware": [
@@ -1779,6 +2210,72 @@
     "software"
    ],
    "def": "Used to form mass nouns denoting specific classes of computer software, based on use, function, or method of distribution."
+  }
+ ],
+ "-ways": [
+  {
+   "id": [],
+   "def": "Towards, in the direction towards."
+  },
+  {
+   "id": [],
+   "def": "In the orientation of."
+  }
+ ],
+ "-wide": [
+  {
+   "id": [],
+   "def": "Throughout the specified area or thing."
+  }
+ ],
+ "-wise": [
+  {
+   "id": [],
+   "def": "In the direction or orientation of."
+  },
+  {
+   "id": [],
+   "def": "In the manner of."
+  },
+  {
+   "id": [],
+   "def": "In the matter of; with regard to."
+  },
+  {
+   "id": [],
+   "def": "One at a time, or one thing at a time."
+  }
+ ],
+ "-woman": [
+  {
+   "id": [],
+   "def": "A woman who is an expert in an area."
+  },
+  {
+   "id": [],
+   "def": "A woman who is employed or holds a position in an area."
+  },
+  {
+   "id": [],
+   "def": "A woman who has special characteristics relating to a topic or area."
+  },
+  {
+   "id": [],
+   "def": "A woman of a particular nationality."
+  }
+ ],
+ "-work": [
+  {
+   "id": [],
+   "def": "Denoting a craft involving a particular material, tool, or practitioner"
+  },
+  {
+   "id": [],
+   "def": "Denoting a structure or work of art crafted chiefly from a given material"
+  },
+  {
+   "id": [],
+   "def": "Denoting the structure or mechanism of a given object."
   }
  ],
  "-worthy": [
@@ -1979,6 +2476,18 @@
    "def": "Used in the names of certain units in the centimeter-gram-second system."
   }
  ],
+ "abio-": [
+  {
+   "id": [],
+   "def": "Without life."
+  }
+ ],
+ "acanth-": [
+  {
+   "id": [],
+   "def": "Having thorns."
+  }
+ ],
  "ad-": [
   {
    "id": [
@@ -2029,6 +2538,18 @@
    "def": "Atop or above in position."
   }
  ],
+ "aer-": [
+  {
+   "id": [],
+   "def": "prevocalic form of aero-"
+  }
+ ],
+ "aero-": [
+  {
+   "id": [],
+   "def": "air or aircraft"
+  }
+ ],
  "af-": null,
  "after-": [
   {
@@ -2058,6 +2579,125 @@
  ],
  "ag-": null,
  "al-": null,
+ "allelo-": [
+  {
+   "id": [],
+   "def": "One another, each other, mutually, reciprocally."
+  }
+ ],
+ "allo-": [
+  {
+   "id": [
+    "nonself"
+   ],
+   "def": "Nonself; nonself but of the same species."
+  },
+  {
+   "id": [
+    "nonself",
+    "alloimmunity"
+   ],
+   "def": "Alloimmunity; (biology, medicine, transplantation) transplantation of cells or tissues from one person to another."
+  },
+  {
+   "id": [
+    "nonself",
+    "membership"
+   ],
+   "def": "An arbitrary member of a heterogenous-but-interrelated group."
+  },
+  {
+   "id": [
+    "external"
+   ],
+   "def": "External, outside, or from a separate location."
+  },
+  {
+   "id": [
+    "external",
+    "hybridization"
+   ],
+   "def": "Hybridization of multiple species."
+  },
+  {
+   "id": [
+    "isomer"
+   ],
+   "def": "Isomeric; especially, of amino acids having two chiral centres, the second diastereoisomer to be discovered or synthesized."
+  },
+  {
+   "id": [
+    "isomer"
+   ],
+   "def": "a diastereomer having the same configuration on four neighboring chiral carbon atoms as carbohydrate allose."
+  },
+  {
+   "id": [
+    "different"
+   ],
+   "def": "Different, distinct, or other with respect to the root."
+  },
+  {
+   "id": [
+    "different",
+    "abnormal"
+   ],
+   "def": "Abnormal, defective with respect to the root."
+  },
+  {
+   "id": [
+    "different",
+    "unconventional"
+   ],
+   "def": "Unconventional, unusual, or unexpected."
+  },
+  {
+   "id": [
+    "different",
+    "changed"
+   ],
+   "def": "Changed or modified."
+  },
+  {
+   "id": [
+    "different",
+    "synthetic"
+   ],
+   "def": "Synthetic, artificial."
+  },
+  {
+   "id": [
+    "variety"
+   ],
+   "def": "Variety, heterogeneity."
+  },
+  {
+   "id": [
+    "variety",
+    "alternative"
+   ],
+   "def": "Alternative, variant in form."
+  },
+  {
+   "id": [
+    "variety",
+    "impure"
+   ],
+   "def": "Impure in composition."
+  },
+  {
+   "id": [
+    "alloparenting"
+   ],
+   "def": "Alloparenting: parenting behaviours between animals who are not parent and child."
+  },
+  {
+   "id": [
+    "lgbt"
+   ],
+   "def": "Not asexual; attracted to others."
+  }
+ ],
  "an-": [
   {
    "id": [],
@@ -2066,6 +2706,86 @@
   {
    "id": [],
    "def": "Without, lacking."
+  }
+ ],
+ "ana-": [
+  {
+   "id": [],
+   "def": "up, above, upward"
+  },
+  {
+   "id": [],
+   "def": "again"
+  },
+  {
+   "id": [],
+   "def": "backward in direction, reversed"
+  },
+  {
+   "id": [],
+   "def": "thoroughly"
+  },
+  {
+   "id": [],
+   "def": "against"
+  },
+  {
+   "id": [],
+   "def": "distal, away from"
+  },
+  {
+   "id": [],
+   "def": "to grow or change in place; functionally similar"
+  }
+ ],
+ "anthropo-": [
+  {
+   "id": [],
+   "def": "Forming words related to men or people."
+  }
+ ],
+ "anti-": [
+  {
+   "id": [
+    "polarity"
+   ],
+   "def": "Against, opposed to."
+  },
+  {
+   "id": [
+    "neutralizing"
+   ],
+   "def": "Counteracting, neutralizing."
+  },
+  {
+   "id": [
+    "unexpected"
+   ],
+   "def": "The opposite of what is typically expected."
+  },
+  {
+   "id": [
+    "opposite"
+   ],
+   "def": "Physically opposite, reverse in position or direction."
+  },
+  {
+   "id": [
+    "counterpart"
+   ],
+   "def": "A rival or counterpart to."
+  },
+  {
+   "id": [
+    "antimatter"
+   ],
+   "def": "Composed of antimatter."
+  },
+  {
+   "id": [
+    "immunoglobin"
+   ],
+   "def": "Reacting with immunoglobins found in the specified animal."
   }
  ],
  "anxio-": null,
@@ -2171,10 +2891,36 @@
    "def": "To carry forth, to do."
   }
  ],
+ "arachn-": null,
  "archaeo-": [
   {
    "id": [],
    "def": "ancient, early, primitive."
+  }
+ ],
+ "archi-": null,
+ "aristo-": [
+  {
+   "id": [],
+   "def": "upper class, nobility"
+  },
+  {
+   "id": [],
+   "def": "aristocracy"
+  },
+  {
+   "id": [],
+   "def": "the best, superior, ideal"
+  }
+ ],
+ "arthro-": [
+  {
+   "id": [],
+   "def": "articulation = joint (as for example in arthroplasty)."
+  },
+  {
+   "id": [],
+   "def": "articulation = speech (as for example in dysarthrophonia)."
   }
  ],
  "atmo-": [
@@ -2217,6 +2963,16 @@
   {
    "id": [],
    "def": "flight"
+  }
+ ],
+ "back-": [
+  {
+   "id": [],
+   "def": "Back in its adverbial senses."
+  },
+  {
+   "id": [],
+   "def": "Situated, located, or toward the rear; backward or in reverse; in return; again."
   }
  ],
  "be-": [
@@ -2275,7 +3031,87 @@
    "def": "Used to intensify adjectives meaning \"adorned with something\", often those with the suffix -ed."
   }
  ],
+ "bi-": [
+  {
+   "id": [
+    "two"
+   ],
+   "def": "Two in number."
+  },
+  {
+   "id": [
+    "havingtwo"
+   ],
+   "def": "Having or possessing two of the root word's quality."
+  },
+  {
+   "id": [
+    "both"
+   ],
+   "def": "Both: referring to two as a set."
+  },
+  {
+   "id": [
+    "different"
+   ],
+   "def": "Being different in two ways with respect to the root."
+  },
+  {
+   "id": [
+    "forked"
+   ],
+   "def": "Forked, divided by two, halved; (chemistry, proscribed) half"
+  },
+  {
+   "id": [
+    "double"
+   ],
+   "def": "Double, twofold."
+  },
+  {
+   "id": [
+    "bisexual"
+   ],
+   "def": "Bisexual, relating to bisexuality."
+  },
+  {
+   "id": [
+    "bilateral"
+   ],
+   "def": "Bilateral, on both sides of the body."
+  },
+  {
+   "id": [
+    "twice"
+   ],
+   "def": "Twice."
+  },
+  {
+   "id": [
+    "every two"
+   ],
+   "def": "Every two; a rate of once every two."
+  },
+  {
+   "id": [
+    "pair"
+   ],
+   "def": "A pair of; composed of two."
+  },
+  {
+   "id": [
+    "digit"
+   ],
+   "def": "Used for the digit two to form systematic element names of elements whose existence has been predicted, and which have not yet been given a trivial name."
+  }
+ ],
  "bio-": null,
+ "caco-": [
+  {
+   "id": [],
+   "def": "bad, defective"
+  }
+ ],
  "carbo-": [
   {
    "id": [],
@@ -2292,7 +3128,21 @@
    "def": "reverse, backward, degenerative"
   }
  ],
+ "cent-": null,
+ "centri-": null,
+ "choreo-": [
+  {
+   "id": [],
+   "def": "dance"
+  }
+ ],
  "chron-": null,
+ "chrono-": [
+  {
+   "id": [],
+   "def": "time"
+  }
+ ],
  "co-": [
   {
    "id": [
@@ -2427,6 +3277,7 @@
    "def": "Deriving from multiple sources."
   }
  ],
+ "col-": null,
  "colo-": [
   {
    "id": [],
@@ -2547,10 +3398,80 @@
    "def": "related to conlangs, conworlds, etc."
   }
  ],
+ "contra-": [
+  {
+   "id": [],
+   "def": "Against; in opposition to."
+  }
+ ],
  "cor-": [
   {
    "id": [],
    "def": "prerhotic form of con-"
+  }
+ ],
+ "counter-": [
+  {
+   "id": [],
+   "def": "In opposition to."
+  }
+ ],
+ "cross-": [
+  {
+   "id": [],
+   "def": "Shaped like a cross or X; crossing lines."
+  },
+  {
+   "id": [],
+   "def": "Perpendicular in angle; transverse."
+  },
+  {
+   "id": [],
+   "def": "Moving from one side to the other; across."
+  },
+  {
+   "id": [],
+   "def": "Moving from one track or state to another."
+  },
+  {
+   "id": [],
+   "def": "On the opposite side of."
+  },
+  {
+   "id": [],
+   "def": "Moving or acting against, opposing, contrary."
+  },
+  {
+   "id": [],
+   "def": "Located in between. Often, but not necessarily, forming an H-shaped structure."
+  },
+  {
+   "id": [],
+   "def": "More than one, often in indicating applicability to several domains that are usually separate."
+  },
+  {
+   "id": [],
+   "def": "Involving two or more at the same time; coincident."
+  },
+  {
+   "id": [],
+   "def": "Comparing two sources of information, often to verify their contents."
+  },
+  {
+   "id": [],
+   "def": "To combine two entities to create a hybrid."
+  },
+  {
+   "id": [],
+   "def": "Mutual exchange or influence, where both entities are affected in the same way. Mutuality."
+  },
+  {
+   "id": [],
+   "def": "One entity affecting a similar entity, such as to transfer of one property from one entity to the other."
+  },
+  {
+   "id": [],
+   "def": "Alternate, different."
   }
  ],
  "de-": [
@@ -2656,6 +3577,140 @@
    "def": "Used as an intensifier."
   }
  ],
+ "down-": [
+  {
+   "id": [],
+   "def": "Decrease."
+  },
+  {
+   "id": [],
+   "def": "Lower position or direction, literally or figuratively."
+  },
+  {
+   "id": [],
+   "def": "De-emphasis."
+  }
+ ],
+ "dys-": [
+  {
+   "id": [
+    "difficult"
+   ],
+   "def": "difficult"
+  },
+  {
+   "id": [
+    "bad"
+   ],
+   "def": "bad"
+  },
+  {
+   "id": [
+    "bad",
+    "unhealthy"
+   ],
+   "def": "unhealthy, harmful"
+  },
+  {
+   "id": [
+    "bad",
+    "painful"
+   ],
+   "def": "painful"
+  },
+  {
+   "id": [
+    "bad",
+    "incorrect"
+   ],
+   "def": "incorrect"
+  },
+  {
+   "id": [
+    "bad",
+    "deficient"
+   ],
+   "def": "poor, deficient"
+  },
+  {
+   "id": [
+    "abnormal"
+   ],
+   "def": "abnormal"
+  },
+  {
+   "id": [
+    "failing"
+   ],
+   "def": "to fail"
+  },
+  {
+   "id": [
+    "unable"
+   ],
+   "def": "inability, unable"
+  },
+  {
+   "id": [
+    "disease"
+   ],
+   "def": "malady, disease"
+  },
+  {
+   "id": [
+    "not"
+   ],
+   "def": "not"
+  }
+ ],
+ "e-": [
+  {
+   "id": [
+    "without"
+   ],
+   "def": "Used to form terms with the sense of something being absent, being removed, or moving outward."
+  },
+  {
+   "id": [
+    "digital"
+   ],
+   "def": "In an electronic form, especially computerized and digital; often in association with the Internet."
+  },
+  {
+   "id": [
+    "emergency"
+   ],
+   "def": "For emergency purposes."
+  },
+  {
+   "id": [
+    "electric power"
+   ],
+   "def": "Used to prefix product names, to indicate an electrified or all-electric variant of the product, particularly cars."
+  },
+  {
+   "id": [
+    "electric power"
+   ],
+   "def": "Used to prefix product names, to indicate a battery-powered or onboard electric power source variant."
+  },
+  {
+   "id": [],
+   "def": "Electric."
+  },
+  {
+   "id": [
+    "embedded"
+   ],
+   "def": "Used to prefix items that are embedded into devices, instead of being discrete or removable elements."
+  },
+  {
+   "id": [
+    "educational"
+   ],
+   "def": "educational"
+  }
+ ],
  "eco-": [
   {
    "id": [],
@@ -2666,10 +3721,16 @@
    "def": "economy"
   }
  ],
- "em-": [
+ "ego-": [
   {
    "id": [],
-   "def": "The form taken by en- before the labial consonants b and p, as it assimilates place of articulation."
+   "def": "self; ego"
+  },
+  {
+   "id": [
+    "goat"
+   ],
+   "def": "goat"
   }
  ],
  "en-": [
@@ -2710,6 +3771,29 @@
    "def": "an intensifier"
   }
  ],
+ "endo-": null,
+ "equi-": [
+  {
+   "id": [],
+   "def": "Equal, equally."
+  }
+ ],
+ "eu-": [
+  {
+   "id": [],
+   "def": "good, well"
+  },
+  {
+   "id": [],
+   "def": "true, genuine"
+  }
+ ],
+ "eury-": [
+  {
+   "id": [],
+   "def": "wide, broad"
+  }
+ ],
  "ex-": [
   {
    "id": [
@@ -2734,6 +3818,16 @@
     "without"
    ],
    "def": "Without, not possessing; lacking."
+  }
+ ],
+ "exo-": [
+  {
+   "id": [],
+   "def": "outside; external"
+  },
+  {
+   "id": [],
+   "def": "extrasolar; beyond the Solar System (our solar system)"
   }
  ],
  "extra-": [
@@ -2941,6 +4035,7 @@
    "def": "Used to indicate error, exclusion, or inadequacy; Alternative form of for-."
   }
  ],
+ "gastr-": null,
  "geo-": [
   {
    "id": [],
@@ -2951,10 +4046,26 @@
    "def": "geography"
   }
  ],
+ "glosso-": [
+  {
+   "id": [],
+   "def": "Of or pertaining to the tongue."
+  },
+  {
+   "id": [],
+   "def": "Of or pertaining to language or speech."
+  }
+ ],
  "grand-": [
   {
    "id": [],
    "def": "of a generation removed from the original noun"
+  }
+ ],
+ "haemo-": [
+  {
+   "id": [],
+   "def": "Pertaining to blood."
   }
  ],
  "helico-": [
@@ -2971,6 +4082,86 @@
   {
    "id": [],
    "def": "Half."
+  }
+ ],
+ "hemo-": null,
+ "hetero-": [
+  {
+   "id": [
+    "varied"
+   ],
+   "def": "Varied, heterogeneous; a set that has variety with respect to the root."
+  },
+  {
+   "id": [
+    "heterocyclic"
+   ],
+   "def": "Heterocyclic: a cyclic compound with multiple elements in its ring. The non-carbon atoms are known as heteroatoms."
+  },
+  {
+   "id": [
+    "mixture"
+   ],
+   "def": "A heterogeneous mixture."
+  },
+  {
+   "id": [
+    "across"
+   ],
+   "def": "Across, spanning multiple distinct kinds of the root, different."
+  },
+  {
+   "id": [
+    "straight"
+   ],
+   "def": "Straight, heterosexual."
+  },
+  {
+   "id": [
+    "other"
+   ],
+   "def": "Other, by another."
+  },
+  {
+   "id": [
+    "opposite"
+   ],
+   "def": "Opposite in direction or position."
+  },
+  {
+   "id": [
+    "outside"
+   ],
+   "def": "Outside; Synonym of xeno-."
+  },
+  {
+   "id": [
+    "asymmetric"
+   ],
+   "def": "Asymmetric in shape."
+  },
+  {
+   "id": [
+    "inconsistent"
+   ],
+   "def": "Inconsistent, irregular, or intermittent."
+  },
+  {
+   "id": [
+    "alternating"
+   ],
+   "def": "Alternating."
+  }
+ ],
+ "hol-": null,
+ "holo-": [
+  {
+   "id": [],
+   "def": "Whole, entire."
+  },
+  {
+   "id": [],
+   "def": "Holographic; hologram."
   }
  ],
  "homo-": [
@@ -3001,6 +4192,7 @@
    "def": "Idea, image."
   }
  ],
+ "idi-": null,
  "il-": [
   {
    "id": [],
@@ -3308,6 +4500,80 @@
    "def": "Intersex: relating to intersex people."
   }
  ],
+ "intra-": [
+  {
+   "id": [
+    "within"
+   ],
+   "def": "Within a group or concept."
+  },
+  {
+   "id": [
+    "inside"
+   ],
+   "def": "Inside or with, in terms of location or position."
+  },
+  {
+   "id": [
+    "during"
+   ],
+   "def": "During, within a time period."
+  },
+  {
+   "id": [
+    "solo"
+   ],
+   "def": "Behaviour of a single individual."
+  },
+  {
+   "id": [
+    "inward"
+   ],
+   "def": "A direction that is inward or into the location indicated by the root word."
+  },
+  {
+   "id": [
+    "internal"
+   ],
+   "def": "Indicating that the root is internal in nature."
+  },
+  {
+   "id": [
+    "betwixt"
+   ],
+   "def": "Between two or more similar entities that are within a larger entity. The root indicates the commonality between the entities."
+  },
+  {
+   "id": [
+    "central"
+   ],
+   "def": "Spatially located in between two points within the region indicated by the root entity."
+  },
+  {
+   "id": [
+    "between"
+   ],
+   "def": "Spatially located in between the root entity and a reference point."
+  },
+  {
+   "id": [
+    "interior"
+   ],
+   "def": "The interior of the region indicated by the root."
+  },
+  {
+   "id": [
+    "part"
+   ],
+   "def": "A part of the root entity."
+  },
+  {
+   "id": [
+    "same"
+   ],
+   "def": "In alignment or synchronous with the root entity."
+  }
+ ],
  "intro-": [
   {
    "id": [],
@@ -3320,6 +4586,92 @@
    "def": "Used for expressing negation; not"
   }
  ],
+ "kilo-": [
+  {
+   "id": [
+    "Q107428"
+   ],
+   "def": "In the International System of Units and other metric systems of units, multiplying the unit to which it is attached by a thousand (1000)."
+  },
+  {
+   "id": [
+    "Q7315478"
+   ],
+   "def": "Synonym of kibi- (“multiplying the unit to which it is attached by 2¹⁰ = 1024”)."
+  }
+ ],
+ "macro-": [
+  {
+   "id": [
+    "large"
+   ],
+   "def": "large"
+  },
+  {
+   "id": [
+    "long"
+   ],
+   "def": "long"
+  },
+  {
+   "id": [
+    "inclusive"
+   ],
+   "def": "inclusive"
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "intensely, extremely, or exceptional"
+  },
+  {
+   "id": [
+    "highlevel"
+   ],
+   "def": "great in scope or scale, to analyse at a high level, or existing in such a frame of reference"
+  },
+  {
+   "id": [
+    "much"
+   ],
+   "def": "large in quantity"
+  }
+ ],
+ "mal-": [
+  {
+   "id": [],
+   "def": "evil"
+  },
+  {
+   "id": [],
+   "def": "unhealthy, harmful"
+  },
+  {
+   "id": [],
+   "def": "unpleasant"
+  },
+  {
+   "id": [],
+   "def": "incorrect"
+  },
+  {
+   "id": [],
+   "def": "incomplete, unfinished"
+  },
+  {
+   "id": [],
+   "def": "poorly, deficiently"
+  },
+  {
+   "id": [],
+   "def": "unintentional, mistaken, accidental"
+  },
+  {
+   "id": [],
+   "def": "not"
+  }
+ ],
  "medico-": [
   {
    "id": [],
@@ -3330,6 +4682,26 @@
   {
    "id": [],
    "def": "prevocalic form of meta-"
+  }
+ ],
+ "metro-": [
+  {
+   "id": [],
+   "def": "metropolitan: of or relating to the city."
+  },
+  {
+   "id": [
+    "Q9612"
+   ],
+   "def": "Uterus; uterine."
+  },
+  {
+   "id": [],
+   "def": "poetry; meter"
+  },
+  {
+   "id": [],
+   "def": "relating to measurements"
   }
  ],
  "micro-": [
@@ -3382,6 +4754,16 @@
     "during"
    ],
    "def": "During, in the middle of doing something."
+  }
+ ],
+ "mini-": [
+  {
+   "id": [],
+   "def": "Smaller version of an item than usual."
+  },
+  {
+   "id": [],
+   "def": "With the hemline well above the knee."
   }
  ],
  "mis-": [
@@ -3443,6 +4825,30 @@
   {
    "id": [],
    "def": "myth"
+  }
+ ],
+ "nega-": [
+  {
+   "id": [],
+   "def": "antithesis; polar opposite."
+  }
+ ],
+ "neo-": [
+  {
+   "id": [],
+   "def": "contemporary"
+  },
+  {
+   "id": [],
+   "def": "Having a structure, similar to that of neopentane, in which each hydrogen atom of a methyl group has been replaced by an alkyl group"
+  },
+  {
+   "id": [],
+   "def": "Being a newly-discovered or -synthesized variant of an existing compound"
+  },
+  {
+   "id": [],
+   "def": "surgically created"
   }
  ],
  "new-": [
@@ -3515,6 +4921,114 @@
    "def": "not quite; almost"
   }
  ],
+ "opistho-": [
+  {
+   "id": [],
+   "def": "in the back, behind, rear, posterior"
+  },
+  {
+   "id": [],
+   "def": "to the back, pointing or bending backwards"
+  }
+ ],
+ "ortho-": [
+  {
+   "id": [
+    "perpendicular"
+   ],
+   "def": "Right angle, perpendicular."
+  },
+  {
+   "id": [
+    "righteous"
+   ],
+   "def": "Proper, righteous, pure."
+  },
+  {
+   "id": [
+    "correcting"
+   ],
+   "def": "To correct or fix."
+  },
+  {
+   "id": [
+    "same"
+   ],
+   "def": "Same, from the same."
+  },
+  {
+   "id": [
+    "normal"
+   ],
+   "def": "Normal, ordinary."
+  },
+  {
+   "id": [
+    "straight"
+   ],
+   "def": "Straight in form."
+  },
+  {
+   "id": [
+    "orthorhombic"
+   ],
+   "def": "Orthorhombic crystal structure."
+  },
+  {
+   "id": [
+    "benzene"
+   ],
+   "def": "In isomeric benzene derivatives, having the two substituents in adjacent (1,2) positions (compare meta- and para-)."
+  },
+  {
+   "id": [
+    "orthosalt"
+   ],
+   "def": "Having an extra proportion of water."
+  },
+  {
+   "id": [
+    "independent"
+   ],
+   "def": "Independent, separate."
+  },
+  {
+   "id": [
+    "original"
+   ],
+   "def": "Original, primary."
+  },
+  {
+   "id": [
+    "columns"
+   ],
+   "def": "Parallel lines or columns."
+  },
+  {
+   "id": [
+    "nuclei"
+   ],
+   "def": "Of any molecule of the form X₂ in which the two nuclei have parallel spin."
+  },
+  {
+   "id": [
+    "orthopaedics"
+   ],
+   "def": "Orthopaedics."
+  },
+  {
+   "id": [
+    "vertical"
+   ],
+   "def": "Vertical or upright in movement."
+  },
+  {
+   "id": [
+    "igneous"
+   ],
+   "def": "Igneous."
+  }
+ ],
  "out-": [
   {
    "id": [],
@@ -3583,6 +5097,164 @@
    "def": "Concerning oxygen"
   }
  ],
+ "para-": [
+  {
+   "id": [],
+   "def": "beside, alongside"
+  },
+  {
+   "id": [],
+   "def": "parallel"
+  },
+  {
+   "id": [],
+   "def": "between"
+  },
+  {
+   "id": [],
+   "def": "around, surrounding"
+  },
+  {
+   "id": [],
+   "def": "covering"
+  },
+  {
+   "id": [],
+   "def": "adjacent, next to"
+  },
+  {
+   "id": [],
+   "def": "near"
+  },
+  {
+   "id": [],
+   "def": "opposite of, on the far side of"
+  },
+  {
+   "id": [],
+   "def": "above, over"
+  },
+  {
+   "id": [],
+   "def": "across, through, throughout"
+  },
+  {
+   "id": [],
+   "def": "beyond"
+  },
+  {
+   "id": [],
+   "def": "abnormal"
+  },
+  {
+   "id": [],
+   "def": "incorrect"
+  },
+  {
+   "id": [],
+   "def": "false"
+  },
+  {
+   "id": [],
+   "def": "resembling"
+  },
+  {
+   "id": [],
+   "def": "unrecognized, unauthorized, or unsanctioned"
+  },
+  {
+   "id": [],
+   "def": "avoiding or avoidant"
+  },
+  {
+   "id": [],
+   "def": "In isomeric benzene derivatives, having the two substituents in opposite (1,4) positions (compare ortho- and meta-)"
+  },
+  {
+   "id": [],
+   "def": "related or pertaining to"
+  },
+  {
+   "id": [],
+   "def": "affecting or concerning lower body"
+  },
+  {
+   "id": [],
+   "def": "Parachute"
+  },
+  {
+   "id": [],
+   "def": "disability sport"
+  }
+ ],
+ "pari-": [
+  {
+   "id": [],
+   "def": "Equal"
+  },
+  {
+   "id": [],
+   "def": "Even"
+  }
+ ],
+ "path-": null,
+ "patho-": [
+  {
+   "id": [],
+   "def": "disease"
+  }
+ ],
+ "per-": [
+  {
+   "id": [
+    "through"
+   ],
+   "def": "In verbs: denoting the sense \"through\", as in perforate."
+  },
+  {
+   "id": [
+    "wholly"
+   ],
+   "def": "In verbs: denoting the sense \"thoroughly\", as in perfect."
+  },
+  {
+   "id": [
+    "destruction"
+   ],
+   "def": "In verbs: denoting the sense \"to destruction\", as in pervert."
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "In adjectives and adverbs: denoting the sense \"extremely\", as in perfervid."
+  },
+  {
+   "id": [
+    "maximum"
+   ],
+   "def": "Forming nouns and adjectives denoting the maximum proportion of one element in a compound, as in peroxide."
+  },
+  {
+   "id": [
+    "four"
+   ],
+   "def": "Added to the name of an element in a polyatomic ion to denote the number of atoms of that element (usually four)."
+  },
+  {
+   "id": [
+    "by"
+   ],
+   "def": "Denoting the sense \"by\" or \"per\", as in perchance or perhaps."
+  }
+ ],
+ "pesti-": null,
+ "phil-": [
+  {
+   "id": [],
+   "def": "fondness for; favor of; respect for."
+  }
+ ],
  "philo-": null,
  "photo-": [
   {
@@ -3592,6 +5264,62 @@
   {
    "id": [],
    "def": "photography"
+  }
+ ],
+ "phylo-": [
+  {
+   "id": [],
+   "def": "tribes, races or phyla"
+  },
+  {
+   "id": [],
+   "def": "genus, species, when referring to living organisms"
+  }
+ ],
+ "plani-": [
+  {
+   "id": [],
+   "def": "flat, level, plane"
+  }
+ ],
+ "polem-": [
+  {
+   "id": [],
+   "def": "War, battle, fight."
+  }
+ ],
+ "poly-": [
+  {
+   "id": [
+    "many"
+   ],
+   "def": "many"
+  },
+  {
+   "id": [
+    "polymer"
+   ],
+   "def": "polymer"
+  },
+  {
+   "id": [
+    "polyamory"
+   ],
+   "def": "polyamory"
+  }
+ ],
+ "post-": [
+  {
+   "id": [
+    "after, temporally"
+   ],
+   "def": "after; later."
+  },
+  {
+   "id": [
+    "behind, physically"
+   ],
+   "def": "behind."
   }
  ],
  "pre-": [
@@ -3659,6 +5387,7 @@
    "def": "in front of"
   }
  ],
+ "prot-": null,
  "psycho-": [
   {
    "id": [],
@@ -3669,6 +5398,24 @@
   {
    "id": [],
    "def": "In words borrowed through Anglo-Norman: involving forward movement or completeness."
+  }
+ ],
+ "radio-": [
+  {
+   "id": [],
+   "def": "radiation, radioactive"
+  },
+  {
+   "id": [],
+   "def": "radio (broadcasting)"
+  },
+  {
+   "id": [],
+   "def": "radius (bone)"
+  },
+  {
+   "id": [],
+   "def": "radius"
   }
  ],
  "re-": [
@@ -3717,18 +5464,30 @@
    "def": "Old-fashioned or old school."
   }
  ],
- "s-": [
+ "semi-": [
   {
-   "id": [],
-   "def": "Subatomic particles with a spin (quantum angular momentum) of 0, predicted by supersymmetry; the bosonic equivalent of known fermions."
+   "id": [
+    "half"
+   ],
+   "def": "half"
   },
   {
-   "id": [],
-   "def": "secondary form"
+   "id": [
+    "partial"
+   ],
+   "def": "partial, incomplete"
   },
   {
+   "id": [
+    "somewhat"
+   ],
+   "def": "somewhat, rather, quasi-"
+  }
+ ],
+ "silvi-": [
+  {
    "id": [],
-   "def": "Super."
+   "def": "Related to forests or woods."
   }
  ],
  "socio-": [
@@ -3800,6 +5559,26 @@
   }
  ],
  "sym-": null,
+ "syn-": [
+  {
+   "id": [],
+   "def": "identical"
+  },
+  {
+   "id": [],
+   "def": "with, together"
+  },
+  {
+   "id": [],
+   "def": "concomitant"
+  }
+ ],
+ "tauto-": [
+  {
+   "id": [],
+   "def": "repetition; sameness"
+  }
+ ],
  "techno-": [
   {
    "id": [],
@@ -3836,6 +5615,22 @@
   {
    "id": [],
    "def": "god; deity"
+  }
+ ],
+ "thermo-": [
+  {
+   "id": [],
+   "def": "Thermal: of, being, or pertaining to heat or temperature."
+  }
+ ],
+ "thorough-": [
+  {
+   "id": [],
+   "def": "through, passing via"
+  },
+  {
+   "id": [],
+   "def": "fully, completely; purely"
   }
  ],
  "toxi-": [
@@ -3882,6 +5677,38 @@
   {
    "id": [],
    "def": "Used in combination with a known element name (e.g. 'tri-silicon', 'tri-lead') to designate an unknown element that would reside three periods lower than the known element on a Mendeleev-type periodic table. See Mendeleev's predicted elements."
+  }
+ ],
+ "twi-": [
+  {
+   "id": [],
+   "def": "two"
+  },
+  {
+   "id": [],
+   "def": "double, both"
+  }
+ ],
+ "ultra-": [
+  {
+   "id": [],
+   "def": "Greater than normal quantity or importance, as in ultrasecret."
+  },
+  {
+   "id": [],
+   "def": "Beyond, on the far side of, as in ultraviolet."
+  },
+  {
+   "id": [],
+   "def": "Beyond, outside of, as in ultraterrestrial."
+  },
+  {
+   "id": [],
+   "def": "Excessively, to an extreme, as in ultramicroscopic."
+  },
+  {
+   "id": [],
+   "def": "Intensely, extremely, or exceptional"
   }
  ],
  "un-": [
@@ -3962,6 +5789,26 @@
    "def": "Used to indicate higher position or direction, literally or figuratively."
   }
  ],
+ "uro-": [
+  {
+   "id": [],
+   "def": "urine; relating to urine and the urinary system."
+  },
+  {
+   "id": [],
+   "def": "Tail."
+  },
+  {
+   "id": [],
+   "def": "urochord (organ) or the Urochordata; having a tail."
+  }
+ ],
+ "wan-": [
+  {
+   "id": [],
+   "def": "Preceding nouns and adjectives with the sense “bad”, “un-”."
+  }
+ ],
  "with-": [
   {
    "id": [],
@@ -3978,6 +5825,16 @@
   {
    "id": [],
    "def": "Prefix meaning \"with\", \"along with\", \"together (with)\"."
+  }
+ ],
+ "yester-": [
+  {
+   "id": [],
+   "def": "Belonging to the day preceding the present; next before the present."
+  },
+  {
+   "id": [],
+   "def": "Of former, earlier, or previous times."
   }
  ]
 }
