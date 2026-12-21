@@ -353,9 +353,13 @@ function dissect(word, pos) {
     } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
     else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
     /* the hand review comes last: it fills a root the sources left blank and replaces one they got wrong */
+    /* a prefix or suffix the sources describe instead of translating ('forms adjectives', 'pre-'), or one that
+       carries the wrong sense in one word */
+    if (p.kind !== 'root' && got.length > 1 && said === p.txt + '-') said = '';
     const mine = got.length > 1 && ((p.kind === 'root' ? REVIEW.fix[word + ':' + p.txt] ?? (p.said === undefined ? REVIEW.fix[p.txt] : undefined) : undefined) ?? (said ? undefined : REVIEW.fill[word + ':' + p.txt] ?? REVIEW.fill[p.txt]));
     if (mine) { said = mine; if (mine.length > 34) throw new Error('Review meaning too long: ' + p.txt + ' ' + mine); return `${p.txt}:${p.kind}:${mine}`; }
-    return `${p.txt}:${p.kind}:${lower(tight(said))}`;
+    const final = lower(tight(said)), swap = p.kind !== 'root' && got.length > 1 ? REVIEW.fix[word + ':' + p.txt] ?? REVIEW.affix[p.kind[0] + ':' + p.txt + '|' + final] : undefined;
+    return `${p.txt}:${p.kind}:${swap || final}`;
   }).join('|');
 }
 /* the sense of a prefix or suffix that fits the word: the one Wiktionary names for this word; for a suffix, the

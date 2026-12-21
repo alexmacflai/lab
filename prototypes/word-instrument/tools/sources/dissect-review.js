@@ -72,10 +72,13 @@ const fill = {
   'regretting': 'feeling sorry', 'remedied': 'put right', 'requited': 'returned', 'resisting': 'holding out', 'rewarded': 'paid back', 'ruli': 'governed',
   'unsensitive': 'not sensitive', 'unserious': 'not serious', 'solicited': 'asked for', 'surpassed': 'outdone', 'tasted': 'sampled', 'unuseful': 'not useful',
   'unvigorous': 'not vigorous', 'unvirtuous': 'not virtuous', 'warrantable': 'able to be justified', 'warrantab': 'able to be justified', 'warranted': 'justified',
-  'ur': 'urine', 'ular': 'relating to', 'ag': 'to, towards', 'icle': 'a small thing', 'acle': 'a thing, a means', 'vag': 'to wander', 'valedict': 'to say farewell', 'van': 'to fade', 'venge': 'to avenge', 'venomo': 'poison', 'vicin': 'near',
+  'ur': 'urine', 'pre': 'before', 're': 'again, back', 'ob': 'against, towards', 'ular': 'relating to', 'ag': 'to, towards', 'icle': 'a small thing', 'acle': 'a thing, a means', 'vag': 'to wander', 'valedict': 'to say farewell', 'van': 'to fade', 'venge': 'to avenge', 'venomo': 'poison', 'vicin': 'near',
   'waulk': 'to thicken cloth', 'whirly': 'spinning', 'workless': 'without work', 'X-': 'unknown'
 };
 const fix = {
+  'hatred:hat': 'to dislike strongly', 'vanish:van': 'to fade', 'vanisher:van': 'to fade', 'vanishing:van': 'to fade',
+  /* prefixes that mean something else in one word */
+  'afloat:a': 'on, in the state of', 'alike:a': 'on, in the state of', 'alikeness:a': 'on, in the state of', 'alive:a': 'on, in the state of', 'aliveness:a': 'on, in the state of', 'aloud:a': 'on, in the state of', 'amiss:a': 'on, in the state of', 'ashamed:a': 'on, in the state of', 'ashamedly:a': 'on, in the state of', 'asleep:a': 'on, in the state of', 'atilt:a': 'on, in the state of', 'agape:a': 'on, in the state of', 'alight:a': 'off, down', 'aghast:a': 'up, on', 'arouse:a': 'up, on', 'arousal:a': 'up, on', 'aspect:a': 'to, towards', 'avert:a': 'away', 'avertable:a': 'away', 'avertible:a': 'away', 'prognathic:pro': 'forward', 'prognathism:pro': 'forward', 'prognathous:pro': 'forward',
   /* shared roots that still read differently word by word */
   'critic': 'one who judges', 'agon': 'a contest, a struggle', 'alumin': 'the metal aluminium', 'arch': 'a curve, to rule', 'arched:arch': 'a curve', 'archly:arch': 'playfully knowing',
   'archness:arch': 'playfully knowing', 'monarchist:arch': 'to rule', 'art': 'skill, creative work', 'metr': 'measure', 'ton': 'tone, pitch', 'wanton:ton': 'wanton', 'box': 'a container',
@@ -340,6 +343,52 @@ const fix = {
 }
 ;
 /* words whose pieces are written out in full, as 'text:kind:meaning'; an empty list keeps the word whole */
+/* prefixes and suffixes whose meaning the sources gave as a description; keyed 'p:' or 's:', the piece and the meaning to replace */
+const affix = {
+  's:atory|forms adjectives of, relating to': 'relating to',
+  's:atory|forms nouns': 'a place for',
+  's:et|forms diminutives': 'a small one',
+  's:y|endearing and diminutive suffix': 'a small or dear one',
+  's:cast|forming words': 'to send out',
+  's:ator|forms agent': 'one who does',
+  's:ware|forms nouns': 'goods of a kind',
+  's:ium|forms the': 'a chemical element',
+  's:osity|forming nouns': 'the quality of being',
+  's:es|forms the': 'a plural ending',
+  's:ferous|forms adjectives': 'bearing',
+  's:id|forming nouns': 'a member of a family',
+  's:mate|forms nouns': 'a companion',
+  's:craft|A vehicle of a particular type': 'a vehicle',
+  's:in|A neutral chemical compound': 'a chemical compound',
+  's:kin|forming diminutives of nouns': 'a small one',
+  's:ule|diminutive suffix': 'a small one',
+  's:acious|forms adjectives': 'full of, having',
+  's:est|forms the': 'most',
+  's:ably|forms adverbs': 'in a way that can be',
+  's:ish|verb suffix': 'to make, to become',
+  's:ate|verb suffix': 'to make, to do',
+  's:ate|suffix used': 'a salt or ester',
+  's:an|person': 'one who belongs to',
+  's:side|forms nouns': 'the land by',
+  's:end|patients or recipients of actions': 'one to be acted on',
+  's:er|person or thing which does': 'one who, that which',
+  's:mer|parts of a molecule': 'a part, a unit',
+  's:ist|person following a profession': 'one who practises',
+  's:red|A suffix forming nouns': 'a state, a condition',
+  's:and|A suffix forming nouns': 'one to be acted on',
+  's:ress|forms feminine agent nouns': 'a female',
+  's:ic|adjective': 'relating to',
+  's:yer|agent suffix': 'one who',
+  's:phone|forming nouns': 'a sound, an instrument',
+  's:ee|forming passive agent nouns': 'one who receives the action',
+  's:y|noun suffix': 'a state, a thing',
+  's:er|agent suffix': 'one who, that which',
+  's:ton|place-name suffix': 'a town',
+  's:ia|used in forming plurals': 'a place, a condition',
+  's:ie|person associated': 'one connected with',
+  's:metry|forming nouns': 'measuring',
+  'p:after|with contrary, subordinate': 'after, behind'
+};
 const split = {
   /* wrong splits */
   'island': ['is:root:island, in Old English', 'land:root:ground, country'], 'islander': ['is:root:island, in Old English', 'land:root:ground, country', 'er:suffix:one who, that which'],
@@ -351,6 +400,8 @@ const split = {
   'wantonly': ['wanton:root:playful, reckless', 'ly:suffix:in this way'], 'wantonness': ['wanton:root:playful, reckless', 'ness:suffix:the state of being'],
   'hilarity': ['hilar:root:cheerful', 'ity:suffix:the quality of being'], 'nephritic': ['nephr:root:kidney', 'itic:suffix:of inflammation'], 'uretic': ['ur:root:urine', 'etic:suffix:relating to'],
   /* words that were left whole */
+  'acquit': ['ac:prefix:to, towards', 'quit:root:to settle, to free'], 'acquittal': ['ac:prefix:to, towards', 'quitt:root:to settle, to free', 'al:suffix:the act of'], 'acquittance': ['ac:prefix:to, towards', 'quitt:root:to settle, to free', 'ance:suffix:the state or act of'],
+  'afford': ['afford:root:to be able to pay'], 'affordable': ['afford:root:to be able to pay', 'able:suffix:able to be'], 'dinner': [], 'dilemma': ['di:prefix:two', 'lemma:root:an assumption'],
   'contemplate': ['con:prefix:together, with', 'templ:root:a place to observe', 'ate:suffix:to make, to do'], 'curious': ['cur:root:care', 'ious:suffix:full of, having'], 'spectacle': ['spect:root:to look', 'acle:suffix:a thing, a means'],
 };
 /* words the English and Latin rules must leave whole */
@@ -360,4 +411,4 @@ const roots = {
 'templ':'temple','spect spic':'to look','cap capt cip':'to take','fid':'to trust','grav':'heavy','luc lum':'light','man':'to stay','ped':'foot','popul pub':'people','grat':'pleasing','gener gen':'birth, kind','ann enn':'year','aud':'to hear','ambul':'to walk','brev':'short','cad cid cas':'to fall','cant':'to sing','capit':'head','carn':'flesh','cult':'to tend','dent':'tooth','don dat':'to give','dur':'to last, hard','equ':'equal','err':'to wander','flor':'flower','frag':'to break','jud':'to judge','jur jus':'law, right','labor':'work','later':'side','leg':'law','lev':'to raise, light','liber lib':'free','lingu':'tongue','liter':'letter','loc':'place','loqu locut':'to speak','magn':'great','mar':'sea','mater matern':'mother','medi':'middle','memor':'to remember','ment':'mind','mort':'death','mult':'many','nat':'to be born','nav':'ship','nov':'new','numer':'number','oper':'work','ordin':'order','pac':'peace','pat pass':'to suffer','patr':'father','pet':'to seek','plen plet':'full','popul':'people','preci pret':'price, value','prim':'first','priv':'apart, own','prob':'to test, to prove','punct':'point','radic':'root','rap rapt':'to seize','reg rig':'to rule','rid ris':'to laugh','rog':'to ask','rot':'wheel','sal':'salt','san':'healthy','sci':'to know','sec':'to cut','sed':'to sit','sen':'old','sol':'alone, sun','son':'sound','spir':'to breathe','stat':'to stand','string':'to draw tight','stud':'to be eager','tact tang':'to touch','temp':'time','term':'end','terr':'earth','tex text':'to weave','tim':'fear','trem':'to shake','urb':'city','vac':'empty','val':'to be strong','var':'to change','ver':'true','verb':'word','vi via':'way','vig':'to be lively','vir':'man','vit':'life','vol':'to wish','vor':'to eat',
 'anthrop':'human being','auto':'self','bio':'life','chron':'time','cosm':'order, world','dem':'people','derm':'skin','dox':'opinion','dyn':'power','gram graph':'to write','hydr':'water','mania':'madness','morph':'shape','neur':'nerve','path':'to feel','phil':'to love','phon':'sound','phot':'light','phys':'nature','psych':'mind','scop':'to see','techn':'skill','therm':'heat','zo':'animal','theo':'god','geo':'earth','log':'word, study','nom':'law','astr':'star','cyt':'cell','gastr':'stomach','hem':'blood','paed':'child'
 };
-module.exports = { fill, fix, split, veto, roots };
+module.exports = { fill, fix, affix, split, veto, roots };
