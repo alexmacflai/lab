@@ -1,0 +1,3983 @@
+{
+ "-ability": [
+  {
+   "id": [],
+   "def": "Forms a noun from a verb or an adjective by changing from -able; ability, inclination or suitability for a specified function or condition."
+  }
+ ],
+ "-able": [
+  {
+   "id": [],
+   "def": "Able to be done; fit to be done."
+  },
+  {
+   "id": [],
+   "def": "Relevant to or suitable to, in accordance with."
+  },
+  {
+   "id": [],
+   "def": "Giving, or inclined to."
+  },
+  {
+   "id": [],
+   "def": "Inviting or encouraging a specified behavior."
+  },
+  {
+   "id": [],
+   "def": "Subject to."
+  },
+  {
+   "id": [],
+   "def": "Due to be."
+  }
+ ],
+ "-aceous": [
+  {
+   "id": [],
+   "def": "Of, relating to, resembling or containing the thing suffixed"
+  },
+  {
+   "id": [],
+   "def": "Belonging to a taxonomic family or other group"
+  }
+ ],
+ "-acy": [
+  {
+   "id": [],
+   "def": "Denoting quality, state, condition."
+  }
+ ],
+ "-age": [
+  {
+   "id": [],
+   "def": "Forming nouns with the sense of appurtenance or collection."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns indicating an action, process, or result."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns of a relationship or state."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns indicating a place."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns indicating a charge, fee, or toll."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns indicating a rate."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns of a unit of measure."
+  }
+ ],
+ "-al": [
+  {
+   "id": [],
+   "def": "Of or pertaining to. Adjectival suffix appended to various words, often nouns, to produce an adjective form. Often added to words of Latin origin, but used with other words also."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns, especially of verbal action."
+  },
+  {
+   "id": [],
+   "def": "Forms the names of aldehydes."
+  }
+ ],
+ "-ality": [
+  {
+   "id": [],
+   "def": "Used to form nouns, denoting a quality or condition, from adjectives ending in -al (which is not duplicated (see -ity))."
+  }
+ ],
+ "-ally": null,
+ "-an": [
+  {
+   "id": [
+    "pertaining to"
+   ],
+   "def": "Of or pertaining to; an adjectival suffix appended to various words, often nouns, to make an adjective form. (Often added to words of Latin origin, but also used with words of other origins. When a word ends in a, -n is used instead.)"
+  },
+  {
+   "id": [],
+   "def": "One from, belonging to, relating to, or like."
+  },
+  {
+   "id": [
+    "occupation"
+   ],
+   "def": "Appended to nouns to form an occupation. (When males with a profession are distinguished from females, males are -an, females -(i)enne.)"
+  },
+  {
+   "id": [
+    "polysaccharide suffix"
+   ],
+   "def": "Appended to words indicating sugars to form a polysaccharide."
+  }
+ ],
+ "-ance": [
+  {
+   "id": [],
+   "def": "Added to an adjective or verb to form a noun indicating a state or condition, such as result or capacity, associated with the verb."
+  },
+  {
+   "id": [],
+   "def": "Added to a verb to form a noun indicating a process or action."
+  }
+ ],
+ "-ancy": [
+  {
+   "id": [],
+   "def": "Added to verbs and adjectives to form nouns conveying a condition or quality associated with the verb."
+  }
+ ],
+ "-ant": [
+  {
+   "id": [],
+   "def": "The agent noun derived from verb."
+  },
+  {
+   "id": [],
+   "def": "An adjective corresponding to a noun in -ance, having the sense of \"exhibiting (the condition or process described by the noun)\"."
+  },
+  {
+   "id": [],
+   "def": "An adjective derived from a verb, having the senses of: (a) \"doing (the verbal action)\", and/or (b) \"prone/tending to do (the verbal action)\"."
+  }
+ ],
+ "-ar": [
+  {
+   "id": [
+    "adjective"
+   ],
+   "def": "Of, near, or pertaining to; adjective suffix appended to various words, often nouns, to make an adjective form. Often added to words of Latin origin, but used with other words also."
+  },
+  {
+   "id": [
+    "occupation"
+   ],
+   "def": "Ending of some nouns denoting occupations, chiefly inherited from Middle English nouns borrowed from Old French or Medieval Latin."
+  },
+  {
+   "id": [],
+   "def": "Ending of some agent nouns inherited from Middle English."
+  },
+  {
+   "id": [
+    "astronomy"
+   ],
+   "def": "Used to form names of star types."
+  }
+ ],
+ "-ard": [
+  {
+   "id": [],
+   "def": "Someone who is in a specified condition (“pejorative agent suffix”)."
+  }
+ ],
+ "-arian": [
+  {
+   "id": [],
+   "def": "A believer in something."
+  },
+  {
+   "id": [],
+   "def": "An advocate of something."
+  },
+  {
+   "id": [],
+   "def": "A native or inhabitant of somewhere."
+  },
+  {
+   "id": [],
+   "def": "Used to form an adjective meaning \"of or pertaining to\" from nouns ending in -arium."
+  }
+ ],
+ "-ary": [
+  {
+   "id": [],
+   "def": "Of or pertaining to. Adjectival suffix appended to various words, often nouns, to produce an adjective form. Often added to words of Latin origin, but used with other words also."
+  },
+  {
+   "id": [],
+   "def": "Ending of some substantives borrowed or inherited from Latin and French."
+  },
+  {
+   "id": [],
+   "def": "Having the specified arity."
+  }
+ ],
+ "-ate": [
+  {
+   "id": [],
+   "def": "forms adjectives with meaning \"having the specified thing\""
+  },
+  {
+   "id": [],
+   "def": "forms adjectives with meaning \"characterized by the specified thing\""
+  },
+  {
+   "id": [],
+   "def": "forms adjectives with meaning \"resembling the specified thing\""
+  },
+  {
+   "id": [],
+   "def": "ending of Latin- (ending in -ātus) and French-borrowed (ending in -é) participial adjectives"
+  },
+  {
+   "id": [],
+   "def": "derives or adapts verbs (mostly) from Latin stems"
+  },
+  {
+   "id": [],
+   "def": "forms nouns meaning \"person or thing that is either the object of a performed transitive verb or the subject of an intransitive one\""
+  },
+  {
+   "id": [],
+   "def": "forms nouns meaning \"specimen of a corresponding taxon ending in -ata\""
+  },
+  {
+   "id": [],
+   "def": "forms derivatives of specified elements or compounds; especially salts or esters of an acid whose name ends in -ic"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting a rank or office"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting the concrete charge, context of a rank or office"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting a group of officials associated with a rank or office"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting a social or political system ruled by people or someone of a certain rank or office"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting a state (government) ruled by people or someone of a certain rank or office"
+  },
+  {
+   "id": [],
+   "def": "forms nouns denoting a state associated with one's social situation"
+  }
+ ],
+ "-atic": null,
+ "-ation": [
+  {
+   "id": [],
+   "def": "An action or process."
+  },
+  {
+   "id": [],
+   "def": "The result of an action or process."
+  },
+  {
+   "id": [],
+   "def": "A state or quality."
+  }
+ ],
+ "-ative": [
+  {
+   "id": [],
+   "def": "of, related to, or associated with the thing specified"
+  }
+ ],
+ "-ator": [
+  {
+   "id": [],
+   "def": "Used to form agent nouns, usually from verbs that have the ending -ate."
+  }
+ ],
+ "-atory": [
+  {
+   "id": [],
+   "def": "Forms adjectives of, relating to, or connected with the thing specified"
+  },
+  {
+   "id": [],
+   "def": "Forms nouns that represent things or places where a specified activity takes place"
+  }
+ ],
+ "-by": [
+  {
+   "id": [],
+   "def": "Habitation."
+  }
+ ],
+ "-cracy": [
+  {
+   "id": [],
+   "def": "rule (in the sense of governing)."
+  }
+ ],
+ "-craft": [
+  {
+   "id": [
+    "skill"
+   ],
+   "def": "A skill of a particular kind."
+  },
+  {
+   "id": [
+    "vehicle"
+   ],
+   "def": "A vehicle of a particular type."
+  },
+  {
+   "id": [
+    "Minecraft"
+   ],
+   "def": "A Minecraft mod or server with a particular theme."
+  }
+ ],
+ "-crat": [
+  {
+   "id": [],
+   "def": "A participant in a specified form of government."
+  },
+  {
+   "id": [],
+   "def": "An advocate of a specified form of government."
+  }
+ ],
+ "-cy": [
+  {
+   "id": [],
+   "def": "Used to form nouns of state, condition or quality."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns of rank or office."
+  }
+ ],
+ "-dom": [
+  {
+   "id": [],
+   "def": "Forms nouns denoting the condition or state of the root word."
+  },
+  {
+   "id": [],
+   "def": "Forms nouns denoting the domain or jurisdiction of the root word."
+  },
+  {
+   "id": [],
+   "def": "Forms nouns — usually nonce words — denoting the set of all examples of the suffixed word."
+  },
+  {
+   "id": [],
+   "def": "Forms nouns denoting the fandom of the suffixed word."
+  },
+  {
+   "id": [],
+   "def": "Forms uncountable nouns denoting a type of domination."
+  },
+  {
+   "id": [],
+   "def": "Forms countable nouns denoting a type of dominator."
+  }
+ ],
+ "-ed": [
+  {
+   "id": [
+    "past tense"
+   ],
+   "def": "Used to form past tenses of (regular) verbs. In linguistics, it is used for the base form of any past form. See -t for a variant."
+  },
+  {
+   "id": [
+    "past participle"
+   ],
+   "def": "Used to form past participles of (regular) verbs. See -en and -t for variants."
+  },
+  {
+   "id": [
+    "having"
+   ],
+   "def": "Used to form possessional adjectives from nouns, in the sense of having the object represented by the noun."
+  },
+  {
+   "id": [
+    "having-compound"
+   ],
+   "def": "As an extension of the above, used to form possessional adjectives from adjective-noun pairs."
+  }
+ ],
+ "-ee": [
+  {
+   "id": [],
+   "def": "Added to transitive verbs to form words meaning a person or thing that is the object of that verb (i.e., to whom or to which an action is done)."
+  },
+  {
+   "id": [],
+   "def": "Added to intransitive verbs to form words meaning a person or thing that is the subject of that verb (that is, who or that does an action)."
+  },
+  {
+   "id": [],
+   "def": "Used to form words meaning a person who is the other party to a contract or other transaction involving a person described by the corresponding word ending in -or."
+  },
+  {
+   "id": [],
+   "def": "Used to form words meaning a person who has undergone a particular medical procedure."
+  },
+  {
+   "id": [],
+   "def": "Irregularly added to nouns to mean a person somehow associated with the object denoted by the noun."
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Used to form diminutives."
+  },
+  {
+   "id": [],
+   "def": "Used in mimicking English as stereotypically spoken by the Chinese."
+  }
+ ],
+ "-eer": [
+  {
+   "id": [],
+   "def": "Used to form an occupational noun denoting someone associated with, concerned with, or engaged in a specified activity."
+  }
+ ],
+ "-en": [
+  {
+   "id": [],
+   "def": "Denotes the past participle form when attached to a verb."
+  },
+  {
+   "id": [],
+   "def": "Denotes a quasi-past participle or participle-like adjective when attached to a noun or verb."
+  },
+  {
+   "id": [],
+   "def": "Used to denote the plural form of a small number of English nouns, the majority of whose etymologies go back to the n-stem (i.e. weak noun) declension of Germanic languages."
+  },
+  {
+   "id": [],
+   "def": "Used to form the plural of nouns."
+  },
+  {
+   "id": [],
+   "def": "When attached to certain adjectives, it forms a transitive verb whose meaning is, to make (adjective). Usually, the verb is ergative, sometimes not. The same construction could also be done to certain (fewer) nouns, as, strengthen, in which case the verb means roughly, \"to give (noun) to\", or \"to become like (noun)\"."
+  },
+  {
+   "id": [
+    "resembling"
+   ],
+   "def": "Pertaining to, having the qualities of, resembling, or like."
+  },
+  {
+   "id": [
+    "made of"
+   ],
+   "def": "When attached to certain nouns that are the names of a material, it forms an adjective whose meaning is, made of (noun)."
+  },
+  {
+   "id": [],
+   "def": "Used to form the diminutives of certain nouns."
+  },
+  {
+   "id": [],
+   "def": "Denotes a female form of a few nouns."
+  },
+  {
+   "id": [],
+   "def": "Indicates the presence of a carbon-carbon double bond."
+  }
+ ],
+ "-ence": [
+  {
+   "id": [],
+   "def": "Same as -ance; having the state or condition of."
+  }
+ ],
+ "-ency": [
+  {
+   "id": [],
+   "def": "Forming abstract nouns denoting conditions, qualities, or states."
+  }
+ ],
+ "-end": [
+  {
+   "id": [
+    "a patient"
+   ],
+   "def": "Forming nouns denoting patients or recipients of actions."
+  }
+ ],
+ "-ent": [
+  {
+   "id": [],
+   "def": "Causing, doing, or promoting a certain action."
+  },
+  {
+   "id": [],
+   "def": "One that causes, does, or promotes a certain action."
+  }
+ ],
+ "-er": [
+  {
+   "id": [
+    "agent noun"
+   ],
+   "def": "A person or thing that does an action indicated by the root verb; used to form an agent noun."
+  },
+  {
+   "id": [
+    "patient"
+   ],
+   "def": "A person or thing to which the root verb is done or can be done satisfactorily."
+  },
+  {
+   "id": [
+    "occupation"
+   ],
+   "def": "A person whose occupation is the root noun; (more broadly, occasionally with adjectives) a person characterized by the root."
+  },
+  {
+   "id": [
+    "measurement"
+   ],
+   "def": "A person or thing to which a certain number or measurement applies."
+  },
+  {
+   "id": [
+    "entertainment"
+   ],
+   "def": "Used to form nouns shorter than more formal synonyms."
+  },
+  {
+   "id": [
+    "ideology"
+   ],
+   "def": "A person who is associated with, or supports a particular theory, doctrine, or political movement."
+  },
+  {
+   "id": [
+    "relational"
+   ],
+   "def": "A thing that is related in some way to the root, such as by location or purpose."
+  },
+  {
+   "id": [
+    "correspondent"
+   ],
+   "def": "Indicates a correspondence or coincidence between the action or condition indicated by the root and the noun being described."
+  },
+  {
+   "id": [
+    "inhabitant"
+   ],
+   "def": "Suffix denoting a resident or inhabitant of (the place denoted by the proper noun); used to form a demonym."
+  },
+  {
+   "id": [],
+   "def": "Suffix denoting residency in or around a place, district, area, or region."
+  },
+  {
+   "id": [
+    "comparative"
+   ],
+   "def": "More; used to form the comparative."
+  },
+  {
+   "id": [],
+   "def": "More; used to form the comparative."
+  },
+  {
+   "id": [
+    "frequentative"
+   ],
+   "def": "Frequently; used to form frequentative verbs."
+  },
+  {
+   "id": [
+    "action noun"
+   ],
+   "def": "Instance of (the verbal action); used to form nouns from verbs."
+  },
+  {
+   "id": [],
+   "def": "Used to form diminutives."
+  },
+  {
+   "id": [],
+   "def": "Used to form slang or colloquial equivalents of words."
+  },
+  {
+   "id": [],
+   "def": "A suffix creating adjectives from verbs, indicating aptitude, proneness, or tendency toward a specified action"
+  },
+  {
+   "id": [],
+   "def": "Junior, child, younger person. (Attached to a name, usually one syllable of the given name.)"
+  }
+ ],
+ "-ery": [
+  {
+   "id": [],
+   "def": "Added to occupational etc. nouns to form other nouns meaning the \"art, craft, or practice of.\""
+  },
+  {
+   "id": [],
+   "def": "Added to verbs to form nouns meaning \"place of\" (an art, craft, or practice)."
+  },
+  {
+   "id": [],
+   "def": "Added to nouns to form other nouns meaning \"a class, group, or collection of.\""
+  },
+  {
+   "id": [],
+   "def": "Added to nouns to form other nouns meaning \"behavior characteristic of.\""
+  },
+  {
+   "id": [
+    "adjectival"
+   ],
+   "def": "Forming adjectives."
+  }
+ ],
+ "-es": [
+  {
+   "id": [],
+   "def": "ch, when pronounced as /tʃ/: glitch→glitches (but psych→psychs)"
+  },
+  {
+   "id": [],
+   "def": "j: hajj→hajjes (j is only final in loan words raj, hajj)"
+  },
+  {
+   "id": [],
+   "def": "s: bus→buses, Jones → Joneses; yes → yeses."
+  },
+  {
+   "id": [],
+   "def": "x: box→boxes"
+  },
+  {
+   "id": [],
+   "def": "z: buzz → buzzes, waltz → waltzes"
+  },
+  {
+   "id": [],
+   "def": "sh: ash→ashes"
+  },
+  {
+   "id": [],
+   "def": "Used to form the regular plural of nouns that end in a consonant (or qu) + y"
+  },
+  {
+   "id": [],
+   "def": "Used to form the plural of some nouns that end in a consonant + o"
+  },
+  {
+   "id": [],
+   "def": "Used to form the regular plural of nouns that end in /sp/, /st/, /sk/"
+  },
+  {
+   "id": [],
+   "def": "that end in (t)ch pronounced as /tʃ/: impeach→impeaches (but psych→psychs)"
+  },
+  {
+   "id": [],
+   "def": "that end in (s)s: miss → misses, yes → yesses; bus → buses; buss → busses"
+  },
+  {
+   "id": [],
+   "def": "that end in x: tax → taxes"
+  },
+  {
+   "id": [],
+   "def": "that end in (z)z: fizz→fizzes"
+  },
+  {
+   "id": [],
+   "def": "that end in consonant + o in some cases: go→goes (but radio→radios)"
+  },
+  {
+   "id": [],
+   "def": "that end in sh: wish→wishes"
+  },
+  {
+   "id": [],
+   "def": "that end in consonant (or qu) + y: cry→cries (but buy→buys)"
+  }
+ ],
+ "-ess": [
+  {
+   "id": [
+    "female"
+   ],
+   "def": "Used to form female equivalents."
+  },
+  {
+   "id": [
+    "wife"
+   ],
+   "def": "The wife of."
+  },
+  {
+   "id": [
+    "abstract noun"
+   ],
+   "def": "Used to form nouns from adjectives."
+  },
+  {
+   "id": [],
+   "def": "Used to form proper nouns from nouns."
+  }
+ ],
+ "-est": [
+  {
+   "id": [
+    "most"
+   ],
+   "def": "Used to form the superlative of adjectives and adverbs."
+  },
+  {
+   "id": [
+    "2ndPersonSingularInflectionalSuffix"
+   ],
+   "def": "Used to form the second-person singular present tense and past tense of verbs. (if thou is the subject; not used with you)"
+  }
+ ],
+ "-et": [
+  {
+   "id": [],
+   "def": "Used to form diminutives, loosely construed."
+  },
+  {
+   "id": [],
+   "def": "Used to augment verbs, largely monosyllabic, to form verbs with a frequentative or imitative force."
+  }
+ ],
+ "-etic": [
+  {
+   "id": [],
+   "def": "Used to form adjectives, meaning \"pertaining to\", derived from nouns, most of which end in -esis and -esy."
+  }
+ ],
+ "-ette": [
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Used to form nouns meaning a smaller form of something."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns meaning or implying the female equivalent of."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns meaning an imitation or substitute of something."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns with a Polari context or an association with gay subculture."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns and adjectives signifying a person, especially a woman, with the specified hair color."
+  }
+ ],
+ "-ety": [
+  {
+   "id": [],
+   "def": "Often with frequentative force."
+  },
+  {
+   "id": [],
+   "def": "Also seen in other fanciful compounds."
+  },
+  {
+   "id": [],
+   "def": "Used to indicate qualities or states."
+  }
+ ],
+ "-ey": null,
+ "-ferous": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, with the sense “bearing an entity or entities as specified by the noun”."
+  },
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, with the sense “producing a material as specified by the noun”."
+  },
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, with the sense “containing a material as specified by the noun”."
+  }
+ ],
+ "-free": [
+  {
+   "id": [],
+   "def": "Free from; devoid of; without."
+  }
+ ],
+ "-ful": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, with the sense of being full of, tending to, or thoroughly possessing the quality expressed by the noun."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns from nouns meaning “as much as can be held by what is denoted by the noun”."
+  }
+ ],
+ "-fy": null,
+ "-hood": [
+  {
+   "id": [],
+   "def": "A substantive suffix denoting a condition or state of being."
+  },
+  {
+   "id": [],
+   "def": "A substantive suffix denoting a group sharing a specified condition or state."
+  }
+ ],
+ "-i-": [
+  {
+   "id": [],
+   "def": "A vowel inserted interconsonantally between morphemes of Latinate origin in order to ease pronunciation (an anaptyxis, a linking vowel)."
+  },
+  {
+   "id": [],
+   "def": "A monoclonal antibody derived from a non-human primate source."
+  },
+  {
+   "id": [],
+   "def": "A spelling variant of a word-final -y vowel when followed by a suffix that does not begin with an i, for example -ied, -ier, -iest."
+  },
+  {
+   "id": [],
+   "def": "In compound words, a spelling variant of a final or suffixed -y vowel in the first word."
+  }
+ ],
+ "-ia": [
+  {
+   "id": [
+    "place"
+   ],
+   "def": "Used in forming placenames, especially of countries."
+  },
+  {
+   "id": [
+    "disease"
+   ],
+   "def": "Used in forming names of diseases."
+  },
+  {
+   "id": [
+    "flower"
+   ],
+   "def": "Used in forming names of flowers."
+  },
+  {
+   "id": [
+    "collection"
+   ],
+   "def": "Used in forming names of collections of things."
+  },
+  {
+   "id": [
+    "plural"
+   ],
+   "def": "Used in forming plurals of nouns in -ium and -ion."
+  },
+  {
+   "id": [
+    "female given name"
+   ],
+   "def": "Used in forming female given names."
+  }
+ ],
+ "-ial": [
+  {
+   "id": [],
+   "def": "Forms a noun from a verb ending in -y."
+  }
+ ],
+ "-ian": [
+  {
+   "id": [],
+   "def": "From, related to, or like."
+  },
+  {
+   "id": [],
+   "def": "One from, belonging to, relating to, or like."
+  },
+  {
+   "id": [],
+   "def": "Having a certain profession."
+  },
+  {
+   "id": [],
+   "def": "A romanization of the Armenian surname suffix -յան (-yan)."
+  }
+ ],
+ "-ibility": null,
+ "-ible": [
+  {
+   "id": [],
+   "def": "An adjective suffix, now usually in a passive sense; forms adjectives meaning \"able to be\", \"relevant or suitable to, in accordance with\", or expressing capacity or worthiness in a passive sense."
+  },
+  {
+   "id": [],
+   "def": "a tool or instrument"
+  },
+  {
+   "id": [],
+   "def": "a place or location"
+  }
+ ],
+ "-ic": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns with the meaning “of or pertaining to”."
+  },
+  {
+   "id": [],
+   "def": "Used to denote certain chemical compounds in which a specified chemical element has a greater oxidation number than in the equivalent compound whose name ends in the suffix -ous. For example sulphuric acid (H₂SO₄) has more oxygen atoms per molecule than sulphurous acid (H₂SO₃)."
+  }
+ ],
+ "-ical": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns with the meaning \"of or pertaining to\"; adjectival suffix appended to various words, often nouns, to make an adjective form. Often added to words of Greek or Latin origin, but used with other words also."
+  }
+ ],
+ "-ication": null,
+ "-ician": [
+  {
+   "id": [],
+   "def": "forming nouns denoting occupations"
+  },
+  {
+   "id": [],
+   "def": "A person who studies or is an expert in the related -ics."
+  }
+ ],
+ "-icity": [
+  {
+   "id": [],
+   "def": "Used to form nouns, denoting a quality or condition, from adjectives, especially ones ending in -ic (in which case \"ic\" is not duplicated (see -ity))."
+  }
+ ],
+ "-ics": [
+  {
+   "id": [],
+   "def": "Forms nouns referring to fields of knowledge or practice."
+  },
+  {
+   "id": [],
+   "def": "Forms nouns referring to activities."
+  }
+ ],
+ "-ification": [
+  {
+   "id": [],
+   "def": "Forms nouns denoting the act or process whereby a subject becomes something else."
+  }
+ ],
+ "-ify": [
+  {
+   "id": [],
+   "def": "Forms transitive verbs meaning \"to make\" from adjectives and nouns."
+  },
+  {
+   "id": [],
+   "def": "Forms intransitive verbs meaning \"to become\" from adjectives and nouns."
+  }
+ ],
+ "-ine": [
+  {
+   "id": [],
+   "def": "Of or pertaining to."
+  },
+  {
+   "id": [],
+   "def": "Used to form demonyms."
+  },
+  {
+   "id": [
+    "chemistry"
+   ],
+   "def": "Used to form names of chemical substances, especially basic (alkaline) substances, alkaloidal substances, or halogen elements."
+  },
+  {
+   "id": [
+    "anthropology"
+   ],
+   "def": "used to form vernacular nouns and adjectives relating to hominoid genera"
+  },
+  {
+   "id": [],
+   "def": "Commercial materials."
+  },
+  {
+   "id": [],
+   "def": "Used to form feminine nouns."
+  },
+  {
+   "id": [],
+   "def": "Used to form female given names or names of titles."
+  },
+  {
+   "id": [],
+   "def": "Found in the plural forms of a small number of English words. Not productive."
+  },
+  {
+   "id": [
+    "zoology"
+   ],
+   "def": "used to form vernacular nouns and adjectives relating to animal taxonomic subfamilies"
+  }
+ ],
+ "-ing": [
+  {
+   "id": [
+    "noun"
+   ],
+   "def": "As true nouns."
+  },
+  {
+   "id": [
+    "noun",
+    "gerund"
+   ],
+   "def": "As gerunds."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns denoting materials or systems of objects which are used or employed in an action, or considered collectively."
+  },
+  {
+   "id": [
+    "present participle"
+   ],
+   "def": "Used to form present participles of verbs."
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Forming derivative nouns (originally masculine), with the sense ‘son of, belonging to’, as in placenames, patronymics or diminutives; -ite."
+  },
+  {
+   "id": [],
+   "def": "Forming nouns having a specified quality, characteristic, or nature; of the kind of"
+  }
+ ],
+ "-ion": [
+  {
+   "id": [],
+   "def": "An action or process, or the result of an action or process."
+  },
+  {
+   "id": [],
+   "def": "A state or condition."
+  },
+  {
+   "id": [
+    "craniometry"
+   ],
+   "def": "An anthropometric reference point."
+  },
+  {
+   "id": [
+    "craniometry"
+   ],
+   "def": "Especially craniometric points"
+  },
+  {
+   "id": [],
+   "def": "Together with apo- and peri-, forms names of specific apoapsides and periapsides."
+  }
+ ],
+ "-ious": null,
+ "-isation": [
+  {
+   "id": [],
+   "def": "UK standard spelling of -ization."
+  }
+ ],
+ "-ise": [
+  {
+   "id": [],
+   "def": "Suffix used in loanwords from French to form abstract nouns of quality or function."
+  }
+ ],
+ "-ish": [
+  {
+   "id": [],
+   "def": "Typical of, similar to, being like."
+  },
+  {
+   "id": [],
+   "def": "Somewhat, rather."
+  },
+  {
+   "id": [],
+   "def": "About, approximately."
+  },
+  {
+   "id": [
+    "nationality"
+   ],
+   "def": "Of, belonging, or relating to (a nationality, place, language or similar association with something)."
+  },
+  {
+   "id": [],
+   "def": "An ending found on some verbs; see usage notes."
+  }
+ ],
+ "-ism": [
+  {
+   "id": [],
+   "def": "Used to form nouns of action, process, or result based on the accompanying verb ending in -ise or -ize."
+  },
+  {
+   "id": [],
+   "def": "Used to form the name of a school of thought, system, or theory based on the name of its subject or object or alternatively on the name of its founder (When de-capitalized, these overlap with the generic \"doctrines\" sense below, e.g. Liberalism vs. liberalism.)"
+  },
+  {
+   "id": [
+    "tendency"
+   ],
+   "def": "Used to form names of a tendency of action, behaviour, condition, opinion, or state belonging to a class or group of persons, or the result of a doctrine, ideology, or principle or lack thereof."
+  },
+  {
+   "id": [],
+   "def": "Used to form countable nouns indicating a peculiarity or characteristic of language"
+  },
+  {
+   "id": [],
+   "def": "Used to form names of ideologies expressing belief in the superiority of a certain class within the concept expressed by the root word, or a pattern of behavior or a social norm that benefits members of the group indicated by the root word. (Based on a late 20th-century narrowing of the \"terms for a doctrine\" sense.)"
+  },
+  {
+   "id": [],
+   "def": "Used to form names of conditions (syndromes, diseases, disorders, defects, addictions) and therapeutical methods or doctrines."
+  }
+ ],
+ "-ist": [
+  {
+   "id": [],
+   "def": "a person who studies or practices a particular discipline;"
+  },
+  {
+   "id": [],
+   "def": "a person who uses a device of some kind;"
+  },
+  {
+   "id": [],
+   "def": "one who engages in a particular type of activity;"
+  },
+  {
+   "id": [],
+   "def": "one who suffers from a specific condition or syndrome"
+  },
+  {
+   "id": [],
+   "def": "one who subscribes to a particular theological doctrine or religious denomination;"
+  },
+  {
+   "id": [],
+   "def": "one who has a certain ideology or set of beliefs;"
+  },
+  {
+   "id": [],
+   "def": "one who owns or manages something;"
+  },
+  {
+   "id": [],
+   "def": "a person who holds bigoted, partial views with respect to a particular matter."
+  },
+  {
+   "id": [],
+   "def": "a person who speaks or specializes in a (usually constructed) language."
+  }
+ ],
+ "-istic": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns or from other adjectives, with the meaning \"of or pertaining to\" the preceding component."
+  }
+ ],
+ "-ition": null,
+ "-ity": [
+  {
+   "id": [],
+   "def": "Used to form an uncountable noun from an adjective; especially, to form the noun referring to the state, property, or quality of conforming to the adjective's description."
+  },
+  {
+   "id": [],
+   "def": "Used to form a countable noun from an adjective, referring to someone or something that conforms to the adjective's description."
+  },
+  {
+   "id": [],
+   "def": "Used to form other nouns, especially abstract nouns."
+  }
+ ],
+ "-ium": [
+  {
+   "id": [],
+   "def": "Used to form the names of metal elements, after the style of early-named elements, as well as the isotopes of hydrogen."
+  },
+  {
+   "id": [],
+   "def": "Used to form the temporary systematic element name of a metallic or nonmetallic element which is postulated to exist, or which has been newly synthesized and has not yet been assigned a permanent name."
+  },
+  {
+   "id": [],
+   "def": "Used to form the name of polyatomic cations. Common examples are quaternary ammonium compounds used as neuromuscular blocking agents, cholinergic agents, anticholinergic agents, antibacterials/antiseptics, or other agents."
+  },
+  {
+   "id": [],
+   "def": "Appended to common words to create scientific-sounding or humorous-sounding fictional substance names."
+  },
+  {
+   "id": [
+    "aggregation"
+   ],
+   "def": "Used to form the name of an aggregation or mass of something, such as biological tissue"
+  },
+  {
+   "id": [
+    "structure"
+   ],
+   "def": "Forms the name of biological structures and parts."
+  },
+  {
+   "id": [],
+   "def": "Used to indicate the setting where a given activity is carried out"
+  }
+ ],
+ "-ive": [
+  {
+   "id": [],
+   "def": "An adjective suffix signifying relating or belonging to, of the nature of, tending to, or serving to; as: affirmative, active, conclusive, corrective, diminutive."
+  }
+ ],
+ "-ization": [
+  {
+   "id": [],
+   "def": "Forms nouns denoting the act, process, or result of doing/making what is denoted by the noun/adjective."
+  }
+ ],
+ "-ize": [
+  {
+   "id": [],
+   "def": "to make what is denoted by the noun/adjective"
+  },
+  {
+   "id": [],
+   "def": "to do what is denoted by the noun/adjective"
+  }
+ ],
+ "-le": [
+  {
+   "id": [
+    "frequentative"
+   ],
+   "def": "A frequentative suffix of verbs, indicating repetition or continuousness"
+  },
+  {
+   "id": [
+    "adjectival"
+   ],
+   "def": "Forming adjectives from verbs with the meaning of \"prone to\", \"tending to\", \"apt to\", \"capable of\"; compare -ative"
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Forming diminutives from other nouns."
+  },
+  {
+   "id": [],
+   "def": "Forming agent nouns from verbs"
+  }
+ ],
+ "-less": [
+  {
+   "id": [],
+   "def": "Lacking (something); without (something). Added usually to a noun to form an adjective signifying a lack of that noun."
+  }
+ ],
+ "-let": [
+  {
+   "id": [],
+   "def": "A diminutive suffix."
+  },
+  {
+   "id": [],
+   "def": "Piece; as in a suit of armor."
+  }
+ ],
+ "-like": [
+  {
+   "id": [],
+   "def": "Resembling, having some of the characteristics of (used to form adjectives from nouns)."
+  },
+  {
+   "id": [],
+   "def": "Used to form adverbs from adjectives or nouns; alternative of -ly."
+  },
+  {
+   "id": [],
+   "def": "Used to form genres out of existing games through the process of analogy."
+  }
+ ],
+ "-ling": [
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "small, immature, miniature"
+  },
+  {
+   "id": [
+    "follower or resident"
+   ],
+   "def": "follower or resident"
+  },
+  {
+   "id": [],
+   "def": "An adverbial suffix denoting manner, direction, or position."
+  }
+ ],
+ "-logy": [
+  {
+   "id": [],
+   "def": "A branch of learning; a study of a particular subject."
+  },
+  {
+   "id": [],
+   "def": "Speech, or a way of speaking, a narrative, logical discourse."
+  }
+ ],
+ "-ly": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, the adjectives having the sense of \"behaving like, or having a nature typical of what is denoted by the noun\" Similar in meaning to -like but most often paired with animate nouns."
+  },
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns, the adjectives having the sense of \"appearing like, resembling, or having the likeness of what is denoted by the noun\"."
+  },
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns specifying time intervals, the adjectives having the sense of \"occurring at such intervals\"."
+  },
+  {
+   "id": [
+    "adverbial"
+   ],
+   "def": "Used to form adverbs from adjectives and nouns."
+  },
+  {
+   "id": [],
+   "def": "Used to form company or brand names."
+  }
+ ],
+ "-man": [
+  {
+   "id": [],
+   "def": "Someone (possibly implied male) who is an expert in an area or who takes part in an activity."
+  },
+  {
+   "id": [],
+   "def": "Someone (possibly implied male) who is employed or holds a position in an area."
+  },
+  {
+   "id": [],
+   "def": "Someone (possibly implied male) who has special characteristics relating to a topic or area."
+  },
+  {
+   "id": [],
+   "def": "Someone (possibly implied male) who has a particular nationality."
+  },
+  {
+   "id": [],
+   "def": "A man whose name begins with the preceding letter."
+  },
+  {
+   "id": [],
+   "def": "A ship which has special characteristics relating to a trade or area."
+  }
+ ],
+ "-mate": [
+  {
+   "id": [],
+   "def": "Used to form nouns having the sense of \"a comrade or fellow with whom what is denoted by the noun is shared\"."
+  }
+ ],
+ "-ment": [
+  {
+   "id": [],
+   "def": "Attached to a verb to form a noun meaning the action denoted by the verb or its result."
+  }
+ ],
+ "-n": null,
+ "-ness": [
+  {
+   "id": [],
+   "def": "Appended in general, often informally, stylistically, or jocularly, for reification of an attribute."
+  },
+  {
+   "id": [],
+   "def": "Appended to adjectives to form nouns meaning \"the state of being (the adjective)\", \"the quality of being (the adjective)\", or \"the measure of being (the adjective)\"."
+  },
+  {
+   "id": [],
+   "def": "Appended to words of other parts of speech to form nouns (often nonce words or terms in philosophy) meaning the state/quality/measure of the idea represented by these words."
+  }
+ ],
+ "-ology": [
+  {
+   "id": [],
+   "def": "added to an ordinary English word to create a name for a (possibly non-existent) field of study."
+  }
+ ],
+ "-or": [
+  {
+   "id": [
+    "agent noun"
+   ],
+   "def": "Creates an agent noun, often from a verb, indicating a person or object (often machines or parts of them) that do the verb or part of speech with which they are formed."
+  },
+  {
+   "id": [],
+   "def": "Appended to the names of members of classes of components, especially those that have an extensive property name of the same root suffixed with -ance"
+  },
+  {
+   "id": [
+    "quality"
+   ],
+   "def": "Used to form nouns of quality, state, or condition."
+  }
+ ],
+ "-ory": [
+  {
+   "id": [],
+   "def": "Added to nouns and verbs (often Latinate) to form adjectives meaning “of”, “pertaining to”, or “serving for”."
+  },
+  {
+   "id": [],
+   "def": "Added to nouns and verbs (often Latinate) to form nouns meaning “that which pertains to or serves for”."
+  }
+ ],
+ "-ose": [
+  {
+   "id": [],
+   "def": "Full of; affected by."
+  },
+  {
+   "id": [],
+   "def": "Having or characterized by the presence of."
+  },
+  {
+   "id": [],
+   "def": "Resembling, similar to (especially in shape or appearance)."
+  },
+  {
+   "id": [],
+   "def": "Used to form the names of sugars."
+  },
+  {
+   "id": [],
+   "def": "Used to indicate a product of protein breakdown."
+  },
+  {
+   "id": [],
+   "def": "Occurs in some verbs derived from nouns in -osis, with an inchoative meaning “to undergo [a process]”."
+  }
+ ],
+ "-otic": [
+  {
+   "id": [],
+   "def": "Having disease or abnormal condition."
+  },
+  {
+   "id": [],
+   "def": "Pertaining to a process or action."
+  }
+ ],
+ "-ous": [
+  {
+   "id": [],
+   "def": "possession of"
+  },
+  {
+   "id": [],
+   "def": "presence of a quality in any degree (typically an abundance)"
+  },
+  {
+   "id": [],
+   "def": "relation or pertinence to"
+  },
+  {
+   "id": [],
+   "def": "Used in chemical nomenclature to name chemical compounds in which a specified chemical element has a lower oxidation number than in the equivalent compound whose name ends in the suffix -ic. For example sulphuric acid (H₂SO₄) has more oxygen atoms per molecule than sulphurous acid (H₂SO₃). See Inorganic nomenclature."
+  }
+ ],
+ "-ry": null,
+ "-s": [
+  {
+   "id": [
+    "regular plural"
+   ],
+   "def": "Used to form regular plurals of nouns."
+  },
+  {
+   "id": [
+    "pluralia tantum"
+   ],
+   "def": "Used to form many pluralia tantum (nouns that are almost or entirely without singular forms)."
+  },
+  {
+   "id": [
+    "pluralia tantum"
+   ],
+   "def": "Forms names of sciences and fields of studies from adjectives (See Usage notes)"
+  },
+  {
+   "id": [
+    "numerical range"
+   ],
+   "def": "When appended to a number ending in at least one 0, expresses a range of numbers which share the digits before some or (usually) all of the 0s; frequently used for decades, centuries and temperatures."
+  },
+  {
+   "id": [
+    "third-person singular"
+   ],
+   "def": "Used to form the third-person singular indicative present tense of verbs."
+  },
+  {
+   "id": [],
+   "def": "Used in various other indicative present tenses"
+  },
+  {
+   "id": [
+    "adverbial"
+   ],
+   "def": "Used in the formation of certain English adverbs."
+  },
+  {
+   "id": [
+    "possessive pronoun"
+   ],
+   "def": "Possessive marker, indicating that an object belongs to the word bearing the marker."
+  },
+  {
+   "id": [
+    "hypocoristic"
+   ],
+   "def": "Hypocoristic suffix"
+  }
+ ],
+ "-s-": [
+  {
+   "id": [],
+   "def": "Genitival interfix used to link elements in some compounds, equivalent to the possessive clitic -'s."
+  }
+ ],
+ "-ship": [
+  {
+   "id": [],
+   "def": "Appended to a noun to form a new noun denoting a property or state of being, time spent in a role, or a specialised union. In particular, the way a set of social duties associated with a particular role shapes or develops one's character."
+  }
+ ],
+ "-side": [
+  {
+   "id": [
+    "position adjective"
+   ],
+   "def": "Forms adjectives describing position next to or alongside an object."
+  },
+  {
+   "id": [
+    "division adjective adverb"
+   ],
+   "def": "Forms adjectives and adverbs describing position in relation to a dividing line or other separation."
+  },
+  {
+   "id": [
+    "area noun"
+   ],
+   "def": "Forms nouns describing the area alongside or around an object."
+  },
+  {
+   "id": [
+    "conurbation proper noun"
+   ],
+   "def": "Forms proper nouns naming the conurbation around a river."
+  }
+ ],
+ "-sion": null,
+ "-ster": [
+  {
+   "id": [],
+   "def": "Someone who is, or who is associated with, or who does something specified."
+  },
+  {
+   "id": [],
+   "def": "A diminutive appended to a person's name."
+  }
+ ],
+ "-t": [
+  {
+   "id": [],
+   "def": "Used to form the past tense and/or past participle of some verbs."
+  },
+  {
+   "id": [
+    "excrescent"
+   ],
+   "def": "An excrescent ending appended to words suffixed with -s."
+  },
+  {
+   "id": [
+    "th"
+   ],
+   "def": "Used to form nouns from verbs of action; equivalent to -th."
+  },
+  {
+   "id": [
+    "frequentative"
+   ],
+   "def": "Used to form verbs from nouns or adjectives (compare -ate, -ize), frequently having a causative force, or modified from an existing verb into a frequentative verb."
+  },
+  {
+   "id": [
+    "intensifier"
+   ],
+   "def": "Added to the end of words ending in ⟨d⟩, representing an AAVE pronunciation as /t/ rather than /d/, now generally with intensifying force."
+  }
+ ],
+ "-th": [
+  {
+   "id": [],
+   "def": "Used to form nouns from verbs of action."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns of quality from adjectives."
+  },
+  {
+   "id": [
+    "ordinal"
+   ],
+   "def": "Used to form the ordinal numeral when the final term of the spelled number is not “first”, “second”, or “third”."
+  },
+  {
+   "id": [
+    "ordinal"
+   ],
+   "def": "Used to form a term denoting the ordinal numeral corresponding to the value, being a natural number, of a mathematical expression."
+  },
+  {
+   "id": [
+    "fraction"
+   ],
+   "def": "Used to form the denominator of a fraction."
+  },
+  {
+   "id": [
+    "inflection"
+   ],
+   "def": "A variant of -eth, used to form the archaic third-person singular indicative present tense of verbs."
+  }
+ ],
+ "-tic": [
+  {
+   "id": [],
+   "def": "Forms adjectives from nouns ending with -sis, -o, or -a"
+  },
+  {
+   "id": [],
+   "def": "Forms adjectives from nouns ending with ‘-ism’, replacing this ending with ‘-istic’"
+  }
+ ],
+ "-tion": [
+  {
+   "id": [],
+   "def": "Used to form nouns meaning \"the action of (a verb)\" or \"the result of (a verb)\". Words ending in this suffix are almost always derived from a similar Latin word; a few (e.g. gumption) are not derived from Latin and are unrelated to any verb. More often, -ation is used."
+  }
+ ],
+ "-tor": null,
+ "-ty": [
+  {
+   "id": [
+    "multiple"
+   ],
+   "def": "A nonproductive suffix indicating single-digit integer multiples of ten."
+  }
+ ],
+ "-u-": [
+  {
+   "id": [],
+   "def": "A linking vowel inserted between two morphemes, to ease pronunciation, without contributing to the meaning."
+  }
+ ],
+ "-ual": null,
+ "-ure": [
+  {
+   "id": [],
+   "def": "A process; a condition; a result of an action."
+  },
+  {
+   "id": [],
+   "def": "An official entity or function."
+  },
+  {
+   "id": [
+    "tail"
+   ],
+   "def": "A tail."
+  }
+ ],
+ "-ward": [
+  {
+   "id": [],
+   "def": "Forming adverbs denoting course or direction to, or motion or tendency toward, as in \"backward\", \"toward\", \"forward\", etc."
+  },
+  {
+   "id": [],
+   "def": "Forming adjectives, as in \"a backward look\", \"the northward road\", etc; used even by speakers who usually use -wards for adverbs."
+  }
+ ],
+ "-ware": [
+  {
+   "id": [],
+   "def": "Used to form nouns denoting, collectively, items made from a particular substance."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns denoting, collectively, items made in a particular place."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns denoting, collectively, items of a particular kind or for a particular use."
+  },
+  {
+   "id": [
+    "software"
+   ],
+   "def": "Used to form mass nouns denoting specific classes of computer software, based on use, function, or method of distribution."
+  }
+ ],
+ "-worthy": [
+  {
+   "id": [],
+   "def": "Of sufficient worth for; deserving of."
+  },
+  {
+   "id": [],
+   "def": "Suitable or safe for; capable of enduring or able to bear; able to withstand."
+  },
+  {
+   "id": [],
+   "def": "Able to be; fit to be; -able."
+  },
+  {
+   "id": [],
+   "def": "Having the right, power, permission, or freedom to."
+  }
+ ],
+ "-y": [
+  {
+   "id": [
+    "adjectival"
+   ],
+   "def": "Added to nouns and adjectives to form adjectives meaning “having the quality of”, either “involving the referent” or “analogous to it”."
+  },
+  {
+   "id": [
+    "verbal"
+   ],
+   "def": "Added to verbs to form adjectives meaning \"inclined to\"."
+  },
+  {
+   "id": [
+    "adjectival informal"
+   ],
+   "def": "Added to adjectives to form informal synonyms or adjectives meaning \"somewhat, rather\"."
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Forming diminutive nouns."
+  },
+  {
+   "id": [
+    "familiar"
+   ],
+   "def": "Forming familiar names, pet names, nicknames and terms of endearment."
+  },
+  {
+   "id": [
+    "music"
+   ],
+   "def": "Added for metrical reasons to songs, often in children's music where it may carry diminutive associations."
+  },
+  {
+   "id": [
+    "associated"
+   ],
+   "def": "Forming colloquial nouns signifying the person or thing associated with suffixed noun or verb."
+  },
+  {
+   "id": [
+    "nominalizer"
+   ],
+   "def": "Forming nouns relative to an adjective."
+  },
+  {
+   "id": [
+    "colloquial"
+   ],
+   "def": "Forming colloquial interjections or phrases."
+  },
+  {
+   "id": [
+    "childish verb"
+   ],
+   "def": "Forming childish variants of verbs."
+  },
+  {
+   "id": [
+    "abstract noun"
+   ],
+   "def": "Forming abstract nouns denoting a condition, quality, or state."
+  },
+  {
+   "id": [
+    "location"
+   ],
+   "def": "Used in the name of some locations which end in -ia in Latin."
+  }
+ ],
+ "-yer": [
+  {
+   "id": [],
+   "def": "Agent suffix, equivalent to -er, appended to some nouns (especially those ending in the letter \"w\" or \"v\")."
+  }
+ ],
+ "a-": [
+  {
+   "id": [
+    "up"
+   ],
+   "def": "Forming verbs with the sense away, up, on, out."
+  },
+  {
+   "id": [
+    "asthough"
+   ],
+   "def": "Forming verbs with the sense of intensified action."
+  },
+  {
+   "id": [
+    "having"
+   ],
+   "def": "In, on, at; used to show a state, condition, or manner. Also passing into sense 2."
+  },
+  {
+   "id": [
+    "into"
+   ],
+   "def": "In, into. Also passing into sense 5."
+  },
+  {
+   "id": [
+    "toward"
+   ],
+   "def": "In the direction of, or toward."
+  },
+  {
+   "id": [
+    "this"
+   ],
+   "def": "At such a time."
+  },
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "In the act or process of. Used in some dialects before a present participle."
+  },
+  {
+   "id": [
+    "pastparticiple"
+   ],
+   "def": "Used to form the past participle of a verb."
+  },
+  {
+   "id": [
+    "fully"
+   ],
+   "def": "Forming words with the sense of wholly, or utterly out."
+  },
+  {
+   "id": [
+    "not"
+   ],
+   "def": "Not, without, opposite of."
+  },
+  {
+   "id": [
+    "towards"
+   ],
+   "def": "Towards; Used to indicate direction, reduction to, increase to, change into, or motion."
+  },
+  {
+   "id": [
+    "away"
+   ],
+   "def": "Away from."
+  },
+  {
+   "id": [
+    "of"
+   ],
+   "def": "Of, from."
+  },
+  {
+   "id": [
+    "unchanged"
+   ],
+   "def": "Used as a prefix to verbs in the sense of remaining in the same condition. Actively doing something."
+  }
+ ],
+ "ab-": [
+  {
+   "id": [],
+   "def": "From."
+  },
+  {
+   "id": [],
+   "def": "Away from; outside of."
+  },
+  {
+   "id": [],
+   "def": "Used in the names of certain units in the centimeter-gram-second system."
+  }
+ ],
+ "ad-": [
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "Doing, enacting, forming a verb."
+  },
+  {
+   "id": [
+    "near"
+   ],
+   "def": "Near, close to, adjacent."
+  },
+  {
+   "id": [
+    "towards"
+   ],
+   "def": "Towards in direction or movement. (anatomy) Towards the midline of the body."
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "Intensifying, additionally."
+  },
+  {
+   "id": [
+    "along"
+   ],
+   "def": "Along, alongside."
+  },
+  {
+   "id": [
+    "appending"
+   ],
+   "def": "Appending and/or prepending. Adding from either side."
+  },
+  {
+   "id": [
+    "modifying"
+   ],
+   "def": "Modifying."
+  },
+  {
+   "id": [
+    "atop"
+   ],
+   "def": "Atop or above in position."
+  }
+ ],
+ "af-": null,
+ "after-": [
+  {
+   "id": [
+    "subordinate"
+   ],
+   "def": "With contrary, subordinate, or remote effect, denoting hindrance, setback, inferiority, etc."
+  },
+  {
+   "id": [
+    "back"
+   ],
+   "def": "With adverbial or adjectival effect, forming compound words indicating something that comes afterwards in spacial position."
+  },
+  {
+   "id": [
+    "afterwards"
+   ],
+   "def": "With prepositional effect, forming compound words denoting something which follows the second element of the compound, and is less intense or significant."
+  },
+  {
+   "id": [
+    "caused"
+   ],
+   "def": "With prepositional effect, forming compound words denoting follows and is a result of the second element of the compound."
+  }
+ ],
+ "ag-": null,
+ "al-": null,
+ "an-": [
+  {
+   "id": [],
+   "def": "not; used to make words that have a sense opposite to the word (or stem) to which the prefix is attached. Used with stems that begin with vowels and \"h\"."
+  },
+  {
+   "id": [],
+   "def": "Without, lacking."
+  }
+ ],
+ "anxio-": null,
+ "apo-": [
+  {
+   "id": [
+    "lacking"
+   ],
+   "def": "Lacking, without, scant."
+  },
+  {
+   "id": [
+    "lacking",
+    "apoenzyme"
+   ],
+   "def": "An apoenzyme: an enzyme without its cofactor; associated apoproteins."
+  },
+  {
+   "id": [
+    "lacking",
+    "lackingmetal"
+   ],
+   "def": "Lacking a metallic unit."
+  },
+  {
+   "id": [
+    "lacking",
+    "not"
+   ],
+   "def": "Not, opposite."
+  },
+  {
+   "id": [
+    "outward"
+   ],
+   "def": "Away from, outward, or apart in direction."
+  },
+  {
+   "id": [
+    "outward",
+    "removal"
+   ],
+   "def": "Removal, amputation."
+  },
+  {
+   "id": [
+    "outward",
+    "disjoint"
+   ],
+   "def": "Disjoint, separate."
+  },
+  {
+   "id": [
+    "outward",
+    "different"
+   ],
+   "def": "Different, distinct."
+  },
+  {
+   "id": [
+    "outward",
+    "exterior"
+   ],
+   "def": "Exterior, outside of."
+  },
+  {
+   "id": [
+    "from"
+   ],
+   "def": "From, coming from."
+  },
+  {
+   "id": [
+    "from",
+    "derived"
+   ],
+   "def": "Derived from, or related to."
+  },
+  {
+   "id": [
+    "distant"
+   ],
+   "def": "Distant, far from, or apart in position."
+  },
+  {
+   "id": [
+    "distant",
+    "furthest"
+   ],
+   "def": "Furthest in position"
+  },
+  {
+   "id": [
+    "distant",
+    "apoapsis"
+   ],
+   "def": "Apoapsis: the point of a body's elliptical orbit about the system's centre of mass where the distance between the body and the centre of mass is at its maximum."
+  },
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "To carry forth, to do."
+  }
+ ],
+ "archaeo-": [
+  {
+   "id": [],
+   "def": "ancient, early, primitive."
+  }
+ ],
+ "atmo-": [
+  {
+   "id": [],
+   "def": "Related to air or vapor."
+  }
+ ],
+ "auto-": [
+  {
+   "id": [
+    "self"
+   ],
+   "def": "Reflexive, regarding or to oneself."
+  },
+  {
+   "id": [
+    "automatic"
+   ],
+   "def": "Automatic."
+  },
+  {
+   "id": [
+    "self-propelled"
+   ],
+   "def": "Self-propelled."
+  },
+  {
+   "id": [
+    "automobile"
+   ],
+   "def": "Relating to cars or the driving of cars."
+  }
+ ],
+ "avi-": [
+  {
+   "id": [],
+   "def": "bird"
+  },
+  {
+   "id": [],
+   "def": "flight"
+  }
+ ],
+ "be-": [
+  {
+   "id": [
+    "near"
+   ],
+   "def": "By, near, next to, around, close to."
+  },
+  {
+   "id": [
+    "around"
+   ],
+   "def": "Around; about."
+  },
+  {
+   "id": [
+    "regarding"
+   ],
+   "def": "About, regarding, concerning, over."
+  },
+  {
+   "id": [
+    "contacting"
+   ],
+   "def": "On, upon, at, to, in contact with something."
+  },
+  {
+   "id": [
+    "away"
+   ],
+   "def": "Off, away, over, across"
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "As an intensifier; i.e. thoroughly, excessively; completely; utterly."
+  },
+  {
+   "id": [
+    "thoroughly"
+   ],
+   "def": "All around; about; abundantly; all over."
+  },
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "Forming verbs derived from nouns or adjectives, usually with the sense of \"to make, become, or cause to be\"."
+  },
+  {
+   "id": [
+    "adorned"
+   ],
+   "def": "Used to intensify adjectives meaning \"adorned with something\", often those with the suffix -ed."
+  }
+ ],
+ "bio-": null,
+ "carbo-": [
+  {
+   "id": [],
+   "def": "Carbon, carbonic, carbonyl, carbonylic, carboxyl or carboxylic."
+  }
+ ],
+ "cata-": [
+  {
+   "id": [],
+   "def": "down"
+  },
+  {
+   "id": [],
+   "def": "reverse, backward, degenerative"
+  }
+ ],
+ "chron-": null,
+ "co-": [
+  {
+   "id": [
+    "together",
+    "jointly"
+   ],
+   "def": "Jointly: the root verb is done in coordination between multiple actors or entities"
+  },
+  {
+   "id": [
+    "together",
+    "with"
+   ],
+   "def": "Along with: the root verb is done along with or in addition to others."
+  },
+  {
+   "id": [
+    "together",
+    "mutually"
+   ],
+   "def": "Mutually: the root is done in a way that is reciprocal and bidirectional."
+  },
+  {
+   "id": [
+    "together",
+    "simultaneous"
+   ],
+   "def": "Simultaneously, done or able to do at the same time."
+  },
+  {
+   "id": [
+    "together",
+    "colocated"
+   ],
+   "def": "Spatially located or positioned together, co-located."
+  },
+  {
+   "id": [
+    "together",
+    "inconjunction"
+   ],
+   "def": "In conjunction: the root needs another entity to take effect, or there is a one-way interaction between them."
+  },
+  {
+   "id": [
+    "together",
+    "codirection"
+   ],
+   "def": "Moving or oriented in the same direction; co-directional."
+  },
+  {
+   "id": [
+    "together",
+    "gender"
+   ],
+   "def": "Gender-mixed; having men and women together for the root activity or location."
+  },
+  {
+   "id": [
+    "commonality"
+   ],
+   "def": "Having commonality, similarity with respect to the root."
+  },
+  {
+   "id": [
+    "commonality",
+    "coequal"
+   ],
+   "def": "Coequal, equal in rank."
+  },
+  {
+   "id": [
+    "commonality",
+    "marriage"
+   ],
+   "def": "Indicating a family relationship that indicates a common rank made through three degrees of separation, the middle of which is by marriage."
+  },
+  {
+   "id": [
+    "commonality",
+    "equally"
+   ],
+   "def": "Equally, equal with respect to the root."
+  },
+  {
+   "id": [
+    "commonality",
+    "during"
+   ],
+   "def": "During the same time period as the root."
+  },
+  {
+   "id": [
+    "complement"
+   ],
+   "def": "The difference from some fixed quantity."
+  },
+  {
+   "id": [
+    "dual"
+   ],
+   "def": "Dual, relating to the opposite category."
+  },
+  {
+   "id": [
+    "multiple"
+   ],
+   "def": "Having multiple targets or effects; the root affects or involves multiple subjects."
+  },
+  {
+   "id": [
+    "secondary"
+   ],
+   "def": "Secondary or auxiliary in rank or priority."
+  },
+  {
+   "id": [
+    "coenzyme"
+   ],
+   "def": "Referring to coenzymes."
+  },
+  {
+   "id": [
+    "copolymer"
+   ],
+   "def": "Referring to copolymers."
+  },
+  {
+   "id": [
+    "multifactorial"
+   ],
+   "def": "Deriving from multiple sources."
+  }
+ ],
+ "colo-": [
+  {
+   "id": [],
+   "def": "Pertaining to the colon."
+  }
+ ],
+ "com-": [
+  {
+   "id": [],
+   "def": "The form of con- used before b, m, and p"
+  }
+ ],
+ "con-": [
+  {
+   "id": [
+    "unite"
+   ],
+   "def": "Unite: to unite into a collection indicated by the root word."
+  },
+  {
+   "id": [
+    "together"
+   ],
+   "def": "Together: the root is done together."
+  },
+  {
+   "id": [
+    "commonality"
+   ],
+   "def": "Having commonality, having the same property indicated by the root."
+  },
+  {
+   "id": [
+    "commonality",
+    "belonging"
+   ],
+   "def": "Belonging to the same group indicated by the root."
+  },
+  {
+   "id": [
+    "commonality",
+    "synchronous"
+   ],
+   "def": "Synchronous or simultaneous with the root."
+  },
+  {
+   "id": [
+    "commonality",
+    "fellow"
+   ],
+   "def": "A fellow kind of the root."
+  },
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "To do the root."
+  },
+  {
+   "id": [
+    "doing",
+    "intensifying"
+   ],
+   "def": "Intensifying the root."
+  },
+  {
+   "id": [
+    "with"
+   ],
+   "def": "Found with. What is found with the root."
+  },
+  {
+   "id": [
+    "from"
+   ],
+   "def": "From, coming from the root."
+  },
+  {
+   "id": [
+    "internal"
+   ],
+   "def": "When one entity is put into another, or one entity affects the other."
+  },
+  {
+   "id": [
+    "mutually"
+   ],
+   "def": "Mutuality, indicating a reciprocal relationship or influence"
+  },
+  {
+   "id": [
+    "surround"
+   ],
+   "def": "To surround or adorn with"
+  },
+  {
+   "id": [
+    "uniform"
+   ],
+   "def": "Uniform, or made to be the same as."
+  },
+  {
+   "id": [
+    "constructed"
+   ],
+   "def": "constructed, artificial"
+  },
+  {
+   "id": [
+    "hypothetical"
+   ],
+   "def": "hypothetical, fictional"
+  },
+  {
+   "id": [
+    "conlang"
+   ],
+   "def": "related to conlangs, conworlds, etc."
+  }
+ ],
+ "cor-": [
+  {
+   "id": [],
+   "def": "prerhotic form of con-"
+  }
+ ],
+ "de-": [
+  {
+   "id": [
+    "undo"
+   ],
+   "def": "reversal, undoing"
+  },
+  {
+   "id": [
+    "remove"
+   ],
+   "def": "to remove from, removed"
+  },
+  {
+   "id": [
+    "intensifier"
+   ],
+   "def": "Intensifying"
+  },
+  {
+   "id": [
+    "from"
+   ],
+   "def": "derived from, of"
+  },
+  {
+   "id": [
+    "down"
+   ],
+   "def": "down, downward"
+  }
+ ],
+ "dec-": null,
+ "demo-": [
+  {
+   "id": [],
+   "def": "people"
+  },
+  {
+   "id": [],
+   "def": "population"
+  },
+  {
+   "id": [],
+   "def": "demography"
+  }
+ ],
+ "di-": [
+  {
+   "id": [
+    "two"
+   ],
+   "def": "Two."
+  },
+  {
+   "id": [
+    "double"
+   ],
+   "def": "Double, twice the quantity."
+  },
+  {
+   "id": [
+    "pair"
+   ],
+   "def": "A pair."
+  },
+  {
+   "id": [
+    "both"
+   ],
+   "def": "Both, possessing two distinct (possibly opposing) qualities."
+  }
+ ],
+ "dia-": [
+  {
+   "id": [],
+   "def": "through, across"
+  },
+  {
+   "id": [],
+   "def": "between"
+  }
+ ],
+ "dis-": [
+  {
+   "id": [
+    "not"
+   ],
+   "def": "Not, the reverse of. (Especially forming words with a negative connotation)"
+  },
+  {
+   "id": [
+    "removal"
+   ],
+   "def": "Expressing separation or removal."
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "Used as an intensifier."
+  }
+ ],
+ "eco-": [
+  {
+   "id": [],
+   "def": "ecology or the environment (in the ecological sense)"
+  },
+  {
+   "id": [],
+   "def": "economy"
+  }
+ ],
+ "em-": [
+  {
+   "id": [],
+   "def": "The form taken by en- before the labial consonants b and p, as it assimilates place of articulation."
+  }
+ ],
+ "en-": [
+  {
+   "id": [
+    "inward"
+   ],
+   "def": "in, into"
+  },
+  {
+   "id": [
+    "onto"
+   ],
+   "def": "on, onto"
+  },
+  {
+   "id": [
+    "covered"
+   ],
+   "def": "covered by"
+  },
+  {
+   "id": [
+    "becoming"
+   ],
+   "def": "to become"
+  },
+  {
+   "id": [
+    "provision"
+   ],
+   "def": "provide with"
+  },
+  {
+   "id": [
+    "intensifying"
+   ],
+   "def": "an intensifier"
+  }
+ ],
+ "ex-": [
+  {
+   "id": [
+    "out of"
+   ],
+   "def": "out of"
+  },
+  {
+   "id": [
+    "outside"
+   ],
+   "def": "outside"
+  },
+  {
+   "id": [
+    "former"
+   ],
+   "def": "former"
+  },
+  {
+   "id": [
+    "without"
+   ],
+   "def": "Without, not possessing; lacking."
+  }
+ ],
+ "extra-": [
+  {
+   "id": [],
+   "def": "Outside of, beyond."
+  }
+ ],
+ "extro-": [
+  {
+   "id": [],
+   "def": "outward, outwards."
+  }
+ ],
+ "for-": [
+  {
+   "id": [
+    "forth"
+   ],
+   "def": "Forth: prefixed to verbs to indicate a direction of 'away', 'off', 'forth'."
+  },
+  {
+   "id": [
+    "exhausting"
+   ],
+   "def": "Exhausting: prefixed to verbs with the sense of wearing or exhausting oneself."
+  },
+  {
+   "id": [
+    "destructively"
+   ],
+   "def": "Destructively: prefixed to verbs with the sense of destruction or pain."
+  },
+  {
+   "id": [
+    "wrongly"
+   ],
+   "def": "Wrongly: prefixed to verbs with the sense of wrongly, amorally."
+  },
+  {
+   "id": [
+    "neglectfully"
+   ],
+   "def": "Neglectfully: prefixed to verbs with the sense of abstaining from or neglecting."
+  },
+  {
+   "id": [
+    "very"
+   ],
+   "def": "Very: intensifying adjectives."
+  },
+  {
+   "id": [
+    "making"
+   ],
+   "def": "Making: prefixed to verbs to indicate the subject takes the character of the verb."
+  },
+  {
+   "id": [
+    "excessively"
+   ],
+   "def": "Excessively: prefixed to verbs with the sense of doing so in excessive or overwhelm."
+  },
+  {
+   "id": [
+    "excluding"
+   ],
+   "def": "Excluding: prefixed to verbs to give the sense of prohibition or exclusion."
+  },
+  {
+   "id": [
+    "intensively"
+   ],
+   "def": "Intensively"
+  },
+  {
+   "id": [
+    "thoroughly"
+   ],
+   "def": "Thoroughly: prefixed to verbs with the sense of thoroughly, all over."
+  },
+  {
+   "id": [
+    "out"
+   ],
+   "def": "Outside, out."
+  }
+ ],
+ "fore-": [
+  {
+   "id": [
+    "before",
+    "beforehand"
+   ],
+   "def": "Before: the root is happening earlier in time."
+  },
+  {
+   "id": [
+    "before",
+    "early"
+   ],
+   "def": "The early stage of the root time period"
+  },
+  {
+   "id": [
+    "before",
+    "preceding"
+   ],
+   "def": "Directly or immediately preceding in time."
+  },
+  {
+   "id": [
+    "front"
+   ],
+   "def": "Positioned at or near the front."
+  },
+  {
+   "id": [
+    "nautical"
+   ],
+   "def": "The fore of a ship."
+  },
+  {
+   "id": [
+    "anterior"
+   ],
+   "def": "Anterior: the frontal part of a body."
+  },
+  {
+   "id": [
+    "outer"
+   ],
+   "def": "Outer: the leading, outward portion of a wave or effort; or a distal part of a body."
+  },
+  {
+   "id": [
+    "forepart"
+   ],
+   "def": "Forepart: the front part of an object or area."
+  },
+  {
+   "id": [
+    "near"
+   ],
+   "def": "Near, close to, adjacent in position."
+  },
+  {
+   "id": [
+    "nearest"
+   ],
+   "def": "Nearest: the part of the root which is nearest/closest."
+  },
+  {
+   "id": [
+    "anticipating"
+   ],
+   "def": "Forward in temporal direction, anticipating."
+  },
+  {
+   "id": [
+    "forwards"
+   ],
+   "def": "Forward in spatial direction."
+  },
+  {
+   "id": [
+    "outward"
+   ],
+   "def": "Outward in spatial direction."
+  },
+  {
+   "id": [
+    "previous"
+   ],
+   "def": "Previous or earlier in order or sequence."
+  },
+  {
+   "id": [
+    "first"
+   ],
+   "def": "First in order or sequence."
+  },
+  {
+   "id": [
+    "greater"
+   ],
+   "def": "Greater in rank, superior"
+  },
+  {
+   "id": [
+    "chief"
+   ],
+   "def": "Prominent, most important, foremost or greatest in rank"
+  },
+  {
+   "id": [
+    "ancestor"
+   ],
+   "def": "Ancestor, ancestral"
+  },
+  {
+   "id": [
+    "exception"
+   ],
+   "def": "Used to indicate error, exclusion, or inadequacy; Alternative form of for-."
+  }
+ ],
+ "geo-": [
+  {
+   "id": [],
+   "def": "earth"
+  },
+  {
+   "id": [],
+   "def": "geography"
+  }
+ ],
+ "grand-": [
+  {
+   "id": [],
+   "def": "of a generation removed from the original noun"
+  }
+ ],
+ "helico-": [
+  {
+   "id": [],
+   "def": "helix, spiral"
+  },
+  {
+   "id": [],
+   "def": "snails"
+  }
+ ],
+ "hemi-": [
+  {
+   "id": [],
+   "def": "Half."
+  }
+ ],
+ "homo-": [
+  {
+   "id": [],
+   "def": "Same, identical."
+  },
+  {
+   "id": [
+    "homosexual"
+   ],
+   "def": "Of or pertaining to homosexuality or same-sex relations."
+  },
+  {
+   "id": [],
+   "def": "Used to form the names of compounds derived from simpler ones by addition of a methylene group."
+  }
+ ],
+ "horo-": [
+  {
+   "id": [],
+   "def": "time"
+  }
+ ],
+ "ideo-": [
+  {
+   "id": [],
+   "def": "Idea, image."
+  }
+ ],
+ "il-": [
+  {
+   "id": [],
+   "def": "not; a form of the prefix in-, used before l"
+  }
+ ],
+ "im-": [
+  {
+   "id": [],
+   "def": "Expressing negation; not."
+  }
+ ],
+ "in-": [
+  {
+   "id": [],
+   "def": "in, into, towards, within."
+  },
+  {
+   "id": [
+    "inward"
+   ],
+   "def": "Inward (direction)"
+  },
+  {
+   "id": [
+    "within"
+   ],
+   "def": "Within (position)"
+  },
+  {
+   "id": [],
+   "def": "in, into"
+  },
+  {
+   "id": [
+    "into"
+   ],
+   "def": "Into"
+  },
+  {
+   "id": [
+    "doing"
+   ],
+   "def": "Doing; forming verbs."
+  },
+  {
+   "id": [
+    "having"
+   ],
+   "def": "Having, possessing"
+  },
+  {
+   "id": [
+    "inverse"
+   ],
+   "def": "Used with certain words to reverse their meaning."
+  },
+  {
+   "id": [
+    "inverse",
+    "not"
+   ],
+   "def": "Added to adjectives to mean not."
+  },
+  {
+   "id": [
+    "inverse",
+    "absence"
+   ],
+   "def": "Added to nouns to mean lacking or without."
+  },
+  {
+   "id": [
+    "inverse",
+    "cannot"
+   ],
+   "def": "Cannot, unable."
+  }
+ ],
+ "infra-": [
+  {
+   "id": [],
+   "def": "below, beneath, inferior"
+  }
+ ],
+ "inter-": [
+  {
+   "id": [
+    "between"
+   ],
+   "def": "A position which is in between two (or more) of the kind indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "betweenspatial"
+   ],
+   "def": "A spatial position which is in between two (or more) of the kind of landmark indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "betweenpeople"
+   ],
+   "def": "A social position which is in between two (or more) of the kind of social group indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "betweentemporal"
+   ],
+   "def": "A temporal position which is in between two (or more) of the kind of event indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "successive"
+   ],
+   "def": "A temporal position which is in between two successive events of the kind indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "adjacent"
+   ],
+   "def": "A spatial position which is in between two adjacent landmarks of the kind indicated by the root."
+  },
+  {
+   "id": [
+    "between",
+    "betweenreference"
+   ],
+   "def": "A spatial position between the root landmark and an unspecified reference point."
+  },
+  {
+   "id": [
+    "mutually"
+   ],
+   "def": "Mutually: the root verb or property has a symmetric and bidirectional relationship between the relevant parties."
+  },
+  {
+   "id": [
+    "combining"
+   ],
+   "def": "Combining together: the root verb is done together, generally uniting or merging multiple objects."
+  },
+  {
+   "id": [
+    "hybrid"
+   ],
+   "def": "Hybrid: combining two or more of the root together to produce a hybrid."
+  },
+  {
+   "id": [
+    "internally"
+   ],
+   "def": "Internally: the root verb is done in between or among relevant entities; also forming nouns and adjectives derived from the verb form."
+  },
+  {
+   "id": [
+    "internally",
+    "interspatially"
+   ],
+   "def": "Interspatially: the root verb is done between or among spatial entities; also forming nouns and adjectives derived from the verb form."
+  },
+  {
+   "id": [
+    "internally",
+    "intersocially"
+   ],
+   "def": "Intersocially: the root verb is done between or among social entities; also forming nouns and adjectives derived from the verb form."
+  },
+  {
+   "id": [
+    "internally",
+    "intermittently"
+   ],
+   "def": "Intermittently: the root verb is done between or among temporal entities; also forming nouns and adjectives derived from the verb form."
+  },
+  {
+   "id": [
+    "internally",
+    "transferable"
+   ],
+   "def": "Transferable: the root entity is or can be transferred between multiple locales."
+  },
+  {
+   "id": [
+    "alternating"
+   ],
+   "def": "Alternating: a sequence of alternating kinds of the root."
+  },
+  {
+   "id": [
+    "link"
+   ],
+   "def": "Link: to connect multiple kinds of the root."
+  },
+  {
+   "id": [
+    "link",
+    "abutment"
+   ],
+   "def": "Abutment: to connect multiple spatial regions of the type indicated by the root."
+  },
+  {
+   "id": [
+    "link",
+    "cooperating"
+   ],
+   "def": "Cooperating: to connect multiple social entities of the type indicated by the root."
+  },
+  {
+   "id": [
+    "link",
+    "overlapping"
+   ],
+   "def": "Overlapping: the overlap of multiple kinds of the root."
+  },
+  {
+   "id": [
+    "multiple"
+   ],
+   "def": "Involving multiple of the root."
+  },
+  {
+   "id": [
+    "multiple",
+    "spanning"
+   ],
+   "def": "Spanning across multiple time periods indicated by the root."
+  },
+  {
+   "id": [
+    "multiple",
+    "universal"
+   ],
+   "def": "Universal or independent of the root social groups or time periods."
+  },
+  {
+   "id": [
+    "multiple",
+    "communal"
+   ],
+   "def": "Communal: a kind of the root which is shared among people."
+  },
+  {
+   "id": [
+    "intermediate"
+   ],
+   "def": "Intermediate between multiple of the type indicated by the root."
+  },
+  {
+   "id": [
+    "intermediate",
+    "midsection"
+   ],
+   "def": "Midsection: an object which is positioned spatially between multiple of the root."
+  },
+  {
+   "id": [
+    "intermediate",
+    "connector"
+   ],
+   "def": "Connector: an object of the type of the root has a spatial position which is in between."
+  },
+  {
+   "id": [
+    "intermediate",
+    "intermediator"
+   ],
+   "def": "An intermediator or middleman between multiple social entities. The root indicates the kind of intermediator rather than the social entities."
+  },
+  {
+   "id": [
+    "intermediate",
+    "inserting"
+   ],
+   "def": "Inserting between multiple entities of the kind indicated by the root."
+  },
+  {
+   "id": [
+    "intermediate",
+    "interlude"
+   ],
+   "def": "Interlude: a time period or event which is intermediate between other time periods. The root indicates what the intermediate event is and not the surrounding periods."
+  },
+  {
+   "id": [
+    "intermediate",
+    "interval"
+   ],
+   "def": "Interval: an event or time period which is intermediate between time periods of the type indicated by the root. Here the surrounding time periods are indicated by the prefix and not the intervening event."
+  },
+  {
+   "id": [
+    "internet"
+   ],
+   "def": "Internet: relating to the internet or computer networking."
+  },
+  {
+   "id": [
+    "intersex"
+   ],
+   "def": "Intersex: relating to intersex people."
+  }
+ ],
+ "intro-": [
+  {
+   "id": [],
+   "def": "inward, inwards."
+  }
+ ],
+ "ir-": [
+  {
+   "id": [],
+   "def": "Used for expressing negation; not"
+  }
+ ],
+ "medico-": [
+  {
+   "id": [],
+   "def": "medicine (“profession”); medical."
+  }
+ ],
+ "met-": [
+  {
+   "id": [],
+   "def": "prevocalic form of meta-"
+  }
+ ],
+ "micro-": [
+  {
+   "id": [
+    "very small"
+   ],
+   "def": "Very small."
+  },
+  {
+   "id": [
+    "millionth"
+   ],
+   "def": "One millionth."
+  },
+  {
+   "id": [
+    "micronationalism"
+   ],
+   "def": "Pertaining to an aspect of micronationalism; micronational."
+  }
+ ],
+ "mid-": [
+  {
+   "id": [
+    "midtime"
+   ],
+   "def": "Denoting the middle part."
+  },
+  {
+   "id": [
+    "middle"
+   ],
+   "def": "Occupying a middle position."
+  },
+  {
+   "id": [
+    "intermediate"
+   ],
+   "def": "Intermediate"
+  },
+  {
+   "id": [
+    "amid"
+   ],
+   "def": "Amid."
+  },
+  {
+   "id": [
+    "during"
+   ],
+   "def": "During, in the middle of doing something."
+  }
+ ],
+ "mis-": [
+  {
+   "id": [],
+   "def": "Bad or wrong; badly or wrongly."
+  },
+  {
+   "id": [],
+   "def": "Incorrect; incorrectly."
+  },
+  {
+   "id": [],
+   "def": "Failed; in a manner resulting in failure (to do, complete or achieve something)."
+  },
+  {
+   "id": [],
+   "def": "Unintentional, accidental, mistaken; unintentionally, accidentally, mistakenly."
+  },
+  {
+   "id": [],
+   "def": "False, falsely."
+  }
+ ],
+ "mon-": null,
+ "mono-": [
+  {
+   "id": [],
+   "def": "one, single, only"
+  }
+ ],
+ "multi-": [
+  {
+   "id": [],
+   "def": "More than one; pertaining to more than one thing."
+  },
+  {
+   "id": [],
+   "def": "Many; pertaining to many things."
+  }
+ ],
+ "musculo-": [
+  {
+   "id": [],
+   "def": "muscle"
+  }
+ ],
+ "muta-": [
+  {
+   "id": [],
+   "def": "Relating to mutation."
+  },
+  {
+   "id": [],
+   "def": "Relating to modification."
+  }
+ ],
+ "mytho-": [
+  {
+   "id": [],
+   "def": "myth"
+  }
+ ],
+ "new-": [
+  {
+   "id": [],
+   "def": "newly, recently"
+  },
+  {
+   "id": [],
+   "def": "anew, again, re-"
+  }
+ ],
+ "non-": [
+  {
+   "id": [],
+   "def": "Used in the sense of no or none, to show lack of or failure to perform; or in the sense of not, to negate the meaning of the word to which it is prefixed."
+  },
+  {
+   "id": [
+    "not"
+   ],
+   "def": "Not, the negation of the root word (a quality)."
+  },
+  {
+   "id": [
+    "absence"
+   ],
+   "def": "Absence, the absence of the root (a quantity)."
+  },
+  {
+   "id": [
+    "avoiding"
+   ],
+   "def": "Avoiding an action."
+  },
+  {
+   "id": [
+    "neutral"
+   ],
+   "def": "Neutral in quality."
+  },
+  {
+   "id": [
+    "nine"
+   ],
+   "def": "prevocalic form of nona-"
+  }
+ ],
+ "ob-": [
+  {
+   "id": [],
+   "def": "Against; facing; a combining prefix found in verbs of Latin origin."
+  },
+  {
+   "id": [],
+   "def": "Of a reversed shape."
+  },
+  {
+   "id": [],
+   "def": "Obligatory; prepended to the name of a topic being mentioned to avoid accusations of being off-topic."
+  }
+ ],
+ "off-": [
+  {
+   "id": [],
+   "def": "Away from; off."
+  },
+  {
+   "id": [],
+   "def": "not quite; almost"
+  }
+ ],
+ "out-": [
+  {
+   "id": [],
+   "def": "External to, on the outside of"
+  },
+  {
+   "id": [],
+   "def": "Toward the outside of, away from"
+  },
+  {
+   "id": [],
+   "def": "Forms verbs with the sense of surpassing or exceeding the prefixed word. This construction is productive."
+  },
+  {
+   "id": [],
+   "def": "Greater than"
+  },
+  {
+   "id": [],
+   "def": "Beyond"
+  },
+  {
+   "id": [],
+   "def": "Completely"
+  }
+ ],
+ "over-": [
+  {
+   "id": [
+    "above or higher"
+   ],
+   "def": "Above, or higher."
+  },
+  {
+   "id": [
+    "superior"
+   ],
+   "def": "Superior."
+  },
+  {
+   "id": [
+    "excessively"
+   ],
+   "def": "Excessive; excessively."
+  },
+  {
+   "id": [
+    "surrounding or covering"
+   ],
+   "def": "Surrounding or covering."
+  },
+  {
+   "id": [
+    "extremely or intensely"
+   ],
+   "def": "Exceptional; extremely or intensely."
+  }
+ ],
+ "oxy-": [
+  {
+   "id": [],
+   "def": "Sharp, keen, acute, pungent, acid"
+  },
+  {
+   "id": [],
+   "def": "Concerning oxygen"
+  }
+ ],
+ "philo-": null,
+ "photo-": [
+  {
+   "id": [],
+   "def": "light, electromagnetic radiation"
+  },
+  {
+   "id": [],
+   "def": "photography"
+  }
+ ],
+ "pre-": [
+  {
+   "id": [
+    "anterior"
+   ],
+   "def": "Before; physically in front of."
+  },
+  {
+   "id": [
+    "anterior",
+    "anatomy"
+   ],
+   "def": "Synonym of anterior."
+  },
+  {
+   "id": [
+    "beforehand"
+   ],
+   "def": "Before; earlier in time; beforehand."
+  }
+ ],
+ "pro-": [
+  {
+   "id": [
+    "agreement"
+   ],
+   "def": "agreeing with; supporting; favouring"
+  },
+  {
+   "id": [
+    "subsitution"
+   ],
+   "def": "substituting for"
+  },
+  {
+   "id": [
+    "forward"
+   ],
+   "def": "forward movement"
+  },
+  {
+   "id": [
+    "earlier"
+   ],
+   "def": "earlier; prior"
+  },
+  {
+   "id": [
+    "precursor"
+   ],
+   "def": "precursor (molecule)"
+  },
+  {
+   "id": [
+    "simple"
+   ],
+   "def": "rudimentary"
+  },
+  {
+   "id": [
+    "facing"
+   ],
+   "def": "in front of"
+  }
+ ],
+ "psycho-": [
+  {
+   "id": [],
+   "def": "Relating to the soul, the mind, or to psychology."
+  }
+ ],
+ "pur-": [
+  {
+   "id": [],
+   "def": "In words borrowed through Anglo-Norman: involving forward movement or completeness."
+  }
+ ],
+ "re-": [
+  {
+   "id": [],
+   "def": "again, anew"
+  },
+  {
+   "id": [],
+   "def": "a completive or intensification of the base; up, a-, out"
+  },
+  {
+   "id": [],
+   "def": "back, backward"
+  }
+ ],
+ "retro-": [
+  {
+   "id": [
+    "back or backward"
+   ],
+   "def": "Back or backward."
+  },
+  {
+   "id": [
+    "behind, physically"
+   ],
+   "def": "Behind."
+  },
+  {
+   "id": [
+    "in the opposite direction"
+   ],
+   "def": "In the opposite direction."
+  },
+  {
+   "id": [
+    "before, temporally"
+   ],
+   "def": "Pertaining to an earlier time."
+  },
+  {
+   "id": [
+    "old-fashioned or old-school"
+   ],
+   "def": "Old-fashioned or old school."
+  }
+ ],
+ "s-": [
+  {
+   "id": [],
+   "def": "Subatomic particles with a spin (quantum angular momentum) of 0, predicted by supersymmetry; the bosonic equivalent of known fermions."
+  },
+  {
+   "id": [],
+   "def": "secondary form"
+  },
+  {
+   "id": [],
+   "def": "Super."
+  }
+ ],
+ "socio-": [
+  {
+   "id": [],
+   "def": "society"
+  }
+ ],
+ "sub-": [
+  {
+   "id": [],
+   "def": "Under, beneath."
+  },
+  {
+   "id": [],
+   "def": "Subsidiary, secondary."
+  },
+  {
+   "id": [],
+   "def": "Almost, nearly."
+  }
+ ],
+ "super-": [
+  {
+   "id": [],
+   "def": "located above; (anatomy) superior in position"
+  },
+  {
+   "id": [],
+   "def": "a more inclusive category"
+  },
+  {
+   "id": [],
+   "def": "beyond, over, or upon"
+  },
+  {
+   "id": [],
+   "def": "greater than in quantity"
+  },
+  {
+   "id": [],
+   "def": "excessive; exceptionally large in quantity"
+  },
+  {
+   "id": [],
+   "def": "superior in title or status"
+  },
+  {
+   "id": [],
+   "def": "superior in power or potency"
+  },
+  {
+   "id": [],
+   "def": "intensely, extremely, or exceptional"
+  },
+  {
+   "id": [],
+   "def": "regarding supersymmetry"
+  },
+  {
+   "id": [],
+   "def": "regarding superheroes"
+  }
+ ],
+ "sur-": [
+  {
+   "id": [],
+   "def": "A syncopic variant of super-."
+  }
+ ],
+ "sym-": null,
+ "techno-": [
+  {
+   "id": [],
+   "def": "Relating to technology."
+  }
+ ],
+ "tele-": [
+  {
+   "id": [],
+   "def": "over a distance"
+  },
+  {
+   "id": [],
+   "def": "television"
+  },
+  {
+   "id": [],
+   "def": "telegraph"
+  },
+  {
+   "id": [],
+   "def": "telephone"
+  },
+  {
+   "id": [],
+   "def": "teleport"
+  },
+  {
+   "id": [],
+   "def": "telecommunication"
+  }
+ ],
+ "theo-": [
+  {
+   "id": [],
+   "def": "god; deity"
+  }
+ ],
+ "toxi-": [
+  {
+   "id": [],
+   "def": "poison"
+  }
+ ],
+ "trans-": [
+  {
+   "id": [
+    "across"
+   ],
+   "def": "Extending across, through, or over."
+  },
+  {
+   "id": [
+    "beyond"
+   ],
+   "def": "To or on the other side of, beyond; outside of."
+  },
+  {
+   "id": [],
+   "def": "A compound in which two atoms or groups are situated on opposite sides of some plane of symmetry passing through the compound. (Also used without the hyphen as an adjective; see trans.)"
+  },
+  {
+   "id": [
+    "transgender"
+   ],
+   "def": "Transgender or transsexual, or pertaining to those who are transgender or transsexual."
+  }
+ ],
+ "tri-": [
+  {
+   "id": [],
+   "def": "Three."
+  },
+  {
+   "id": [
+    "digit"
+   ],
+   "def": "Used for the digit three to form systematic element names of elements whose existence has been predicted, and which have not yet been given a trivial name."
+  },
+  {
+   "id": [],
+   "def": "Used in combination with a known element name (e.g. 'tri-silicon', 'tri-lead') to designate an unknown element that would reside three periods lower than the known element on a Mendeleev-type periodic table. See Mendeleev's predicted elements."
+  }
+ ],
+ "un-": [
+  {
+   "id": [],
+   "def": "not"
+  },
+  {
+   "id": [],
+   "def": "lack of"
+  },
+  {
+   "id": [],
+   "def": "contrary to traditional norms; unconventional"
+  },
+  {
+   "id": [
+    "reversive"
+   ],
+   "def": "the inverse of a specified action"
+  },
+  {
+   "id": [],
+   "def": "deprive of, release from, free from, remove from, extract from"
+  },
+  {
+   "id": [
+    "intensifier"
+   ],
+   "def": "intensifying a verb that already suggests opposition or removal"
+  },
+  {
+   "id": [
+    "digit"
+   ],
+   "def": "Used for the digit one to form systematic element names of elements whose existence has been predicted, and which have not yet been given a trivial name."
+  },
+  {
+   "id": [],
+   "def": "Used to form large numbers as the first in the sequence."
+  }
+ ],
+ "under-": [
+  {
+   "id": [],
+   "def": "Beneath, under"
+  },
+  {
+   "id": [],
+   "def": "To go from one side to the other; to progress along a path"
+  },
+  {
+   "id": [],
+   "def": "Less than, beneath in quantity"
+  },
+  {
+   "id": [],
+   "def": "Deficient, below what is correct, insufficient"
+  },
+  {
+   "id": [],
+   "def": "Subordinate to"
+  }
+ ],
+ "uni-": [
+  {
+   "id": [],
+   "def": "one, single"
+  }
+ ],
+ "up-": [
+  {
+   "id": [],
+   "def": "Used to indicate increase."
+  },
+  {
+   "id": [],
+   "def": "Used to indicate higher position or direction, literally or figuratively."
+  }
+ ],
+ "with-": [
+  {
+   "id": [],
+   "def": "Prefix meaning \"against\", \"in opposition to\"."
+  },
+  {
+   "id": [],
+   "def": "Prefix meaning \"back\", \"back around\", \"in reverse\", \"in return\"."
+  },
+  {
+   "id": [],
+   "def": "Prefix meaning \"off\", \"out\", \"away\", \"from\"."
+  },
+  {
+   "id": [],
+   "def": "Prefix meaning \"with\", \"along with\", \"together (with)\"."
+  }
+ ]
+}

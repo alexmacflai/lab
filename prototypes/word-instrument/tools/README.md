@@ -16,7 +16,7 @@ node build-lexicon.js --report
 | Source | What it gives | Where it comes from |
 |---|---|---|
 | WordNet 3.1 | Word class, senses, examples, synonyms, antonyms, related forms | The `wordnet-db` package, read by `wordnet.js` |
-| Wiktionary | Entries WordNet lacks, extra antonyms, the pieces of a word | `sources/wiktionary.json`, made by `wiktionary.js` from Kaikki.org's file for each word |
+| Wiktionary | Entries WordNet lacks, extra antonyms, the pieces of a word, the senses of prefixes and suffixes | `sources/wiktionary.json`, made by `wiktionary.js` from Kaikki.org's file for each word; `sources/affixes.json`, made by `affixes.js` |
 | Datamuse | The words most often found beside a word | `sources/datamuse.json`: `rel_jjb` for a noun, `rel_jja` for an adjective |
 | TeX hyphenation patterns | Where the spelling breaks into syllables | The `hyphen` package, US English |
 | eSpeak NG | The sounds of a word and their stress | `sources/espeak.json`, from `synthesize_ipa` in `../vendor/espeak-ng`, voice `en-gb` |
@@ -31,6 +31,8 @@ node build-lexicon.js --report
 - The 31 words of the first collection.
 - Their other forms: words that WordNet links to them as derived or related, followed up to three steps, and words Wiktionary lists as derived or related that are the word with a common prefix or suffix, such as *respectful* or *rerun*. A form must be in WordNet and in Kaikki.
 
+Each prefix and suffix the words use has its own entry, `affixes` in `lexicon-data.js`, with its senses. These entries are not in the dictionary's index. A piece's meaning is, in order: the meaning the word's own Wiktionary entry gives it; the sense that entry names, as *agent noun* for the *-er* of *runner*; for a suffix, the sense that makes the word's class; for a prefix on a word of the same class, the sense that names that class, as *in-* means *not* in *inactive*; otherwise the first sense. To refresh them, run `node build-lexicon.js --affixes` to list the affixes, fetch each one's Kaikki file into a folder as `<affix>.jsonl` (`-er` is at `https://kaikki.org/dictionary/English/meaning/-/-e/-er.jsonl`), and run `KK=<folder>/ node affixes.js <affixes>`.
+
 eSpeak reads a word with a hyphen, such as *X-ray*, with a space in its place, so that each part gets its own sounds.
 
 To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary/English/meaning/<first letter>/<first two letters>/<word>.jsonl`) into a folder, then run `KK=<folder>/ node wiktionary.js --all <words>`, add their rows to `datamuse.json` and `espeak.json`, and build.
@@ -38,7 +40,7 @@ To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary
 ## What the sources lack
 
 - Antonyms: about half the words have none.
-- The meaning of a prefix or suffix: Wiktionary holds it in the affix's own entry, which is not fetched yet.
+- The right sense of a prefix or suffix: Wiktionary names it for some words only. For the rest the build takes the sense that makes the word's class, as *-ly* makes adverbs, or the first sense, which can be wrong.
 - Pieces older than English: *contemplate* and *spectacle* came into English whole, so they show as one piece.
 - Words beside a verb: Datamuse's neighbours suit nouns and adjectives only.
 - Forms that neither WordNet nor Wiktionary ties to a word, such as *unhappy* for *happy*: a word only turns into the forms the sources link to it.
