@@ -107,5 +107,18 @@ window.Formant = (() => {
     }
     return out;
   }
-  return { frames, parts, match, level };
+  /* Takes the stretch from a to b (seconds) straight from the reference reading, at the loudness match() works to,
+     with a few milliseconds of crossfade at each end. For a sound the synthesiser cannot make convincingly. */
+  function borrow(wave, hz, ref, refHz, a, b) {
+    const top = Math.max(...level(ref, refHz)) || 1, A = Math.round(a * hz), B = Math.min(wave.length, Math.round(b * hz)), fade = Math.round(0.003 * hz);
+    for (let i = A; i < B; i++) {
+      const at = i * refHz / hz, k = Math.floor(at), f = at - k, v = ((ref[k] || 0) * (1 - f) + (ref[k + 1] || 0) * f) / top;
+      const w = Math.min(1, (i - A) / fade, (B - 1 - i) / fade);
+      wave[i] = wave[i] * (1 - w) + v * w;
+    }
+    return wave;
+  }
+  /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
+  const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
+  return { frames, parts, match, level, borrow, borrowed };
 })();
