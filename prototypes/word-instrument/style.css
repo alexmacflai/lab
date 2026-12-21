@@ -184,6 +184,7 @@ body.dict main{visibility:hidden}
 .dcol{--w0:clamp(40px,13.7vw,96px);position:absolute;left:50%;top:47.9%;width:min(700px,calc(100% - 48px));transform:translateX(-50%)}
 .dw{position:absolute;left:0;top:calc(var(--w0)*-.5);height:var(--w0);font:var(--w0)/1 var(--serif);white-space:nowrap}
 #dq{position:absolute;left:0;top:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:transparent;caret-color:transparent;cursor:pointer}
+#dict.empty #dq{cursor:text}
 #dq::selection{background:transparent}
 .dm{position:relative;display:inline-block;height:100%;pointer-events:none}
 .dm .ph{color:var(--ter)}

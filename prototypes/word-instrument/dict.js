@@ -61,7 +61,7 @@ window.Dict = (() => {
   function draw() {
     const empty = el.classList.contains('empty'), a = input.selectionStart ?? st.raw.length, b = input.selectionEnd ?? a;
     el.classList.toggle('unknown', st.floating); el.classList.toggle('browsing', st.browsing);
-    if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Enter a word</span>';
+    if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Type a word</span>';
     else if (st.floating) {
       /* Letters that cannot settle into a word. Each holds a pose, then jumps to the next, on its own clock:
          up or down by whole pixels, like a slow display, never a glide and never a tilt. They leave the line one after
@@ -151,8 +151,8 @@ window.Dict = (() => {
 
   input.addEventListener('input', e => {
     st.raw = input.value; st.browsing = false; st.glide = false; seek();
-    /* a key knocks softly, a little higher for a letter added than for one taken away; one that lands on no entry thuds */
-    if (st.unknown) S.dull(); else S.key(/^delete/.test(e.inputType || '') ? 0.2 : 0.6 + (input.value.length % 5) * 0.08);
+    /* a key that adds a letter ticks high, one that takes letters away ticks low; one that lands on no entry thuds */
+    if (st.unknown) S.dull(); else S.tick(/^delete/.test(e.inputType || '') ? 0.35 : 0.6 + (input.value.length % 5) * 0.06);
   });
   /* while a control is open on the word, the index stands still */
   const busy = () => document.body.classList.contains('ctl');
@@ -164,7 +164,7 @@ window.Dict = (() => {
     if (e.key === 'Tab' && st.sug && !e.shiftKey) {
       e.preventDefault();
       st.raw = input.value = words[st.sel]; input.setSelectionRange(st.raw.length, st.raw.length);
-      S.key(0.9); seek();
+      S.tick(0.8); seek();
     }
   });
   /* moving the caret or selecting inside a browsed word turns it back into text being edited */
@@ -255,7 +255,7 @@ window.Dict = (() => {
   /* empty the input: back to the bare line that waits for a word */
   function clear() {
     if (!st.raw) return false;
-    st.raw = input.value = ''; st.browsing = false; st.glide = false; S.key(0.2); seek(); input.focus({ preventScroll: true });
+    st.raw = input.value = ''; st.browsing = false; st.glide = false; S.tick(0.35); seek(); input.focus({ preventScroll: true });
     return true;
   }
   return { enter, leave, clear, st, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
