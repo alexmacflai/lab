@@ -5,7 +5,7 @@ const POS = { n: 'noun', v: 'verb', a: 'adj', r: 'adv', s: 'adj' }, NAME = { n: 
 const data = {}, index = {};
 for (const p of ['noun', 'verb', 'adj', 'adv']) {
   data[p] = fs.readFileSync(D + 'data.' + p);
-  index[p] = {};
+  index[p] = Object.create(null);
   for (const l of fs.readFileSync(D + 'index.' + p, 'utf8').split('\n')) {
     if (!l || l[0] === ' ') continue;
     const f = l.trim().split(' '), np = +f[3], offs = f.slice(4 + np + 2).map(Number);

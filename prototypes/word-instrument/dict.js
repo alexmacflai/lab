@@ -25,12 +25,12 @@ window.Dict = (() => {
     clearTimeout(timer);
     st.sug = ''; st.unknown = false;
     if (!q) { st.sel = -1; st.floating = false; el.classList.add('empty'); draw(); return; }
-    let i = words.indexOf(q);
-    if (i < 0) { i = words.findIndex(w => w.startsWith(q)); if (i >= 0) st.sug = words[i].slice(q.length); }
+    let i = words.findIndex(w => w.toLowerCase() === q);
+    if (i < 0) { i = words.findIndex(w => w.toLowerCase().startsWith(q)); if (i >= 0) st.sug = words[i].slice(q.length); }
     if (i >= 0) { st.sel = i; st.floating = false; target = i; gapTo = 0; }
     else {
       /* no entry: the typed word takes its alphabetical place between two entries, without joining the dictionary */
-      st.sel = -1; st.unknown = true; st.ins = words.filter(w => w < q).length; target = st.ins - 0.5; gapTo = 1;
+      st.sel = -1; st.unknown = true; st.ins = words.filter(w => w.toLowerCase() < q).length; target = st.ins - 0.5; gapTo = 1;
       /* its letters come adrift at once, while the index is still on its way to the gap */
       st.floating = true;
     }
