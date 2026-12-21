@@ -6,7 +6,8 @@
   const W = {}, GROUP = {};
 
   /* 'in|tro|spec|tion' and 'ˌɪn trə ˈspɛk ʃən' become syllables with their letters, sounds and stress */
-  const SOUND = /tʃ|dʒ|eɪ|aɪ|ɔɪ|aʊ|əʊ|ɪə|eə|ʊə|.ː|./gu;
+  /* əl before a consonant or the end is one sound, the l that carries a syllable on its own, as the voice has it */
+  const SOUND = /tʃ|dʒ|eɪ|aɪ|ɔɪ|aʊ|əʊ|ɪə|eə|ʊə|əl(?![aeiouɑɒæɔəɛɜɪʊʌ])|.ː|./gu;
   function spoken(syl, ipa) {
     const said = ipa.split(' '), syllables = [], phones = [];
     let a = 0;
