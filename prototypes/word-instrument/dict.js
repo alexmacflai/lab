@@ -19,6 +19,10 @@ window.Dict = (() => {
   let words = [], pos = 0, target = 0, gap = 0, gapTo = 0, raf = 0, timer = 0, onOpen = null, onHold = null;
   const pool = new Map(), ticks = new Map();
 
+  /* the selected word's details are asked for once the index rests on it, so that opening it does not wait */
+  let rest = 0;
+  const ahead = () => { clearTimeout(rest); rest = setTimeout(() => { if (st.on && st.sel >= 0) L.fetch(words[st.sel]); }, 150); };
+
   /* where the typed text leads: its own entry, or the first entry that starts with it, or a gap between two entries */
   function seek() {
     const q = st.raw.trim().toLowerCase(), was = el.classList.contains('empty');
@@ -27,7 +31,7 @@ window.Dict = (() => {
     if (!q) { st.sel = -1; st.floating = false; el.classList.add('empty'); draw(); return; }
     let i = words.findIndex(w => w.toLowerCase() === q);
     if (i < 0) { i = words.findIndex(w => w.toLowerCase().startsWith(q)); if (i >= 0) st.sug = words[i].slice(q.length); }
-    if (i >= 0) { st.sel = i; st.floating = false; target = i; gapTo = 0; }
+    if (i >= 0) { st.sel = i; st.floating = false; target = i; gapTo = 0; ahead(); }
     else {
       /* no entry: the typed word takes its alphabetical place between two entries, without joining the dictionary */
       st.sel = -1; st.unknown = true; st.ins = words.filter(w => w.toLowerCase() < q).length; target = st.ins - 0.5; gapTo = 1;
@@ -47,7 +51,7 @@ window.Dict = (() => {
     clearTimeout(timer);
     Object.assign(st, { raw: words[i], sug: '', sel: i, unknown: false, floating: false, browsing: true, glide: true });
     input.value = st.raw; input.select();
-    target = i; gapTo = 0;
+    target = i; gapTo = 0; ahead();
     S.detent(0.5);
     draw(); run();
   }
@@ -185,7 +189,8 @@ window.Dict = (() => {
   });
   input.addEventListener('pointermove', e => {
     if (!down || down.drag || e.buttons !== 1 || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
-    down.drag = true; onHold?.(words[st.sel]); window.Gesture.start(down.x, down.y, e);
+    if (onHold?.(words[st.sel]) === false) return;
+    down.drag = true; window.Gesture.start(down.x, down.y, e);
   });
   /* a press that ends without a click, as a drag across text does, must not be remembered as still held */
   input.addEventListener('pointerup', e => { if (down?.drag) { down.done = true; window.Gesture.end(e); } else { const d = down; setTimeout(() => { if (down === d) down = null; }, 0); } });
@@ -193,7 +198,7 @@ window.Dict = (() => {
   input.addEventListener('contextmenu', e => {
     if (!held()) return;
     e.preventDefault(); down = null;
-    onHold?.(words[st.sel]); window.Radial.open(e.clientX, e.clientY);
+    if (onHold?.(words[st.sel]) !== false) window.Radial.open(e.clientX, e.clientY);
   });
   input.addEventListener('click', e => {
     if (down?.done || window.Radial.on) { down = null; return; }

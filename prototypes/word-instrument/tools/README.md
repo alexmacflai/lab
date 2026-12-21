@@ -1,6 +1,6 @@
 # Word data
 
-`build-lexicon.js` writes `../lexicon-data.js`, the words the prototype reads. Nothing here runs in the page.
+`build-lexicon.js` writes what the prototype reads: `../lexicon-index.js`, the list of words, and `../data/`, the words themselves in alphabetical sections of 200 (`words-000.js` onwards) and the words that share each piece (`pieces-000.js` onwards). Nothing here runs in the page.
 
 ## Build
 
@@ -33,7 +33,7 @@ node build-lexicon.js --report
 - Words that Compare needs: for each word, enough of its listed synonyms and antonyms to reach three synonyms and two antonyms that the dictionary holds, where the sources list that many. Single words only. The fewest additions that do it were picked, most shared first.
 - Words that Transform needs: forms that bring a word to three other forms, taken from WordNet's derivation links and Wiktionary's related and derived words when they are in WordNet and are the same stem under another suffix. A form of a missing word class comes first.
 
-Each prefix and suffix the words use has its own entry, `affixes` in `lexicon-data.js`, with its senses. These entries are not in the dictionary's index. A piece's meaning is, in order: the meaning the word's own Wiktionary entry gives it; the sense that entry names, as *agent noun* for the *-er* of *runner*; for a suffix, the sense that makes the word's class; for a prefix on a word of the same class, the sense that names that class, as *in-* means *not* in *inactive*; otherwise the first sense. To refresh them, run `node build-lexicon.js --affixes` to list the affixes, fetch each one's Kaikki file into a folder as `<affix>.jsonl` (`-er` is at `https://kaikki.org/dictionary/English/meaning/-/-e/-er.jsonl`), and run `KK=<folder>/ node affixes.js <affixes>`.
+Each prefix and suffix the words use has its own entry, in `../data/affixes.json`, with its senses. These entries are not in the dictionary's index. A piece's meaning is, in order: the meaning the word's own Wiktionary entry gives it; the sense that entry names, as *agent noun* for the *-er* of *runner*; for a suffix, the sense that makes the word's class; for a prefix on a word of the same class, the sense that names that class, as *in-* means *not* in *inactive*; otherwise the first sense. To refresh them, run `node build-lexicon.js --affixes` to list the affixes, fetch each one's Kaikki file into a folder as `<affix>.jsonl` (`-er` is at `https://kaikki.org/dictionary/English/meaning/-/-e/-er.jsonl`), and run `KK=<folder>/ node affixes.js <affixes>`.
 
 Pieces come from the word's first origin in Wiktionary, so *butter* is not *butt* + *-er*. Where Wiktionary names none, as for *disadvantage*, the build tries a known prefix or suffix on another word and keeps it only when a source ties the two: Wiktionary lists the word as derived from the other and the word has one origin, or WordNet links them, as opposites for a prefix and as derived for a suffix, from a sense in common use. Only prefixes English still builds with are tried, such as *dis-*, *un-* and *re-*.
 

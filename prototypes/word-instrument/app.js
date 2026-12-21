@@ -86,6 +86,8 @@
     try { history[f](s, '', '#' + (s.w || '')); } catch (e) { try { history[f](s, ''); } catch (x) { /* no history here: Back is not available */ } }
   }
   function show(w, lens) {
+    /* a word whose details have not arrived is shown as soon as they do */
+    if (w && !L.loaded(w)) { L.ready(w, () => show(w, lens)); return; }
     hush(); window.Scrub?.end(); window.Radial?.close();
     if (w) { L.open(w); st.role = L.role; } st.now = -1; st.open = st.hit = null;
     if (lens && order.includes(lens)) st.lens = lens;
@@ -98,11 +100,11 @@
   function openWord(w) {
     if (w === L.word) return;
     if (!L.has(w)) { S.dull(); return; }
-    note(true); show(w); note(false);
-    S.lock(0.5);
+    L.ready(w, () => { note(true); show(w); note(false); S.lock(0.5); });
   }
   /* a word chosen in the dictionary opens in Define: it travels up to its place as the main word */
   function fromDict(lens, w = D.word || L.word) {
+    if (!L.loaded(w)) { L.ready(w, () => fromDict(lens, w)); return; }
     note(true);
     L.open(w); st.role = L.role; st.now = -1; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
     paint();
@@ -111,7 +113,7 @@
   }
   D.onOpen = w => fromDict('define', w);
   /* a control is about to be used on the word selected in the dictionary: it becomes the current word first */
-  D.onHold = w => { L.open(w); st.role = L.role; };
+  D.onHold = w => { if (!L.open(w)) { L.fetch(w); return false; } st.role = L.role; return true; };
   addEventListener('popstate', e => {
     let w = e.state?.w;
     if (e.state?.lens === 'dictionary') { if (!w || L.has(w)) show(w, 'dictionary'); return; }
@@ -125,6 +127,7 @@
     /* from the dictionary, the ring of forms switches the word and opens its definition */
     if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
+    if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i)); return; }
     hush(); st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
     L.open(L.roles[i].w);
     S.detent(1 - i / 4);
@@ -254,6 +257,9 @@
     if (!st.playing && !st.resume) return;
     window.Voice.stop(); st.playing = false; st.resume = 0; st.ph = -1; st.now = -1;
   }
+
+  /* the words that share a piece have arrived: the wheel of words fills in */
+  L.onPieces = () => { if (st.lens === 'dissect') paint(); };
 
   window.App = { st, order, go, paint, speak, setRole, openWord };
   /* the page opens on the empty dictionary, unless its address names a word */
