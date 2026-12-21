@@ -42,10 +42,11 @@ function beside(word, pos) {
   return ((WK[word] || {}).usage || []).filter(u => new RegExp('(^| )' + word + '( |$)').test(u) && /^\S+ \S+( \S+)?$/.test(u) && !/,|^(to|a|an|the) /.test(u)).slice(0, 5);
 }
 
-/* ---- Compare: synonyms by how near they sit in WordNet, antonyms by how they were reached ---- */
+/* ---- Compare: synonyms by how near they sit in WordNet, antonyms by how they were reached.
+   Only single words are listed: a great deal of, or old-fashioned, are left out ---- */
 function compare(word, m) {
   const self = w => w.toLowerCase() === word, seen = new Set([word]), syn = [], ant = [];
-  const take = (list, w, c, gloss) => { const k = w.toLowerCase(); if (seen.has(k) || !plainWord(w)) return false; seen.add(k); list.push([w, +c.toFixed(2), gloss]); return true; };
+  const take = (list, w, c, gloss) => { const k = w.toLowerCase(); if (seen.has(k) || !plainWord(w) || /[ -]/.test(w)) return false; seen.add(k); list.push([w, +c.toFixed(2), gloss]); return true; };
   const near = [], close = [], loose = [], direct = [], viaSense = [], viaCluster = [];
   m.mine.forEach((s, i) => {
     const me = s.words.findIndex(self) + 1;
