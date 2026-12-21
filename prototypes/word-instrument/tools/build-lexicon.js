@@ -192,6 +192,7 @@ function guess(word) {
    Wiktionary's senses for a prefix or suffix are written for a dictionary entry and run to a line or more:
    under a piece there is room for a few words. So the common ones are written here by hand, by the class of
    word they make where that changes the meaning. Others fall back on Wiktionary's sense, cut to its core. */
+const REVIEW = require('./sources/dissect-review.js');
 const SHORT = {
   '-ly': { adverb: 'in this way', adjective: 'like, typical of', '*': 'in this way' }, '-ally': 'in this way', '-ness': 'the state of being',
   '-er': { adjective: 'more', '*': 'one who, that which' }, '-or': 'one who, that which', '-ing': { adjective: 'doing', '*': 'the act or its result' },
@@ -280,6 +281,9 @@ function dissect(word, pos) {
       said = linked(word, rest, ['!']) || pos === 'adjective' || pos === 'adverb' || is(rest, 'adjective') ? 'not' : pos === 'verb' || is(next, 'verb') || is(rest, 'verb') ? 'in, into' : 'not';
     } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
     else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
+    /* the hand review comes last: it fills a root the sources left blank and replaces one they got wrong */
+    const mine = got.length > 1 && (REVIEW.fix[word + ':' + p.txt] ?? REVIEW.fix[p.txt] ?? (said ? undefined : REVIEW.fill[word + ':' + p.txt] ?? REVIEW.fill[p.txt]));
+    if (mine) { said = mine; if (mine.length > 34) throw new Error('Review meaning too long: ' + p.txt + ' ' + mine); return `${p.txt}:${p.kind}:${mine}`; }
     return `${p.txt}:${p.kind}:${lower(tight(said))}`;
   }).join('|');
 }
