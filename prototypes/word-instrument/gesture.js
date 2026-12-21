@@ -19,6 +19,7 @@ window.Gesture = (() => {
       syn: L.synonyms.slice(0, L.shown.syn).map(([w, c], i) => ({ w, at: c * LEVELS, id: 's' + i })),
       ant: L.antonyms.slice(0, L.shown.ant).map(([w, c], i) => ({ w, at: -c * LEVELS, id: 'a' + i }))
     };
+    const v = document.getElementById('veil'); v.style.setProperty('--vx', x + 'px'); v.style.setProperty('--vy', y + 'px');
     el.classList.add('on'); document.body.classList.add('ctl');
     o.style.left = x + 'px'; o.style.top = y + 'px';
     move(e);

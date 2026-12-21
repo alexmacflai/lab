@@ -8,6 +8,7 @@ window.Radial = (() => {
   let c = null, aim = -1, quiet = 0;
   const angle = k => -Math.PI / 2 + k * 2 * Math.PI / n;
 
+  const veil = (x, y) => { const v = document.getElementById('veil'); v.style.setProperty('--vx', x + 'px'); v.style.setProperty('--vy', y + 'px'); };
   /* the ring sits on the word itself, wherever the pointer was */
   function open() {
     if (c) return;
@@ -19,11 +20,12 @@ window.Radial = (() => {
     const line = (k, r1, r2, cls = '') => `<line class="${cls}" x1="${Math.cos(angle(k)) * r1}" y1="${Math.sin(angle(k)) * r1}" x2="${Math.cos(angle(k)) * r2}" y2="${Math.sin(angle(k)) * r2}"/>`;
     el.innerHTML = `<div class="ring" style="left:${c.x}px;top:${c.y}px"><svg viewBox="${-R - 12} ${-R - 12} ${2 * R + 24} ${2 * R + 24}" width="${2 * R + 24}" height="${2 * R + 24}">` +
       `<circle class="grad" r="${R}" fill="none" stroke-width="5" stroke-dasharray="1 ${(2 * Math.PI * R / 90 - 1).toFixed(3)}" transform="rotate(-90.3)"/>` +
-      order.map((_, k) => line(k, R - 8, R + 8, 'major')).join('') + line(cur, 0, R - 18, 'needle') + '</svg>' +
+      order.map((_, k) => line(k, R - 8, R + 8, k === cur ? 'major aim' : 'major')).join('') + line(cur, 7, R - 14, 'needle') + '<circle class="hub" r="7"/></svg>' +
       order.map((r, k) => {
         const cx = Math.cos(angle(k)), cy = Math.sin(angle(k)), side = Math.abs(cx) < 0.2 ? (cy > 0 ? 'b' : 'm') : cx > 0 ? 'r' : 'l';
-        return `<button type="button" class="${side}${k === cur ? ' cur' : ''}" style="left:${cx * (R + 20)}px;top:${cy * (R + 20)}px">${L.roles[r].role}${L.roles[r].kind ? ', ' + L.roles[r].kind : ''}<span>${L.roles[r].w}</span></button>`;
+        return `<button type="button" class="${side}${k === cur ? ' cur aim' : ''}" style="left:${cx * (R + 20)}px;top:${cy * (R + 20)}px"><b>${L.roles[r].role}${L.roles[r].kind ? ', ' + L.roles[r].kind : ''}</b><span>${L.roles[r].w}</span></button>`;
       }).join('') + '</div>';
+    veil(c.x, c.y);
     el.classList.add('on'); document.body.classList.add('ctl', 'deep');
     S.tick(0.5);
   }
@@ -41,7 +43,9 @@ window.Radial = (() => {
     if (i < 0 || i === aim) return;
     aim = i;
     const nd = el.querySelector('.needle');
-    nd.setAttribute('x2', Math.cos(angle(i)) * (R - 18)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 18));
+    nd.setAttribute('x1', Math.cos(angle(i)) * 7); nd.setAttribute('y1', Math.sin(angle(i)) * 7);
+    nd.setAttribute('x2', Math.cos(angle(i)) * (R - 14)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 14));
+    el.querySelectorAll('.major').forEach((m, k) => m.classList.toggle('aim', k === i));
     el.querySelectorAll('button').forEach((b, k) => b.classList.toggle('aim', k === i));
     S.tick(0.9 - i / 8);
   }
