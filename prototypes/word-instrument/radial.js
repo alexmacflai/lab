@@ -12,7 +12,7 @@ window.Radial = (() => {
   function open() {
     if (c) return;
     order = L.ring; n = order.length;
-    const w = document.getElementById('word').getBoundingClientRect();
+    const w = window.Dict?.st.on ? window.Dict.box : document.getElementById('word').getBoundingClientRect();
     c = { x: Math.max(R + 120, Math.min(innerWidth - R - 120, w.left + w.width / 2)), y: w.top + w.height / 2 };
     const cur = order.indexOf(A.st.role);
     aim = cur;
@@ -53,7 +53,7 @@ window.Radial = (() => {
     if (i < 0) { if (!stay) close(); return; }
     if (Math.hypot(x - c.x, y - c.y) > R + 130) { close(); return; }
     close();
-    if (order[i] === A.st.role) S.lock(0.5); else A.setRole(order[i]);
+    if (order[i] === A.st.role && A.st.lens !== 'dictionary') S.lock(0.5); else A.setRole(order[i]);
   }
   el.addEventListener('pointermove', e => track(e.clientX, e.clientY));
   el.addEventListener('click', e => { if (performance.now() > quiet) release(e.clientX, e.clientY); });
