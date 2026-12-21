@@ -5,6 +5,7 @@
    Run: npm install, then node build-lexicon.js. See README.md for where each source file comes from. */
 const fs = require('fs'), path = require('path');
 const WN = require('./wordnet.js'), hyphen = require('hyphen/en-us');
+const REVIEW = require('./sources/dissect-review.js');
 /* objects without a prototype, so that words such as constructor are looked up like any other */
 const src = f => Object.assign(Object.create(null), JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8')));
 const WK = src('wiktionary.json'), DM = src('datamuse.json'), SAID = src('espeak.json');
@@ -158,9 +159,10 @@ function lay(text, pieces, depth = 0) {
   return [...out, ...(inner || [{ txt: root, kind: 'root', src: pieces[r], stem }]), ...tail];
 }
 function best(text, word, depth = 0) {
+  if (text === word && Object.hasOwn(REVIEW.split, word)) return handPieces(word);
   const tries = ((WK[word] || {}).piecesAll || []).map(p => lay(text, p, depth)).filter(Boolean);
   if (!tries.length && depth < 3) tries.push(...guess(word).map(p => lay(text, p, depth)).filter(Boolean));
-  if (!tries.length && text === word) { const l = latin(word); if (l) tries.push(l); }
+  if (!tries.length && text === word) { const l = latin(word) || auto(word); if (l) tries.push(l); }
   return tries.sort((x, y) => y.length - x.length)[0] || null;
 }
 /* Where Wiktionary names no pieces, as for disadvantage, the word may still be a known prefix or suffix on
@@ -186,6 +188,76 @@ function guess(word) {
       for (const base of [stem, stem + 'e', stem.replace(/i$/, 'y'), stem.replace(/(.)\1$/, '$1')]) if (base.length > 2 && base !== word && known(base) && (made(word, base) || linked(word, base, ['+', '\\']))) { out.push([base, k]); break; }
     }
   }
+  return out;
+}
+
+/* ---- Dissect: the hand review of which words split ----
+   The sources leave a word whole when Wiktionary names no pieces and no source ties it to a shorter word. Three
+   rules in this file split it: the hand table in sources/dissect-review.js, English endings and prefixes on a
+   word the dictionary holds, and Latin prefixes, roots and endings. Each rule has a veto list in the same file. */
+const handPieces = word => {
+  const list = REVIEW.split[word];
+  if (!list.length) return null;
+  const out = list.map(x => { const [txt, kind, ...m] = x.split(':'); return { txt, kind, src: kind === 'suffix' ? '-' + txt : kind === 'prefix' ? txt + '-' : txt, said: m.join(':') || undefined, stem: kind === 'root' ? txt : undefined }; });
+  if (out.map(p => p.txt).join('') !== word) throw new Error('Hand pieces do not spell ' + word);
+  return out;
+};
+const ENDINGS = ['ability', 'isation', 'ization', 'ness', 'ment', 'less', 'hood', 'able', 'ible', 'ful', 'ism', 'ist', 'ize', 'ise', 'ing', 'ed', 'ly'];
+const stems = st => [st, st + 'e', st.replace(/i$/, 'y'), st.replace(/(.)\1$/, '$1')];
+const classOf = (w, c) => WN.lookup(w).some(x => x.pos === c);
+function autoEnd(word) {
+  for (const t of ENDINGS) {
+    if (!word.endsWith(t) || word.length < t.length + 4) continue;
+    const suffix = t === 'isation' || t === 'ization' ? 'ation' : t, cut = word.length - suffix.length;
+    for (const b of stems(word.slice(0, cut))) {
+      if (b.length < 4 || b === word || !IN.has(b)) continue;
+      if ((t === 'ing' || t === 'ed' || t === 'able' || t === 'ible') && !classOf(b, 'verb') && !(t === 'able' && classOf(b, 'noun'))) continue;
+      if ((t === 'ness' || t === 'ly') && !classOf(b, 'adjective')) continue;
+      if ((t === 'ize' || t === 'ise') && !(classOf(b, 'adjective') || classOf(b, 'noun'))) continue;
+      if ((t === 'isation' || t === 'ization') && !/iz?s?e$/.test(b)) continue;
+      return [{ txt: word.slice(0, cut), kind: 'root', src: b, stem: b }, { txt: suffix, kind: 'suffix', src: '-' + suffix }];
+    }
+  }
+  return null;
+}
+const AUTOPRE = ['un', 'non', 'anti', 'ir', 'il'];
+function auto(word) {
+  if (!/^[a-z]+$/.test(word) || REVIEW.veto.has(word)) return null;
+  for (const p of AUTOPRE) if (word.startsWith(p) && word.length > p.length + 3) {
+    const rest = word.slice(p.length), whole = IN.has(rest) && rest.length >= 4;
+    const inner = whole ? (best(rest, rest, 1) || autoEnd(rest)) : autoEnd(rest);
+    const base = inner || (whole ? [{ txt: rest, kind: 'root', src: rest, stem: rest }] : null);
+    if (base) return [{ txt: p, kind: 'prefix', src: p + '-' }, ...base];
+  }
+  return autoEnd(word) || latinGuess(word);
+}
+/* Latin parts without a Latin ancestor on record: a prefix, a root from the two lists and an ending */
+const LATAILS = new Set(['', 'e', 'ate', 'ation', 'ition', 'ive', 'ative', 'itive', 'ure', 'ous', 'ious', 'al', 'ial', 'ual', 'ary', 'ory', 'ity', 'ty', 'ic', 'ical', 'ile', 'ule', 'ular', 'acle', 'icle', 'ude', 'ent', 'ant', 'ence', 'ance', 'ency', 'ancy', 'ize', 'ise', 'ify', 'or', 'ion', 'sion', 'tion', 'ment', 'ism', 'ist', 'able', 'ible', 'ly', 'ity']);
+const ROOTS2 = Object.entries(REVIEW.roots).flatMap(([k, m]) => k.split(' ').map(r => [r, m]));
+const ALLROOTS = [...LAROOT, ...ROOTS2].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i).sort((a, b) => b[0].length - a[0].length);
+function latinGuess(word) {
+  if (word.length < 6) return null;
+  let best = null;
+  for (const [key, forms, , meaning] of [['', [''], 0, ''], ...LAPRE]) for (const f of forms) {
+    if (f && (f.length < 2 || !word.startsWith(f))) continue;
+    const rest = word.slice(f.length);
+    if (rest.length < 3) continue;
+    for (const [r, said] of ALLROOTS) {
+      if (r.length < 3 || !rest.startsWith(r)) continue;
+      const tail = rest.slice(r.length);
+      if (!LATAILS.has(tail) || (!f && !tail)) continue;
+      const score = f.length + r.length + tail.length;
+      if (!best || score > best.score) best = { score, f, r, tail, key, meaning, said };
+      break;
+    }
+  }
+  if (!best) return null;
+  const { f, r, tail, key, meaning, said } = best;
+  const body = tail === 'e' ? r + 'e' : r, end = tail === 'e' ? '' : tail;
+  const out = [];
+  if (f) out.push({ txt: f, kind: 'prefix', src: key, said: meaning });
+  out.push({ txt: body, kind: 'root', src: body, stem: body, said });
+  if (end) out.push({ txt: end, kind: 'suffix', src: '-' + end });
   return out;
 }
 /* ---- Dissect: what each piece means, in a few words ----
@@ -280,7 +352,14 @@ function dissect(word, pos) {
       said = linked(word, rest, ['!']) || pos === 'adjective' || pos === 'adverb' || is(rest, 'adjective') ? 'not' : pos === 'verb' || is(next, 'verb') || is(rest, 'verb') ? 'in, into' : 'not';
     } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
     else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
-    return `${p.txt}:${p.kind}:${lower(tight(said))}`;
+    /* the hand review comes last: it fills a root the sources left blank and replaces one they got wrong */
+    /* a prefix or suffix the sources describe instead of translating ('forms adjectives', 'pre-'), or one that
+       carries the wrong sense in one word */
+    if (p.kind !== 'root' && got.length > 1 && said === p.txt + '-') said = '';
+    const mine = got.length > 1 && ((p.kind === 'root' ? REVIEW.fix[word + ':' + p.txt] ?? (p.said === undefined ? REVIEW.fix[p.txt] : undefined) : undefined) ?? (said ? undefined : REVIEW.fill[word + ':' + p.txt] ?? REVIEW.fill[p.txt]));
+    if (mine) { said = mine; if (mine.length > 34) throw new Error('Review meaning too long: ' + p.txt + ' ' + mine); return `${p.txt}:${p.kind}:${mine}`; }
+    const final = lower(tight(said)), swap = p.kind !== 'root' && got.length > 1 ? REVIEW.fix[word + ':' + p.txt] ?? REVIEW.affix[p.kind[0] + ':' + p.txt + '|' + final] : undefined;
+    return `${p.txt}:${p.kind}:${swap || final}`;
   }).join('|');
 }
 /* the sense of a prefix or suffix that fits the word: the one Wiktionary names for this word; for a suffix, the
