@@ -224,7 +224,7 @@ const SHORT = {
   '-ability': 'the ability to be', '-ibility': 'the ability to be', '-tic': 'relating to', '-istic': 'relating to', '-etic': 'relating to', '-ification': 'the act of making', '-ization': 'the act of making', '-isation': 'the act of making',
   '-arian': 'one who, relating to', '-ie': 'a small or dear one', '-el': 'a small one, a tool', '-ard': 'one who is', '-itude': 'the state of being', '-le': 'tending to',
   '-aceous': 'relating to', '-woman': 'a woman who', '-crat': 'one who rules', 'grand-': 'one generation further', 'with-': 'against', 'ant-': 'against', 'anthropo-': 'human',
-  '-work': 'things made of or by', '-s': 'a linking letter', '-i': 'a linking letter', '-u': 'a linking letter', '-o': 'a linking letter',
+  '-work': 'things made of or by', '-um': 'a noun ending', '-i-': 'a linking letter', '-o-': 'a linking letter', '-s': 'a linking letter', '-i': 'a linking letter', '-u': 'a linking letter', '-o': 'a linking letter',
   'thermo-': 'heat', 'hydro-': 'water', 'electro-': 'electric', 'aero-': 'air', 'astro-': 'star', 'chrono-': 'time', 'eco-': 'environment', 'homo-': 'same', 'hetero-': 'different'
 };
 const short = (key, pos) => { const m = SHORT[key]; return !m ? '' : typeof m === 'string' ? m : m[pos] || m['*']; };
@@ -235,6 +235,19 @@ function core(def) {
   if (lead.test(d)) d = d.replace(lead, ''); else d = d.replace(/^used to form (\w+)\b.*$/i, 'forms $1');
   d = d.split(/[;:.]|, (?=(?:or|and|often|especially|usually)\b)/)[0].trim().replace(/^(that|the|a|an) (?=\w+ (of|or) being\b)/i, '');
   return d;
+}
+/* no piece's meaning runs past a few words: a long one stops at its first joint after the opening words, which
+   is a comma, an or, a that, a preposition or a word such as having or used */
+const JOINT = /[,;:]| (or|and|that|which|who|whose|when|where|while|especially|usually|of|to|in|into|for|with|by|from|on|at|as|about|than|through|between|over|under|without|within|upon|against|during|inside|outside|toward|towards|along|across|around|after|before|near|typically|usually|[a-z]{3,}ing|[a-z]{3,}ed|used|made|given|held) /g;
+function tight(s) {
+  if (s.length <= 34) return s;
+  const d = s.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^any (one )?of (the )?(various|numerous|several|many) /, '');
+  if (d.length <= 34) return d;
+  let m, at = -1, last = -1;
+  JOINT.lastIndex = 0;
+  while ((m = JOINT.exec(d))) { last = last < 0 ? m.index : last; if (m.index >= 10 && at < 0) at = m.index; JOINT.lastIndex = m.index + 1; }
+  if (at < 0) at = last > 3 ? last : -1;
+  return at < 0 ? d : d.slice(0, at).trim();
 }
 const lower = g => (/^[A-Z][a-z]/.test(g) ? g[0].toLowerCase() + g.slice(1) : g).replace(/\.$/, '');
 /* a root that is a word shows that word's meaning in its main class. A long definition gives way to the words
@@ -267,7 +280,7 @@ function dissect(word, pos) {
       said = linked(word, rest, ['!']) || pos === 'adjective' || pos === 'adverb' || is(rest, 'adjective') ? 'not' : pos === 'verb' || is(next, 'verb') || is(rest, 'verb') ? 'in, into' : 'not';
     } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
     else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
-    return `${p.txt}:${p.kind}:${lower(said)}`;
+    return `${p.txt}:${p.kind}:${lower(tight(said))}`;
   }).join('|');
 }
 /* the sense of a prefix or suffix that fits the word: the one Wiktionary names for this word; for a suffix, the
