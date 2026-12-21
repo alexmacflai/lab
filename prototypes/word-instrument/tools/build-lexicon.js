@@ -198,7 +198,11 @@ function pronounce(word) {
 
 /* ---- Transform: the words of the collection that are forms of one another ---- */
 function families(entries) {
-  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
+  /* a word that is another word with a whole word after it, as necktie is neck and tie, is a compound and not a
+     form. Endings that are also words, such as less and ship, do not count, nor does a doubled letter, as in mapping */
+  const ENDS = new Set('able ally ance ation less like ness ship hood ward wards ways wise some fold most ling ette ology'.split(' '));
+  const compound = (a, b) => { if (a.length > b.length) [a, b] = [b, a]; const rest = b.slice(a.length).replace(/^-/, ''); return a.length >= 3 && b.startsWith(a) && rest.length >= 4 && rest[0] !== a[a.length - 1] && !ENDS.has(rest) && (IN.has(rest) || WN.lookup(rest).length > 0); };
+  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b) && !compound(a, b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
   const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   /* forms share at least four letters and all but the last two of the shorter word, as happy and happiness do;
      a word shorter than that is whole inside the other, as run in runner. A common start alone, as in introspect
@@ -212,10 +216,14 @@ function families(entries) {
   const strips = w => { const out = new Set([w]); let cur = [w]; for (let d = 0; d < 3; d++) { const nx = []; for (const x of cur) for (const f of SUF) if (x.length >= f.length + 3 && x.endsWith(f)) { const y = x.slice(0, -f.length); if (!out.has(y)) { out.add(y); nx.push(y); } } cur = nx; } return [...out]; };
   const match = (b, c) => { if (b.length < c.length) [b, c] = [c, b]; if (b === c) return true; const sh = shared(b, c); return b.startsWith(c) ? b.length - c.length === 1 && b[b.length - 1] === c[c.length - 1] : sh >= 3 && c.length - sh <= 2 && b.length - sh <= 2 && b.length - c.length <= 1; };
   const suffixed = (a, b) => a !== b && /^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && strips(a).some(x => strips(b).some(y => !(x === a && y === b) && match(x, y)));
+  /* A word's origin is a looser tie than the other two: Wiktionary makes designation from design, which is how
+     the word was built and not what it means today. The origin counts when the ending is one English still
+     adds freely, as in absorbing, thankless or neutralize, or when the stem's own entry lists the word as made from it */
+  const PLAIN = /(ing|ed|er|ly|ness|less|able|ful|ish|ize|ise|ism|ist|ess|ology)$/;
   for (const w of WORDS) {
     for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && (kin(w, o) || suffixed(w, o))) join(w, o); }
     for (const o of [...((WK[w] || {}).relWords || []), ...((WK[w] || {}).derWords || [])]) if (IN.has(o) && suffixed(w, o)) join(w, o);
-    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem)) join(w, stem); }
+    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem) && (PLAIN.test(w) || ((WK[stem] || {}).derWords || []).includes(w))) join(w, stem); }
   }
   /* Links chain: common leads to commune, and commune to communicate, until one group holds 28 words. A group
      of more than eight is taken apart again. Each word looks for the word it is made from: a shorter word of

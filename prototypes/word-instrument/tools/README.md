@@ -48,6 +48,7 @@ To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary
 - Pieces older than English: *contemplate* and *spectacle* came into English whole, so they show as one piece.
 - Words beside a verb: Datamuse's neighbours suit nouns and adjectives only.
 - What sort of noun a form is: the ring of forms adds *person*, *act*, *quality* and the like to a noun's label, from the WordNet file its first meaning is kept in. Some sorts are too broad to help and are left out, so some nouns show only *Noun*.
+- Relatives that are not forms: a compound such as *necktie* or *bedroom* is left out of the forms of *neck* and *bed*, and a word's origin only ties it to its stem when the ending is one English still adds freely, as in *absorbing*, or the stem's own Wiktionary entry lists the word. So *designation* is not a form of *design*. Some loose relatives remain, such as *treaty* with *treat*, and need a review by hand.
 - A word's forms when its links chain too far: links join *common* to *commune* and *commune* to *communicate*, which would give 28 forms. A group of more than eight is taken apart. Each word is tied to the shorter word it is made from by one suffix, and a word shows the word it is made from and the words made from it: *national* shows *nation*, *nationally* and *nationalise*. Compounds such as *airport* drop out of the forms of *air*. A few words still show nine or ten.
 - Forms that neither WordNet nor Wiktionary ties to a word, such as *unhappy* for *happy*: a word only turns into the forms the sources link to it.
 
