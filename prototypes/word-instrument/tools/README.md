@@ -47,6 +47,7 @@ To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary
 - The right sense of a prefix or suffix: Wiktionary names it for some words only. For the rest the build takes the sense that makes the word's class, as *-ly* makes adverbs, or the first sense, which can be wrong.
 - Pieces older than English: *contemplate* and *spectacle* came into English whole, so they show as one piece.
 - Words beside a verb: Datamuse's neighbours suit nouns and adjectives only.
+- What sort of noun a form is: the ring of forms adds *person*, *act*, *quality* and the like to a noun's label, from the WordNet file its first meaning is kept in. Some sorts are too broad to help and are left out, so some nouns show only *Noun*.
 - A word's forms when its links chain too far: links join *common* to *commune* and *commune* to *communicate*, which would give 28 forms. A group of more than eight is taken apart. Each word is tied to the shorter word it is made from by one suffix, and a word shows the word it is made from and the words made from it: *national* shows *nation*, *nationally* and *nationalise*. Compounds such as *airport* drop out of the forms of *air*. A few words still show nine or ten.
 - Forms that neither WordNet nor Wiktionary ties to a word, such as *unhappy* for *happy*: a word only turns into the forms the sources link to it.
 

@@ -36,7 +36,7 @@
       word, pos, short, senses: d.senses, example: d.ex || '', collocations: d.phr || [], origin: d.origin, rootOrigin: d.rootOrigin,
       morphemes: pieces(d.parts), ...spoken(d.syl, d.ipa), synonyms: d.syn || [], antonyms: d.ant || [],
       /* the words that are forms of this one, itself among them, shortest first: word, the ending it adds to
-         the shared stem, word class and short meaning. Alone, a word is its own only form. */
+         the shared stem, word class, short meaning and, for some nouns, what sort of thing it names. Alone, a word is its own only form. */
       forms: d.g || [[word, '', pos, short]]
     };
   }
@@ -112,7 +112,7 @@
       if (!e) return false;
       const { forms, ...rest } = e;
       Object.assign(L, rest, {
-        roles: forms.map(([fw, end, pos, short]) => ({ role: cap(pos), w: fw, end, gloss: short })),
+        roles: forms.map(([fw, end, pos, short, kind]) => ({ role: cap(pos), kind, w: fw, end, gloss: short })),
         ring: forms.map((_, i) => i), role: forms.findIndex(f => f[0] === w)
       });
       L.fetch(w);

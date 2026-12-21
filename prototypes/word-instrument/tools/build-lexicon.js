@@ -19,6 +19,9 @@ const plainWord = w => /^[a-z][a-z' -]*$/.test(w);
 const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos === pos) || all[0]; return s ? brief(s.def) : WK[w] && WK[w].senses[0] ? brief(WK[w].senses[0].def).replace(/\.$/, '') : ''; };
 
 /* ---- Define: the word class WordNet uses most, its senses, one example ---- */
+/* what sort of thing a noun names, from the WordNet file its first meaning is kept in: the ring of forms uses it
+   to tell a word's nouns apart, as analyst, a person, from analysis, an act. Sorts too broad to help are left out */
+const NOUNS = { 4: 'act', 5: 'animal', 6: 'thing', 7: 'quality', 9: 'idea', 11: 'event', 12: 'feeling', 13: 'food', 14: 'group', 15: 'place', 18: 'person', 20: 'plant', 22: 'process', 26: 'state', 27: 'substance', 28: 'time' };
 function meaning(word) {
   const all = WN.lookup(word), wk = WK[word];
   if (all.length) {
@@ -27,7 +30,7 @@ function meaning(word) {
     const pos = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], mine = by[pos];
     const stem = new RegExp('\\b' + word.slice(0, Math.max(3, word.length - 2)), 'i');
     const ex = mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
-    return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
+    return { pos, kind: pos === 'noun' ? NOUNS[mine[0].lex] : undefined, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
   }
   if (!wk) throw new Error('No source has ' + word);
   const p = wk.pos[0], pos = POSNAME[p] || p, mine = wk.senses.filter(s => s.pos === p);
@@ -262,7 +265,7 @@ function families(entries) {
 const words = {}, report = [];
 for (const word of WORDS) {
   const m = meaning(word), c = compare(word, m), { said, syl } = pronounce(word);
-  words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
+  words[word] = { pos: m.pos, kind: m.kind, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);
@@ -286,7 +289,7 @@ const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change 
    their own, read when Dissect asks for them. */
 const PER = 200, low = s => s.toLowerCase(), out = path.join(__dirname, '..'), dir = path.join(out, 'data');
 const order = Object.keys(words).sort((a, b) => (low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : a < b ? -1 : 1));
-for (const g of groups) for (const w of g.whose) words[w].g = g.map(([x, end]) => [x, end, words[x].pos, words[x].short]);
+for (const g of groups) for (const w of g.whose) words[w].g = g.map(([x, end]) => (words[x].kind ? [x, end, words[x].pos, words[x].short, words[x].kind] : [x, end, words[x].pos, words[x].short]));
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
 const file = (name, call, data) => fs.writeFileSync(path.join(dir, name), `${call}${JSON.stringify(data)});\n`);
 const pad = n => String(n).padStart(3, '0');

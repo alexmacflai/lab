@@ -22,7 +22,7 @@ window.Radial = (() => {
       order.map((_, k) => line(k, R - 8, R + 8, 'major')).join('') + line(cur, 0, R - 18, 'needle') + '</svg>' +
       order.map((r, k) => {
         const cx = Math.cos(angle(k)), cy = Math.sin(angle(k)), side = Math.abs(cx) < 0.2 ? (cy > 0 ? 'b' : 'm') : cx > 0 ? 'r' : 'l';
-        return `<button type="button" class="${side}${k === cur ? ' cur' : ''}" style="left:${cx * (R + 20)}px;top:${cy * (R + 20)}px">${L.roles[r].role}<span>${L.roles[r].w}</span></button>`;
+        return `<button type="button" class="${side}${k === cur ? ' cur' : ''}" style="left:${cx * (R + 20)}px;top:${cy * (R + 20)}px">${L.roles[r].role}${L.roles[r].kind ? ', ' + L.roles[r].kind : ''}<span>${L.roles[r].w}</span></button>`;
       }).join('') + '</div>';
     el.classList.add('on'); document.body.classList.add('ctl', 'deep');
     S.tick(0.5);
