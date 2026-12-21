@@ -23,6 +23,16 @@ node build-lexicon.js --report
 
 `sources/hand-written.js` is the collection as it was written by hand before this build. Nothing reads it. It is kept to compare against and to fill gaps from.
 
+## Which words
+
+`sources/wiktionary.json` names the words: whatever it holds is built. They are:
+
+- The core WordNet list (`https://wordnetcode.princeton.edu/standoff-files/core-wordnet.txt`): 5,000 meanings of 3,563 words. Each line names a meaning by its sense key, and the word before `%` in that key is the frequent word. The word in the second brackets is the head of the meaning's synonym set and is not always the same word.
+- The 31 words of the first collection.
+- Their other forms: words that WordNet links to them as derived or related, followed up to three steps, and words Wiktionary lists as derived or related that are the word with a common prefix or suffix, such as *respectful* or *rerun*. A form must be in WordNet and in Kaikki.
+
+eSpeak reads a word with a hyphen, such as *X-ray*, with a space in its place, so that each part gets its own sounds.
+
 To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary/English/meaning/<first letter>/<first two letters>/<word>.jsonl`) into a folder, then run `KK=<folder>/ node wiktionary.js --all <words>`, add their rows to `datamuse.json` and `espeak.json`, and build.
 
 ## What the sources lack
@@ -31,7 +41,7 @@ To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary
 - The meaning of a prefix or suffix: Wiktionary holds it in the affix's own entry, which is not fetched yet.
 - Pieces older than English: *contemplate* and *spectacle* came into English whole, so they show as one piece.
 - Words beside a verb: Datamuse's neighbours suit nouns and adjectives only.
-- Other forms outside the collection: a word can only turn into a word that is also in the collection.
+- Forms that neither WordNet nor Wiktionary ties to a word, such as *unhappy* for *happy*: a word only turns into the forms the sources link to it.
 
 ## Credit
 

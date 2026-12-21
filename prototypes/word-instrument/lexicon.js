@@ -1,9 +1,10 @@
 /* The dictionary: a collection of words built from open sources by tools/build-lexicon.js, which writes
    lexicon-data.js. Any of them can be the current word; window.LEX always holds the current one, and every
-   lens reads it. The words were picked to be awkward in different ways: no pieces, one syllable, many senses,
-   no opposites, no other forms, no phrases. Closeness runs from 0 (far) to 1 (near). */
+   lens reads it. The words are Princeton's core WordNet list, the 31 words first chosen for being awkward in
+   different ways, and the forms of all of them. Closeness runs from 0 (far) to 1 (near). */
 {
-  const W = {}, GROUP = {};
+  /* without a prototype, so that a word such as constructor is looked up like any other */
+  const W = Object.create(null), GROUP = Object.create(null);
 
   /* 'in|tro|spec|tion' and 'ˌɪn trə ˈspɛk ʃən' become syllables with their letters, sounds and stress */
   /* əl before a consonant or the end is one sound, the l that carries a syllable on its own, as the voice has it */
@@ -37,7 +38,7 @@
   }
   /* words that are forms of one another: each with the ending it adds to the shared stem, shortest first.
      ring is the order they take round the ring of forms, from the top. */
-  function forms(list, ring, names = {}) {
+  function forms(list, ring, names = Object.create(null)) {
     const g = { list: list.map(([w, end]) => ({ w, end, name: names[w] })), ring: ring || list.map((_, i) => i) };
     list.forEach(([w]) => { GROUP[w] = g; });
   }
@@ -46,11 +47,18 @@
   for (const [word, d] of Object.entries(DATA.words)) add(word, d.pos, d.short, d);
   for (const g of DATA.groups) forms(g);
 
+  /* the index ignores capitals: Bible sits between bible's neighbours and is found by typing bible */
+  const low = s => s.toLowerCase(), BY = Object.create(null);
+  for (const w of Object.keys(W)) if (!BY[low(w)] || w === low(w)) BY[low(w)] = w;
+  const ALL = Object.keys(W).sort((a, b) => (low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : a < b ? -1 : 1));
+
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const L = window.LEX = {
     shown: { syn: 7, ant: 3 }, families: FAM,
     has: w => !!W[w],
-    all: () => Object.keys(W).sort(),
+    /* the entry a word names, whatever its capitals */
+    find: w => W[w] ? w : BY[low(w)] || null,
+    all: () => ALL.slice(),
     /* make one of the collection's words the current word. Its forms come with it: alone, a word is its own only form. */
     open(w) {
       const e = W[w];
@@ -64,6 +72,6 @@
     }
   };
   let first = '';
-  try { first = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) { /* an odd address: start on the usual word */ }
-  L.open(L.has(first) ? first : 'introspection');
+  try { first = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* an odd address: start on the usual word */ }
+  L.open(L.find(first) || 'introspection');
 }

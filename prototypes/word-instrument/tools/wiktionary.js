@@ -11,7 +11,7 @@ function entry(word) {
   const es = lines.filter(e => e.lang_code === 'en' && e.word === word);
   const lemma = es.filter(e => e.senses.some(s => !s.form_of && !s.alt_of && !(s.tags || []).includes('form-of')));
   if (!lemma.length) return null;
-  const senses = lemma.flatMap(e => e.senses.filter(s => !s.form_of && !s.alt_of && s.glosses).map(s => ({ pos: e.pos, def: s.glosses[s.glosses.length - 1], ex: (s.examples || []).filter(x => x.type === 'example').map(x => x.text), quotes: (s.examples || []).filter(x => x.type === 'quotation').length, syn: s.synonyms || [], ant: s.antonyms || [] })));
+  const senses = lemma.flatMap(e => e.senses.filter(s => !s.form_of && !s.alt_of && s.glosses).map(s => ({ pos: e.pos, def: s.glosses[s.glosses.length - 1], ex: (s.examples || []).filter(x => x.type === 'example' && x.text).map(x => x.text), quotes: (s.examples || []).filter(x => x.type === 'quotation').length, syn: s.synonyms || [], ant: s.antonyms || [] })));
   const all = k => lemma.flatMap(e => e[k] || []);
   const syn = [...all('synonyms'), ...senses.flatMap(s => s.syn)], ant = [...all('antonyms'), ...senses.flatMap(s => s.ant)];
   const W = x => x.word.replace(/\s*\[.*$/, '').trim();

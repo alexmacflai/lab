@@ -5,7 +5,8 @@
    Run: npm install, then node build-lexicon.js. See README.md for where each source file comes from. */
 const fs = require('fs'), path = require('path');
 const WN = require('./wordnet.js'), hyphen = require('hyphen/en-us');
-const src = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8'));
+/* objects without a prototype, so that words such as constructor are looked up like any other */
+const src = f => Object.assign(Object.create(null), JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8')));
 const WK = src('wiktionary.json'), DM = src('datamuse.json'), SAID = src('espeak.json');
 const WORDS = Object.keys(WK).sort(), IN = new Set(WORDS);
 
@@ -95,19 +96,24 @@ function best(text, word, depth = 0) {
   return tries.sort((x, y) => y.length - x.length)[0] || null;
 }
 function dissect(word) {
-  const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }];
-  return got.map(p => `${p.txt}:${p.kind}:${GLOSS[p.src] || (p.kind === 'root' && p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '')}`).join('|');
+  const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }], gloss = glosses(word);
+  return got.map(p => `${p.txt}:${p.kind}:${gloss[p.src] || (p.kind === 'root' && p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '')}`).join('|');
 }
-/* meanings Wiktionary's templates state for a piece, such as hap, 'chance, luck, fortune' */
-const GLOSS = {};
-for (const w of WORDS) for (const [k, v] of Object.entries((WK[w] || {}).pieceGloss || {})) GLOSS[k] = v;
+/* meanings Wiktionary's templates state for a piece, such as hap, 'chance, luck, fortune'. Only the word's own
+   templates and those of the words it is made from count: the same piece can mean something else in another
+   word, as in- means 'not' in inhuman and 'into' in inspect */
+function glosses(word, depth = 0, out = {}) {
+  const wk = WK[word]; if (!wk || depth > 3) return out;
+  for (const p of wk.piecesAll || []) for (const x of p) if (!/^-|-$/.test(x) && x !== word) glosses(x, depth + 1, out);
+  return Object.assign(out, wk.pieceGloss || {});
+}
 
 /* ---- Pronounce: eSpeak's sounds gathered into syllables, and the spelling broken to match ---- */
 const VOWEL = /[aeiouɑɒæɔəɛɜɪʊʌɐᵻ]/, ONSET = new Set(['pl', 'pr', 'bl', 'br', 'tr', 'dr', 'kl', 'kr', 'gl', 'gr', 'fl', 'fr', 'θr', 'ʃr', 'sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'tw', 'dw', 'kw', 'gw', 'spr', 'str', 'skr', 'spl', 'skw', 'pj', 'bj', 'tj', 'dj', 'kj', 'fj', 'vj', 'mj', 'nj', 'hj', 'lj', 'sj']);
-function sounds(word) {
-  const raw = (SAID[word] || '').trim().split('_').filter(Boolean).map(p => p.replace(/ɹ/g, 'r').replace(/ɡ/g, 'g').replace(/ᵻ/g, 'ɪ').replace(/^([ˈˌ]?)a$/, '$1æ').replace(/ɐ/g, 'ə'));
+function sounds(word, said = SAID[word]) {
+  const raw = (said || '').trim().split('_').filter(Boolean).map(p => p.replace(/ɹ/g, 'r').replace(/ɡ/g, 'g').replace(/ᵻ/g, 'ɪ').replace(/^([ˈˌ]?)a$/, '$1æ').replace(/ɐ/g, 'ə'));
   const ph = raw.map(p => ({ p: p.replace(/[ˈˌ]/g, ''), mark: (p.match(/[ˈˌ]/) || [''])[0] })), nuclei = ph.map((x, i) => (VOWEL.test(x.p) ? i : -1)).filter(i => i >= 0);
-  if (!nuclei.length) throw new Error('No vowel in ' + word + ': ' + SAID[word]);
+  if (!nuclei.length) throw new Error('No vowel in ' + word + ': ' + said);
   /* as many consonants as can begin a syllable go to the next one */
   const starts = [0];
   for (let k = 1; k < nuclei.length; k++) {
@@ -129,13 +135,29 @@ function breaks(word, n) {
   return out;
 }
 
+/* a word written in parts, such as credit card or X-ray, is broken part by part, each part keeping its space or hyphen */
+function pronounce(word) {
+  const parts = word.match(/[^ -]+[ -]?/g), said = (SAID[word] || '').trim().split(' ');
+  if (parts.length < 2 || parts.length !== said.length) { const s = sounds(word); return { said: s, syl: breaks(word, s.length) }; }
+  const out = { said: [], syl: [] };
+  parts.forEach((part, i) => {
+    const bare = part.replace(/[ -]$/, ''), s = sounds(bare, said[i]), b = breaks(bare, s.length);
+    b[b.length - 1] += part.slice(bare.length); out.said.push(...s); out.syl.push(...b);
+  });
+  return out;
+}
+
 /* ---- Transform: the words of the collection that are forms of one another ---- */
 function families(entries) {
-  const link = {}, join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
+  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
   const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+  /* forms share at least four letters and all but the last two of the shorter word, as happy and happiness do;
+     a word shorter than that is whole inside the other, as run in runner. A common start alone, as in introspect
+     and introvert, or form and forge, does not make two words forms */
+  const kin = (a, b) => { const n = Math.min(a.length, b.length), s = shared(a, b); return n < 4 ? s === n : s >= Math.max(4, n - 2); };
   for (const w of WORDS) {
-    for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && shared(w, o) >= 4) join(w, o); }
-    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && shared(w, stem) >= 4) join(w, stem); }
+    for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && kin(w, o)) join(w, o); }
+    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem)) join(w, stem); }
   }
   const done = new Set(), groups = [];
   for (const w of WORDS) if (link[w] && !done.has(w)) {
@@ -150,13 +172,13 @@ function families(entries) {
 /* ---- put it together ---- */
 const words = {}, report = [];
 for (const word of WORDS) {
-  const m = meaning(word), c = compare(word, m), said = sounds(word), syl = breaks(word, said.length);
+  const m = meaning(word), c = compare(word, m), { said, syl } = pronounce(word);
   words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);
 /* Dissect's wheel: the collection's words that hold the same piece */
-const fam = {};
+const fam = Object.create(null);
 for (const w of WORDS) for (const p of words[w].parts.split('|')) { const [txt] = p.split(':'); if (txt !== w) (fam[txt] ||= []).push([w, words[w].short]); }
 for (const k of Object.keys(fam)) if (fam[k].length < 2) delete fam[k];
 

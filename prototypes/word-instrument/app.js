@@ -108,7 +108,7 @@
   addEventListener('popstate', e => {
     let w = e.state?.w;
     if (e.state?.lens === 'dictionary') { if (!w || L.has(w)) show(w, 'dictionary'); return; }
-    if (!w) { try { w = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (x) { return; } }
+    if (!w) { try { w = L.find(decodeURIComponent(location.hash.slice(1))); } catch (x) { return; } }
     if (L.has(w) && (w !== L.word || (e.state?.lens && e.state.lens !== st.lens))) show(w, e.state?.lens);
   });
 
@@ -250,7 +250,7 @@
 
   window.App = { st, order, go, paint, speak, setRole, openWord };
   /* the page opens on the empty dictionary, unless its address names a word */
-  if (!location.hash.slice(1) || !L.has(decodeURIComponent(location.hash.slice(1)).toLowerCase())) { st.lens = 'dictionary'; D.enter(null); }
+  if (!location.hash.slice(1) || !L.find(decodeURIComponent(location.hash.slice(1)))) { st.lens = 'dictionary'; D.enter(null); }
   note(true);
   paint();
 }
