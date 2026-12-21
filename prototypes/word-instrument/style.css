@@ -186,7 +186,7 @@ body.dict main{visibility:hidden}
 #dq{position:absolute;left:0;top:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:transparent;caret-color:transparent;cursor:pointer}
 #dq::selection{background:transparent}
 .dm{position:relative;display:inline-block;height:100%;pointer-events:none}
-.dm .ph{color:#9A9E9F}
+.dm .ph{color:var(--ter)}
 .dm .sg{color:var(--ter)}
 .dm .caret{position:absolute;top:10%;width:2px;height:80%;margin-left:-1px;background:var(--mint);animation:dcaret 1.1s steps(1) infinite}
 .dm .selbox{display:none;position:absolute;top:10%;height:80%;background:rgba(93,246,193,.2)}

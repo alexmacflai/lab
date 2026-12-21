@@ -1,9 +1,10 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   Five sounds, one per kind of action:
+   Six sounds, one per kind of action:
    tick    the pointer crosses or reveals something, and nothing has changed yet
    detent  a control moves one step and its value changes
    lock    a choice is made: a lens opens, a piece is picked
    shift   a rate changes: three metallic steps, up for faster, down and further apart for slower
+   key     a letter is typed or taken away: low and soft, so a run of them stays quiet
    dull    the action leads nowhere, because that is already the place */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
@@ -124,6 +125,13 @@ window.Sound = (() => {
         [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + len + 0.008); });
         band.connect(g).connect(out);
       });
+    },
+    /* a typed letter: a low, soft knock with no click on top. p shifts the pitch, 0..1 */
+    key(p = 0.5) {
+      haptic(4);
+      if (!ready()) return;
+      noise(0.016, 0.22, 520 + p * 260, 1.2);
+      blip(130 + p * 50, 0.026, 0.16, 'sine', 0.75);
     },
     /* nothing there */
     dull() {

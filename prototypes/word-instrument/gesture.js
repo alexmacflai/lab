@@ -5,7 +5,7 @@ window.Gesture = (() => {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
   const el = $('gest'), ln = el.querySelector('.ln'), o = el.querySelector('.o'), steps = el.querySelector('.steps'), tip = el.querySelector('.tip');
   const FIRST = 45, STEP = 70, RUNG = 40, LEVELS = 3, LEAN = 10 * Math.PI / 180, DEG = 180 / Math.PI;
-  const names = ['', 'loosely', 'closely', 'nearly'], lenses = { dictionary: 'Dictionary', compare: 'Compare', define: 'Define', transform: 'Transform', dissect: 'Dissect', pronounce: 'Pronounce' };
+  const names = ['', 'loosely', 'closely', 'nearly'], lenses = { dictionary: 'Find', compare: 'Compare', define: 'Define', transform: 'Transform', dissect: 'Dissect', pronounce: 'Pronounce' };
   let g = null;
 
   function nearest(pos) {
