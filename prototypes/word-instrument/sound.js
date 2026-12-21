@@ -54,7 +54,13 @@ window.Sound = (() => {
     if (now - lastHaptic < 35 || !(navigator.userActivation?.hasBeenActive ?? true)) return;
     lastHaptic = now;
     if (navigator.vibrate) navigator.vibrate(ms);
-    else sw.click();
+    /* The hidden switch gives a tap on iPhones, which have no vibrate. Clicking it takes the keyboard's focus,
+       which would stop typing after one letter, so it is used on touch screens only and the focus is put back */
+    else if (matchMedia('(pointer: coarse)').matches) {
+      const was = document.activeElement;
+      sw.click();
+      if (was && was !== document.activeElement && was.focus) was.focus({ preventScroll: true });
+    }
   }
 
   function blip(freq, dur, gain, type = 'sine', glide = 1) {

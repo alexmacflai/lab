@@ -21,7 +21,7 @@ window.Dict = (() => {
 
   /* the selected word's details are asked for once the index rests on it, so that opening it does not wait */
   let rest = 0;
-  const ahead = () => {};
+  const ahead = () => { clearTimeout(rest); rest = setTimeout(() => { if (st.on && st.sel >= 0) L.fetch(words[st.sel]); }, 150); };
 
   /* where the typed text leads: its own entry, or the first entry that starts with it, or a gap between two entries */
   function seek() {
@@ -185,7 +185,7 @@ window.Dict = (() => {
   input.addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     down = { x: e.clientX, y: e.clientY };
-    if (held()) { e.preventDefault(); input.focus({ preventScroll: true }); input.setPointerCapture(e.pointerId); L.fetch(words[st.sel]); }
+    if (held()) { e.preventDefault(); input.focus({ preventScroll: true }); input.setPointerCapture(e.pointerId); }
   });
   input.addEventListener('pointermove', e => {
     if (!down || down.drag || e.buttons !== 1 || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
