@@ -42,12 +42,18 @@ function entry(word) {
     }
   }
   const etym = (lemma.find(e => e.etymology_text) || {}).etymology_text || '';
+  /* Where the word came from Latin: the Latin words its first origin names, and the two parts the origin gives
+     for it with their meanings, as decide has dē (“down from”) + caedō (“cut”) */
+  const first = lemma.find(e => ety(e) === firstEty) || {}, ftext = first.etymology_text || '';
+  const la = uniq((first.etymology_templates || []).filter(t => ['der', 'bor', 'inh', 'lbor', 'bor+', 'der+', 'inh+', 'uder', 'slbor'].includes(t.name) && /^(la|la-.*|LL\.|ML\.|NL\.)$/.test((t.args || {})['2'] || '') && (t.args || {})['3'] && (t.args || {})['3'] !== '-').map(t => clean(t.args['3'])));
+  const pm = /([\p{L}\-]+)\s*(?:\(“([^”]*)”\))?\s*\+\s*([\p{L}\-]+)\s*(?:\(“([^”]*)”\))?/u.exec(ftext);
+  const plus = pm ? [[pm[1], pm[2] || ''], [pm[3], pm[4] || '']] : null;
   const origin = etym.split('\n').filter(l => /^(From|Borrowed|Learned|Inherited)/.test(l)).slice(-1)[0] || '';
   const hy = lemma.flatMap(e => e.hyphenations || []).map(h => h.parts).filter(Boolean)[0] || null;
   const sounds = lemma.flatMap(e => e.sounds || []).filter(s => s.ipa);
   const pick = re => (sounds.find(s => (s.tags || []).concat(s.raw_tags || []).some(t => re.test(t))) || {}).ipa;
   const ipaUK = pick(/^(UK|Received-Pronunciation|British)$/), ipaUS = pick(/^(US|General-American)$/), ipaAny = sounds[0] && sounds[0].ipa;
-  return { word, pos: uniq(lemma.map(e => e.pos)), senses, examples: senses.flatMap(s => s.ex).filter(x => !isPhr(x)), usage: uniq(senses.flatMap(s => s.ex).filter(isPhr)), quotes: senses.reduce((n, s) => n + s.quotes, 0), synD, synT, antD, antT, inflections, relWords, derWords, origins: uniq(lemma.map(ety)).length, phrases, pieces, piecesAll, pieceGloss, pieceId, origin, syl: hy, ipaUK, ipaUS, ipa: ipaUK || ipaUS || ipaAny || null };
+  return { word, la, plus, pos: uniq(lemma.map(e => e.pos)), senses, examples: senses.flatMap(s => s.ex).filter(x => !isPhr(x)), usage: uniq(senses.flatMap(s => s.ex).filter(isPhr)), quotes: senses.reduce((n, s) => n + s.quotes, 0), synD, synT, antD, antT, inflections, relWords, derWords, origins: uniq(lemma.map(ety)).length, phrases, pieces, piecesAll, pieceGloss, pieceId, origin, syl: hy, ipaUK, ipaUS, ipa: ipaUK || ipaUS || ipaAny || null };
 }
 module.exports = { entry };
 if (require.main === module) {
