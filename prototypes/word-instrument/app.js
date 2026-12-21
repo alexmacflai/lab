@@ -62,6 +62,7 @@
   function go(lens) {
     if (lens === st.lens) return;
     hush(); window.Scrub?.end();
+    if (st.lens === 'dictionary') { fromDict(lens); return; }
     /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
     if (lens === 'dictionary') { const from = $('word').getBoundingClientRect(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, from); window.App?.onLens?.(lens); return; }
     st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
@@ -94,13 +95,16 @@
     S.lock(0.5);
   }
   /* a word chosen in the dictionary opens in Define: it travels up to its place as the main word */
-  D.onOpen = w => {
+  function fromDict(lens, w = D.word || L.word) {
     note(true);
-    L.open(w); st.role = L.role; st.now = -1; st.open = st.hit = null; st.lens = 'define';
+    L.open(w); st.role = L.role; st.now = -1; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
     paint();
-    S.lock(0.25);
+    S.lock((order.indexOf(lens) - 1) / 4);
     D.leave($('word').getBoundingClientRect(), () => note(false));
-  };
+  }
+  D.onOpen = w => fromDict('define', w);
+  /* a control is about to be used on the word selected in the dictionary: it becomes the current word first */
+  D.onHold = w => { L.open(w); st.role = L.role; };
   addEventListener('popstate', e => {
     let w = e.state?.w;
     if (e.state?.lens === 'dictionary') { if (!w || L.has(w)) show(w, 'dictionary'); return; }
@@ -111,6 +115,8 @@
   /* choosing a form makes it the word in every lens */
   function setRole(i) {
     i = Math.max(0, Math.min(L.roles.length - 1, i));
+    /* from the dictionary, the ring of forms switches the word and opens its definition */
+    if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
     hush(); st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
     L.open(L.roles[i].w);
