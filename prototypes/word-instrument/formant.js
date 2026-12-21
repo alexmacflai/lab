@@ -79,6 +79,9 @@ window.Formant = (() => {
       else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': 4, 'ð': 4 }[s.p], bands, around };
       /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
       else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
+      /* a k that opens onto a vowel is a burst and then breath, spread wide. Held in the narrow band it has
+         elsewhere it sits where sh does, and reads as ch. Levels set against eSpeak's own k, band by band. */
+      if (s.p === 'k' && seg[i + 1] && T[seg[i + 1].p][0] === 'v') { o.bands = [-99, -10, 0, -20, -2, -4]; o.breath = -26; }
       o.tone = s.tone;
       out.push(frame(STEP, form, o));
     }
