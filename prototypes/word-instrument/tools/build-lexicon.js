@@ -282,7 +282,7 @@ function dissect(word, pos) {
     } else if (p.kind === 'prefix' && fromLatin(p)) said = fromLatin(p)[3];
     else said = short(p.src, p.kind === 'prefix' || i === got.length - 1 ? pos : '*') || core(affixMeaning(p, pos, id[p.src], rest));
     /* the hand review comes last: it fills a root the sources left blank and replaces one they got wrong */
-    const mine = got.length > 1 && (REVIEW.fix[word + ':' + p.txt] ?? REVIEW.fix[p.txt] ?? (said ? undefined : REVIEW.fill[word + ':' + p.txt] ?? REVIEW.fill[p.txt]));
+    const mine = got.length > 1 && ((p.kind === 'root' ? REVIEW.fix[word + ':' + p.txt] ?? REVIEW.fix[p.txt] : undefined) ?? (said ? undefined : REVIEW.fill[word + ':' + p.txt] ?? REVIEW.fill[p.txt]));
     if (mine) { said = mine; if (mine.length > 34) throw new Error('Review meaning too long: ' + p.txt + ' ' + mine); return `${p.txt}:${p.kind}:${mine}`; }
     return `${p.txt}:${p.kind}:${lower(tight(said))}`;
   }).join('|');
