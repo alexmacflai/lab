@@ -21,16 +21,22 @@ function entry(word) {
   const rel = uniq([...all('derived'), ...all('related')].map(x => x.word).filter(w => w && w !== word));
   const phrases = rel.filter(w => / /.test(w) && new RegExp('\\b' + word + '\\b', 'i').test(w));
   const relWords = rel.filter(w => !/[ \-]/.test(w) && w[0] === w[0].toLowerCase() && !/^-|-$/.test(w));
+  /* the words made from this one, without those that are only related to it */
+  const derWords = uniq(all('derived').map(x => x.word).filter(w => w && w !== word && !/[ \-]/.test(w)));
   // pieces from the etymology templates (affix, surface analysis, prefix, suffix, confix)
-  let pieces = null; const piecesAll = [], pieceGloss = {};
-  for (const e of lemma) for (const t of e.etymology_templates || []) {
+  let pieces = null; const piecesAll = [], pieceGloss = {}, pieceId = {};
+  /* only the word's first origin counts: butter the food, not butt + -er, one who butts */
+  const ety = e => +e.etymology_number || 1, firstEty = Math.min(...lemma.map(ety));
+  for (const e of lemma) if (ety(e) === firstEty) for (const t of e.etymology_templates || []) {
     const a = t.args || {}; let p = null;
     if (['af', 'affix', 'surf', 'compound', 'com', 'confix', 'con', 'prefix', 'pre', 'suffix', 'suf'].includes(t.name)) { const from = String(a['1'] || '').startsWith('+') ? 3 : 2; p = Object.keys(a).filter(k => /^\d+$/.test(k) && +k >= from).sort((x, y) => x - y).map(k => a[k]); if (/^suf/.test(t.name) && p.length > 1 && !/^-/.test(p[p.length - 1])) p[p.length - 1] = '-' + p[p.length - 1]; if (/^con/.test(t.name) && p.length > 1) { if (!/-$/.test(p[0])) p[0] += '-'; if (!/^-/.test(p[p.length - 1])) p[p.length - 1] = '-' + p[p.length - 1]; }
       if (/^pre/.test(t.name) && p.length > 1 && !/-$/.test(p[0])) p[0] += '-'; }
     else if (t.name === 'ety' && a['2'] === ':af') p = Object.keys(a).filter(k => /^\d+$/.test(k) && +k >= 3).sort((x, y) => x - y).map(k => a[k]);
     if (p) {
       /* a piece may carry its meaning, as in hap<t:chance, luck, fortune> */
-      p.forEach(x => { const g = /<t:([^>]*)>/.exec(String(x)); if (g) pieceGloss[clean(x)] = g[1]; });
+      p.forEach((x, i) => { const g = /<t:([^>]*)>/.exec(String(x)); if (g || a['t' + (i + 1)]) pieceGloss[clean(x)] = g ? g[1] : a['t' + (i + 1)]; });
+      /* and which of the affix's senses it is, as in run + -er, whose id2 is agent noun: part numbers start at 1 */
+      p.forEach((x, i) => { const id = a['id' + (i + 1)] || (/<id:([^>]*)>/.exec(String(x)) || [])[1]; if (id) pieceId[clean(x)] = id; });
       p = p.map(clean).filter(Boolean);
       if (p.length > 1 && !piecesAll.some(q => q.join('+') === p.join('+'))) { piecesAll.push(p); pieces = pieces || p; }
     }
@@ -41,7 +47,7 @@ function entry(word) {
   const sounds = lemma.flatMap(e => e.sounds || []).filter(s => s.ipa);
   const pick = re => (sounds.find(s => (s.tags || []).concat(s.raw_tags || []).some(t => re.test(t))) || {}).ipa;
   const ipaUK = pick(/^(UK|Received-Pronunciation|British)$/), ipaUS = pick(/^(US|General-American)$/), ipaAny = sounds[0] && sounds[0].ipa;
-  return { word, pos: uniq(lemma.map(e => e.pos)), senses, examples: senses.flatMap(s => s.ex).filter(x => !isPhr(x)), usage: uniq(senses.flatMap(s => s.ex).filter(isPhr)), quotes: senses.reduce((n, s) => n + s.quotes, 0), synD, synT, antD, antT, inflections, relWords, phrases, pieces, piecesAll, pieceGloss, origin, syl: hy, ipaUK, ipaUS, ipa: ipaUK || ipaUS || ipaAny || null };
+  return { word, pos: uniq(lemma.map(e => e.pos)), senses, examples: senses.flatMap(s => s.ex).filter(x => !isPhr(x)), usage: uniq(senses.flatMap(s => s.ex).filter(isPhr)), quotes: senses.reduce((n, s) => n + s.quotes, 0), synD, synT, antD, antT, inflections, relWords, derWords, origins: uniq(lemma.map(ety)).length, phrases, pieces, piecesAll, pieceGloss, pieceId, origin, syl: hy, ipaUK, ipaUS, ipa: ipaUK || ipaUS || ipaAny || null };
 }
 module.exports = { entry };
 if (require.main === module) {

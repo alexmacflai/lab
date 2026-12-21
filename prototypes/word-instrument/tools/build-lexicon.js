@@ -8,6 +8,7 @@ const WN = require('./wordnet.js'), hyphen = require('hyphen/en-us');
 /* objects without a prototype, so that words such as constructor are looked up like any other */
 const src = f => Object.assign(Object.create(null), JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8')));
 const WK = src('wiktionary.json'), DM = src('datamuse.json'), SAID = src('espeak.json');
+const AF = fs.existsSync(path.join(__dirname, 'sources', 'affixes.json')) ? src('affixes.json') : Object.create(null);
 const WORDS = Object.keys(WK).sort(), IN = new Set(WORDS);
 
 const uniq = a => [...new Set(a)];
@@ -93,19 +94,63 @@ function lay(text, pieces, depth = 0) {
 }
 function best(text, word, depth = 0) {
   const tries = ((WK[word] || {}).piecesAll || []).map(p => lay(text, p, depth)).filter(Boolean);
+  if (!tries.length && depth < 3) tries.push(...guess(word).map(p => lay(text, p, depth)).filter(Boolean));
   return tries.sort((x, y) => y.length - x.length)[0] || null;
 }
-function dissect(word) {
-  const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }], gloss = glosses(word);
-  return got.map(p => `${p.txt}:${p.kind}:${gloss[p.src] || (p.kind === 'root' && p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '')}`).join('|');
+/* Where Wiktionary names no pieces, as for disadvantage, the word may still be a known prefix or suffix on
+   another word. That is only taken when a source ties the two words: Wiktionary lists the word as made from the
+   other, or WordNet links them as opposites (for a prefix) or as derived (for a suffix). So dis + advantage is found and dis + tress is not. */
+/* Wiktionary's list does not say which word of that spelling it means: butter is listed under butt for the one
+   who butts. So it only counts for a word with a single origin */
+const made = (a, b) => ((WK[b] || {}).derWords || []).includes(a) && (WK[a] || {}).origins === 1;
+/* WordNet's link counts from a sense people use: its first, or one found in its tagged texts. Not butter, a fighter who butts */
+const linked = (a, b, syms) => WN.lookup(a).some(s => (s.rank === 0 || s.tagged) && s.ptrs.some(p => syms.includes(p.sym) && p.tgt && s.words[p.src - 1] === a && WN.synset(p.pos, p.off).words[p.tgt - 1] === b));
+const known = w => !!WK[w] || WN.lookup(w).length > 0;
+/* prefixes English still makes words with; ad- or ob- came in with their Latin words and are not guessed */
+const LIVE = new Set(['anti-', 'co-', 'counter-', 'de-', 'dis-', 'ex-', 'fore-', 'il-', 'im-', 'in-', 'inter-', 'ir-', 'micro-', 'mid-', 'mis-', 'mono-', 'multi-', 'non-', 'out-', 'over-', 'pre-', 're-', 'sub-', 'super-', 'trans-', 'tri-', 'un-', 'under-', 'uni-', 'up-']);
+function guess(word) {
+  const out = [];
+  for (const k of Object.keys(AF)) {
+    if (!AF[k]) continue;
+    const t = bare(k);
+    if (LIVE.has(k) && word.startsWith(t)) { const base = word.slice(t.length); if (base.length > 2 && known(base) && (made(word, base) || linked(word, base, ['!']))) out.push([k, base]); }
+    if (/^-/.test(k) && !/-$/.test(k) && t && word.endsWith(t)) {
+      const stem = word.slice(0, -t.length);
+      /* the base may have lost an e, turned its y to i or doubled its last letter: argue, argument */
+      for (const base of [stem, stem + 'e', stem.replace(/i$/, 'y'), stem.replace(/(.)\1$/, '$1')]) if (base.length > 2 && base !== word && known(base) && (made(word, base) || linked(word, base, ['+', '\\']))) { out.push([base, k]); break; }
+    }
+  }
+  return out;
+}
+function dissect(word, pos) {
+  const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }], gloss = glosses(word, 'pieceGloss'), id = glosses(word, 'pieceId');
+  return got.map((p, i) => {
+    if (p.kind !== 'root') (USED[p.src] ||= []).push(word);
+    const rest = got.slice(i + 1).map(q => q.txt).join('');
+    const said = gloss[p.src] || (p.kind === 'root' ? (p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '') : affixMeaning(p, pos, id[p.src], rest));
+    return `${p.txt}:${p.kind}:${said}`;
+  }).join('|');
+}
+/* the sense of a prefix or suffix that fits the word: the one Wiktionary names for this word; for a suffix, the
+   one that forms the word's class; for a prefix on a word of the same class, the one that names that class, as
+   in- means not in inactive; otherwise the first */
+const USED = Object.create(null), plainDef = d => d.split(/;\s/)[0].trim().replace(/\.$/, '');
+function affixMeaning(p, pos, id, rest) {
+  const senses = AF[p.src]; if (!senses) return '';
+  const pick = s => s && plainDef(s.def);
+  if (id) { const s = senses.find(s => s.id.includes(id)); if (s) return pick(s); }
+  const cls = { noun: 'nouns?', verb: 'verbs?', adjective: 'adjectives?', adverb: 'adverbs?' }[pos];
+  if (cls && p.kind === 'suffix') { const s = senses.find(s => new RegExp('\\b(form|create|make)(s|ing)?\\b[^.;]*?\\b' + cls + '\\b', 'i').test(s.def)); if (s) return pick(s); }
+  if (cls && p.kind === 'prefix' && WN.lookup(rest).some(s => s.pos === pos)) { const s = senses.find(s => new RegExp('\\b' + cls + '\\b', 'i').test(s.def)); if (s) return pick(s); }
+  return pick(senses[0]);
 }
 /* meanings Wiktionary's templates state for a piece, such as hap, 'chance, luck, fortune'. Only the word's own
    templates and those of the words it is made from count: the same piece can mean something else in another
    word, as in- means 'not' in inhuman and 'into' in inspect */
-function glosses(word, depth = 0, out = {}) {
+function glosses(word, key, depth = 0, out = {}) {
   const wk = WK[word]; if (!wk || depth > 3) return out;
-  for (const p of wk.piecesAll || []) for (const x of p) if (!/^-|-$/.test(x) && x !== word) glosses(x, depth + 1, out);
-  return Object.assign(out, wk.pieceGloss || {});
+  for (const p of wk.piecesAll || []) for (const x of p) if (!/^-|-$/.test(x) && x !== word) glosses(x, key, depth + 1, out);
+  return Object.assign(out, wk[key] || {});
 }
 
 /* ---- Pronounce: eSpeak's sounds gathered into syllables, and the spelling broken to match ---- */
@@ -173,7 +218,7 @@ function families(entries) {
 const words = {}, report = [];
 for (const word of WORDS) {
   const m = meaning(word), c = compare(word, m), { said, syl } = pronounce(word);
-  words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
+  words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);
@@ -182,10 +227,15 @@ const fam = Object.create(null);
 for (const w of WORDS) for (const p of words[w].parts.split('|')) { const [txt] = p.split(':'); if (txt !== w) (fam[txt] ||= []).push([w, words[w].short]); }
 for (const k of Object.keys(fam)) if (fam[k].length < 2) delete fam[k];
 
+/* the prefixes and suffixes the words use, each with its senses: entries of their own, kept out of the index */
+const affixes = {};
+for (const a of Object.keys(USED).sort()) if (AF[a]) affixes[a] = AF[a].slice(0, 5).map(s => sentence(plainDef(s.def)));
+if (process.argv.includes('--affixes')) console.log(Object.keys(USED).sort().join(' '));
+
 const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change the sources or the script and build again.
    Meanings, examples, synonyms, antonyms and related forms: WordNet 3.1, copyright Princeton University.
    Entries WordNet lacks, extra antonyms and the pieces of words: Wiktionary, through Kaikki.org, under CC BY-SA 4.0.
    Words found beside a word: the Datamuse API, from Google Books Ngrams. Sounds: eSpeak NG. Breaks: TeX hyphenation patterns. */\n`;
-fs.writeFileSync(path.join(__dirname, '..', 'lexicon-data.js'), banner + 'window.LEXDATA = ' + JSON.stringify({ words, groups, fam }, null, 1) + ';\n');
+fs.writeFileSync(path.join(__dirname, '..', 'lexicon-data.js'), banner + 'window.LEXDATA = ' + JSON.stringify({ words, groups, fam, affixes }, null, 1) + ';\n');
 if (process.argv.includes('--report')) console.table(report);
 console.log(`${WORDS.length} words, ${groups.length} groups of forms, ${Object.keys(fam).length} shared pieces`);
