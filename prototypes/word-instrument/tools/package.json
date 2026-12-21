@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Builds Word instrument's word data from open sources. See README.md.",
+  "dependencies": { "hyphen": "^1.10.6", "wordnet-db": "^3.1.14" }
+}

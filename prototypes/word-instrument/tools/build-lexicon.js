@@ -1,0 +1,169 @@
+/* Builds lexicon-data.js, the words the prototype reads, from open sources:
+   WordNet (meanings, examples, synonyms, antonyms, related forms), Wiktionary through Kaikki (what WordNet
+   lacks, and the pieces of a word), Datamuse (the words most often found beside a word), the TeX hyphenation
+   patterns (syllable breaks in the spelling) and eSpeak NG (the sounds and their stress).
+   Run: npm install, then node build-lexicon.js. See README.md for where each source file comes from. */
+const fs = require('fs'), path = require('path');
+const WN = require('./wordnet.js'), hyphen = require('hyphen/en-us');
+const src = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8'));
+const WK = src('wiktionary.json'), DM = src('datamuse.json'), SAID = src('espeak.json');
+const WORDS = Object.keys(WK).sort(), IN = new Set(WORDS);
+
+const uniq = a => [...new Set(a)];
+const POSNAME = { adj: 'adjective', adv: 'adverb', conj: 'conjunction', intj: 'interjection', prep: 'preposition', pron: 'pronoun', det: 'determiner', num: 'numeral' };
+const sentence = s => { s = s.trim().replace(/\s+/g, ' '); return s ? s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.') : ''; };
+const brief = s => s.replace(/^\([^)]*\)\s*/, '').split(/;|\(/)[0].trim();
+const plainWord = w => /^[a-z][a-z' -]*$/.test(w);
+const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos === pos) || all[0]; return s ? brief(s.def) : WK[w] && WK[w].senses[0] ? brief(WK[w].senses[0].def).replace(/\.$/, '') : ''; };
+
+/* ---- Define: the word class WordNet uses most, its senses, one example ---- */
+function meaning(word) {
+  const all = WN.lookup(word), wk = WK[word];
+  if (all.length) {
+    const by = {}; all.forEach(s => (by[s.pos] ||= []).push(s));
+    const order = ['noun', 'verb', 'adjective', 'adverb'], tagged = p => by[p].filter(s => s.tagged).length;
+    const pos = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], mine = by[pos];
+    const stem = new RegExp('\\b' + word.slice(0, Math.max(3, word.length - 2)), 'i');
+    const ex = mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
+    return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
+  }
+  if (!wk) throw new Error('No source has ' + word);
+  const p = wk.pos[0], pos = POSNAME[p] || p, mine = wk.senses.filter(s => s.pos === p);
+  return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def).replace(/\.$/, '').replace(/^./, c => c.toLowerCase()), ex: sentence(wk.examples[0] || ''), mine: [], from: 'Wiktionary' };
+}
+
+/* ---- Define: the words most often found beside it ---- */
+const DULL = new Set(['such', 'much', 'more', 'most', 'less', 'least', 'own', 'only', 'same', 'other', 'many', 'few', 'self', 'due', 'further', 'next', 'greatest', 'first', 'last', 'whole', 'total', 'little', 'mere', 'second', 'better', 'best', 'greater', 'closer']);
+function beside(word, pos) {
+  const near = (DM[word] || []).filter(w => !DULL.has(w) && plainWord(w)).slice(0, 5);
+  if (near.length) return near.map(w => (pos === 'adjective' ? `${word} ${w}` : `${w} ${word}`));
+  return ((WK[word] || {}).usage || []).filter(u => new RegExp('(^| )' + word + '( |$)').test(u) && /^\S+ \S+( \S+)?$/.test(u) && !/,|^(to|a|an|the) /.test(u)).slice(0, 5);
+}
+
+/* ---- Compare: synonyms by how near they sit in WordNet, antonyms by how they were reached ---- */
+function compare(word, m) {
+  const self = w => w.toLowerCase() === word, seen = new Set([word]), syn = [], ant = [];
+  const take = (list, w, c, gloss) => { const k = w.toLowerCase(); if (seen.has(k) || !plainWord(w)) return false; seen.add(k); list.push([w, +c.toFixed(2), gloss]); return true; };
+  const near = [], close = [], loose = [], direct = [], viaSense = [], viaCluster = [];
+  m.mine.forEach((s, i) => {
+    const me = s.words.findIndex(self) + 1;
+    s.words.forEach(w => (i === 0 ? near : close).push([w, brief(s.def)]));
+    for (const p of s.ptrs) {
+      const t = WN.synset(p.pos, p.off);
+      if (p.sym === '!' && (!p.src || p.src === me)) { direct.push([t.words[p.tgt - 1], brief(t.def)]); t.words.forEach(w => viaSense.push([w, brief(t.def)])); }
+      if ((p.sym === '@' || p.sym === '&' || p.sym === '^') && i < 2) t.words.forEach(w => loose.push([w, brief(t.def)]));
+      if (p.sym === '&') for (const q of t.ptrs) if (q.sym === '!') { const u = WN.synset(q.pos, q.off); viaCluster.push([u.words[q.tgt - 1], brief(u.def)]); }
+    }
+  });
+  /* an opposite reached through a related form: introspection, introspective, extrospective, extrospection */
+  const viaForm = [];
+  for (const s of m.mine) for (const p of s.ptrs) if (p.sym === '+') {
+    const r = WN.synset(p.pos, p.off);
+    for (const q of r.ptrs) if (q.sym === '!' && (!q.src || q.src === p.tgt)) {
+      const o = WN.synset(q.pos, q.off);
+      for (const b of o.ptrs) if (b.sym === '+' && (!b.src || b.src === q.tgt)) { const back = WN.synset(b.pos, b.off); if (back.pos === m.pos) viaForm.push([back.words[b.tgt - 1], brief(back.def)]); }
+    }
+  }
+  const wk = WK[word] || { synD: [], antD: [], antT: [] };
+  let n = 0; for (const [w, g] of near) if (n < 4 && take(syn, w, 0.96 - n * 0.02, g)) n++;
+  n = 0; for (const [w, g] of [...close, ...wk.synD.map(w => [w, firstDef(w, m.pos)])]) if (n < 4 && take(syn, w, 0.76 - n * 0.04, g)) n++;
+  n = 0; for (const [w, g] of loose) if (syn.length < 10 && take(syn, w, 0.5 - n * 0.04, g)) n++;
+  n = 0; for (const [w, g] of direct) if (take(ant, w, 0.96 - n * 0.02, g)) n++;
+  n = 0; for (const [w, g] of viaForm) if (take(ant, w, 0.86 - n * 0.02, g)) n++;
+  n = 0; for (const w of [...wk.antD, ...wk.antT]) if (n < 4 && take(ant, w, 0.78 - n * 0.04, firstDef(w, m.pos))) n++;
+  n = 0; for (const [w, g] of [...viaSense, ...viaCluster]) if (ant.length < 9 && take(ant, w, 0.56 - n * 0.04, g)) n++;
+  return { syn, ant: ant.slice(0, 9) };
+}
+
+/* ---- Dissect: the pieces Wiktionary's etymology names, laid over the letters ---- */
+const bare = p => p.replace(/^-|-$/g, '');
+function lay(text, pieces, depth = 0) {
+  /* a word needs a root: when every piece is written as an affix, the last one is the root */
+  let r = pieces.findIndex(p => !/^-|-$/.test(p)); if (r < 0) r = pieces.length - 1;
+  let a = 0, b = text.length; const out = [];
+  for (let i = 0; i < r; i++) { const t = bare(pieces[i]); if (!text.startsWith(t, a)) return null; out.push({ txt: t, kind: 'prefix', src: pieces[i] }); a += t.length; }
+  const tail = [];
+  for (let i = pieces.length - 1; i > r; i--) { const t = bare(pieces[i]); if (!text.slice(a, b).endsWith(t)) return null; tail.unshift({ txt: t, kind: /^-/.test(pieces[i]) ? 'suffix' : 'root', src: pieces[i] }); b -= t.length; }
+  if (b <= a) return null;
+  const root = text.slice(a, b), stem = bare(pieces[r]);
+  /* the root may be a word with pieces of its own */
+  const inner = depth < 3 && WK[stem] ? best(root, stem, depth + 1) : null;
+  return [...out, ...(inner || [{ txt: root, kind: 'root', src: pieces[r], stem }]), ...tail];
+}
+function best(text, word, depth = 0) {
+  const tries = ((WK[word] || {}).piecesAll || []).map(p => lay(text, p, depth)).filter(Boolean);
+  return tries.sort((x, y) => y.length - x.length)[0] || null;
+}
+function dissect(word) {
+  const got = best(word, word) || [{ txt: word, kind: 'root', src: word, stem: word }];
+  return got.map(p => `${p.txt}:${p.kind}:${GLOSS[p.src] || (p.kind === 'root' && p.stem && p.stem !== word && (WK[p.stem] || WN.lookup(p.stem).length) ? firstDef(p.stem) : '')}`).join('|');
+}
+/* meanings Wiktionary's templates state for a piece, such as hap, 'chance, luck, fortune' */
+const GLOSS = {};
+for (const w of WORDS) for (const [k, v] of Object.entries((WK[w] || {}).pieceGloss || {})) GLOSS[k] = v;
+
+/* ---- Pronounce: eSpeak's sounds gathered into syllables, and the spelling broken to match ---- */
+const VOWEL = /[aeiouɑɒæɔəɛɜɪʊʌɐᵻ]/, ONSET = new Set(['pl', 'pr', 'bl', 'br', 'tr', 'dr', 'kl', 'kr', 'gl', 'gr', 'fl', 'fr', 'θr', 'ʃr', 'sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'tw', 'dw', 'kw', 'gw', 'spr', 'str', 'skr', 'spl', 'skw', 'pj', 'bj', 'tj', 'dj', 'kj', 'fj', 'vj', 'mj', 'nj', 'hj', 'lj', 'sj']);
+function sounds(word) {
+  const raw = (SAID[word] || '').trim().split('_').filter(Boolean).map(p => p.replace(/ɹ/g, 'r').replace(/ɡ/g, 'g').replace(/ᵻ/g, 'ɪ').replace(/^([ˈˌ]?)a$/, '$1æ').replace(/ɐ/g, 'ə'));
+  const ph = raw.map(p => ({ p: p.replace(/[ˈˌ]/g, ''), mark: (p.match(/[ˈˌ]/) || [''])[0] })), nuclei = ph.map((x, i) => (VOWEL.test(x.p) ? i : -1)).filter(i => i >= 0);
+  if (!nuclei.length) throw new Error('No vowel in ' + word + ': ' + SAID[word]);
+  /* as many consonants as can begin a syllable go to the next one */
+  const starts = [0];
+  for (let k = 1; k < nuclei.length; k++) {
+    const between = ph.slice(nuclei[k - 1] + 1, nuclei[k]).map(x => x.p); let take = Math.min(between.length, 3);
+    while (take > 1 && !ONSET.has(between.slice(between.length - take).join(''))) take--;
+    starts.push(nuclei[k] - take);
+  }
+  return starts.map((s, k) => { const part = ph.slice(s, starts[k + 1] ?? ph.length); return (part.find(x => x.mark) || { mark: '' }).mark + part.map(x => x.p).join(''); });
+}
+function breaks(word, n) {
+  const tries = [hyphen.hyphenateSync(word, { hyphenChar: '|' }).split('|'), (WK[word] || {}).syl];
+  for (const t of tries) if (t && t.length === n && t.join('') === word) return t;
+  /* neither source agrees with the sounds: break before the last consonant ahead of each vowel group */
+  const groups = [...word.matchAll(/[aeiouy]+/g)].map(g => g.index), cuts = [];
+  for (let k = 1; k < groups.length && cuts.length < n - 1; k++) cuts.push(Math.max(groups[k] - 1, groups[k - 1] + 1));
+  /* fewer vowel groups than syllables, as in rhythm: the closing consonants stand alone */
+  while (cuts.length < n - 1) { const last = groups[groups.length - 1] ?? 0, end = last + word.slice(last).match(/^[aeiouy]*/)[0].length; cuts.push(Math.min(word.length - 1, Math.max(end, (cuts[cuts.length - 1] ?? 0) + 1))); }
+  const out = []; let a = 0; for (const c of [...cuts.sort((x, y) => x - y), word.length]) { out.push(word.slice(a, c)); a = c; }
+  return out;
+}
+
+/* ---- Transform: the words of the collection that are forms of one another ---- */
+function families(entries) {
+  const link = {}, join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
+  const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+  for (const w of WORDS) {
+    for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && shared(w, o) >= 4) join(w, o); }
+    for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && shared(w, stem) >= 4) join(w, stem); }
+  }
+  const done = new Set(), groups = [];
+  for (const w of WORDS) if (link[w] && !done.has(w)) {
+    const g = [], todo = [w]; while (todo.length) { const x = todo.pop(); if (done.has(x)) continue; done.add(x); g.push(x); todo.push(...link[x]); }
+    g.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    const stem = g.reduce((s, x) => s.slice(0, shared(s, x)), g[0]);
+    groups.push(g.map(x => [x, x.slice(stem.length)]));
+  }
+  return groups;
+}
+
+/* ---- put it together ---- */
+const words = {}, report = [];
+for (const word of WORDS) {
+  const m = meaning(word), c = compare(word, m), said = sounds(word), syl = breaks(word, said.length);
+  words[word] = { pos: m.pos, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
+  report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
+}
+const groups = families(words);
+/* Dissect's wheel: the collection's words that hold the same piece */
+const fam = {};
+for (const w of WORDS) for (const p of words[w].parts.split('|')) { const [txt] = p.split(':'); if (txt !== w) (fam[txt] ||= []).push([w, words[w].short]); }
+for (const k of Object.keys(fam)) if (fam[k].length < 2) delete fam[k];
+
+const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change the sources or the script and build again.
+   Meanings, examples, synonyms, antonyms and related forms: WordNet 3.1, copyright Princeton University.
+   Entries WordNet lacks, extra antonyms and the pieces of words: Wiktionary, through Kaikki.org, under CC BY-SA 4.0.
+   Words found beside a word: the Datamuse API, from Google Books Ngrams. Sounds: eSpeak NG. Breaks: TeX hyphenation patterns. */\n`;
+fs.writeFileSync(path.join(__dirname, '..', 'lexicon-data.js'), banner + 'window.LEXDATA = ' + JSON.stringify({ words, groups, fam }, null, 1) + ';\n');
+if (process.argv.includes('--report')) console.table(report);
+console.log(`${WORDS.length} words, ${groups.length} groups of forms, ${Object.keys(fam).length} shared pieces`);
