@@ -31,6 +31,12 @@
    "def": "Due to be."
   }
  ],
+ "-ably": [
+  {
+   "id": [],
+   "def": "Used to form adverbs corresponding to adjectives that end in -able."
+  }
+ ],
  "-aceous": [
   {
    "id": [],
@@ -39,6 +45,12 @@
   {
    "id": [],
    "def": "Belonging to a taxonomic family or other group"
+  }
+ ],
+ "-acious": [
+  {
+   "id": [],
+   "def": "Used to form adjectives from nouns and verb stems."
   }
  ],
  "-acy": [
@@ -410,6 +422,12 @@
   {
    "id": [],
    "def": "Forms countable nouns denoting a type of dominator."
+  }
+ ],
+ "-e-": [
+  {
+   "id": [],
+   "def": "A linking vowel inserted between two morphemes, to ease pronunciation, without contributing to the meaning."
   }
  ],
  "-ed": [
@@ -921,6 +939,28 @@
   }
  ],
  "-fy": null,
+ "-graph": [
+  {
+   "id": [],
+   "def": "that writes"
+  },
+  {
+   "id": [],
+   "def": "that is written"
+  },
+  {
+   "id": [],
+   "def": "that draws or shows"
+  },
+  {
+   "id": [],
+   "def": "that is drawn or shown"
+  },
+  {
+   "id": [],
+   "def": "A group of letters of a specified number."
+  }
+ ],
  "-hood": [
   {
    "id": [],
@@ -1149,12 +1189,25 @@
    "def": "A photograph, especially a selfie."
   }
  ],
+ "-ier": [
+  {
+   "id": [],
+   "def": "spelling of the suffix sequence -y followed by -er, or of any word ending in -(e)y suffixed with -er."
+  },
+  {
+   "id": [
+    "occupation"
+   ],
+   "def": "Forming nouns denoting occupations, particularly with words from French."
+  }
+ ],
  "-iety": [
   {
    "id": [],
    "def": "Forming nouns denoting the quality or condition of being what is indicated by the first element of the word."
   }
  ],
+ "-iferous": null,
  "-ification": [
   {
    "id": [],
@@ -1501,6 +1554,22 @@
    "def": "to do what is denoted by the noun/adjective"
   }
  ],
+ "-kin": [
+  {
+   "id": [],
+   "def": "Used to form adjectives expressing resemblance or likeness to, similar to -like."
+  },
+  {
+   "id": [],
+   "def": "Used to form nouns having qualities of or belonging to a particular kind, class, or sort."
+  },
+  {
+   "id": [
+    "diminutive"
+   ],
+   "def": "Forming diminutives of nouns."
+  }
+ ],
  "-le": [
   {
    "id": [
@@ -1645,6 +1714,12 @@
    "def": "Attached to a verb to form a noun meaning the action denoted by the verb or its result."
   }
  ],
+ "-mer": [
+  {
+   "id": [],
+   "def": "Used to form words relating to chemical structure, denoting parts of a molecule, for example, monomer (one part), dimer (two parts), polymer (many parts)."
+  }
+ ],
  "-metry": [
   {
    "id": [],
@@ -1718,6 +1793,32 @@
   {
    "id": [],
    "def": "added to an ordinary English word to create a name for a (possibly non-existent) field of study."
+  }
+ ],
+ "-on": [
+  {
+   "id": [
+    "particle or quantum"
+   ],
+   "def": "Forming nouns denoting subatomic particles and quanta."
+  },
+  {
+   "id": [
+    "element"
+   ],
+   "def": "Forming names of noble gases and certain nonmetal elements."
+  },
+  {
+   "id": [
+    "unit"
+   ],
+   "def": "Forming names of things considered as basic or fundamental units."
+  },
+  {
+   "id": [
+    "substance"
+   ],
+   "def": "Forms names for chemical compounds, often proprietary."
   }
  ],
  "-or": [
@@ -2118,6 +2219,12 @@
   }
  ],
  "-ual": null,
+ "-ule": [
+  {
+   "id": [],
+   "def": "Diminutive suffix."
+  }
+ ],
  "-um": [
   {
    "id": [],
@@ -2148,6 +2255,7 @@
    "def": "A tail."
   }
  ],
+ "-us": null,
  "-version": [
   {
    "id": [],
@@ -2738,6 +2846,16 @@
    "def": "to grow or change in place; functionally similar"
   }
  ],
+ "ant-": [
+  {
+   "id": [],
+   "def": "A variant form of anti- used before a vowel."
+  },
+  {
+   "id": [],
+   "def": "A variant form of ante- used before a vowel."
+  }
+ ],
  "anthropo-": [
   {
    "id": [],
@@ -2921,6 +3039,12 @@
   {
    "id": [],
    "def": "articulation = speech (as for example in dysarthrophonia)."
+  }
+ ],
+ "astro-": [
+  {
+   "id": [],
+   "def": "celestial bodies: fixed stars, wandering stars (planets), etc.; space; astronomy"
   }
  ],
  "atmo-": [
@@ -3112,6 +3236,16 @@
    "def": "bad, defective"
   }
  ],
+ "calci-": [
+  {
+   "id": [],
+   "def": "Related to calcium or its compounds."
+  },
+  {
+   "id": [],
+   "def": "Used to form names of vitamin D analogs/derivatives."
+  }
+ ],
  "carbo-": [
   {
    "id": [],
@@ -3130,6 +3264,21 @@
  ],
  "cent-": null,
  "centri-": null,
+ "cervic-": null,
+ "chiro-": [
+  {
+   "id": [],
+   "def": "hand"
+  },
+  {
+   "id": [],
+   "def": "sign language"
+  },
+  {
+   "id": [],
+   "def": "chiropractics"
+  }
+ ],
  "choreo-": [
   {
    "id": [],
@@ -3141,6 +3290,12 @@
   {
    "id": [],
    "def": "time"
+  }
+ ],
+ "circum-": [
+  {
+   "id": [],
+   "def": "around, surrounding"
   }
  ],
  "co-": [
@@ -3769,6 +3924,12 @@
     "intensifying"
    ],
    "def": "an intensifier"
+  }
+ ],
+ "encephalo-": [
+  {
+   "id": [],
+   "def": "Pertaining to the brain."
   }
  ],
  "endo-": null,
@@ -4795,6 +4956,12 @@
    "def": "one, single, only"
   }
  ],
+ "morpho-": [
+  {
+   "id": [],
+   "def": "shape, form, or morphology."
+  }
+ ],
  "multi-": [
   {
    "id": [],
@@ -4849,6 +5016,13 @@
   {
    "id": [],
    "def": "surgically created"
+  }
+ ],
+ "nephr-": null,
+ "nephro-": [
+  {
+   "id": [],
+   "def": "Of or relating to the kidneys."
   }
  ],
  "new-": [
@@ -5577,6 +5751,12 @@
   {
    "id": [],
    "def": "repetition; sameness"
+  }
+ ],
+ "taxo-": [
+  {
+   "id": [],
+   "def": "Order, arrangement."
   }
  ],
  "techno-": [

@@ -201,8 +201,17 @@ function families(entries) {
      a word shorter than that is whole inside the other, as run in runner. A common start alone, as in introspect
      and introvert, or form and forge, does not make two words forms */
   const kin = (a, b) => { const n = Math.min(a.length, b.length), s = shared(a, b); return n < 4 ? s === n : s >= Math.max(4, n - 2); };
+  /* or they are the same stem under different suffixes, as decide and decision are once -ion is taken off: up to
+     three suffixes come off each word, and what is left must match but for its last letter or two. The start of
+     the word has to match, so unhappy is not a form of happy. Wiktionary's related and derived words are only
+     taken on this test: its lists also hold compounds and loose relatives */
+  const SUF = 'able ability al ally ance ancy ant ary ate ation ative ator cy dom ed ee en ence ency ent er ery ful hood ial ian ibility ible ic ical ication ification ify fy ing ion ious eous isation ise ish ism ist istic ition ity ive ization ize less ly ment ness or ory ous ship sion tion ty ual ure y th ety iety ality osity itude'.split(' ');
+  const strips = w => { const out = new Set([w]); let cur = [w]; for (let d = 0; d < 3; d++) { const nx = []; for (const x of cur) for (const f of SUF) if (x.length >= f.length + 3 && x.endsWith(f)) { const y = x.slice(0, -f.length); if (!out.has(y)) { out.add(y); nx.push(y); } } cur = nx; } return [...out]; };
+  const match = (b, c) => { if (b.length < c.length) [b, c] = [c, b]; if (b === c) return true; const sh = shared(b, c); return b.startsWith(c) ? b.length - c.length === 1 && b[b.length - 1] === c[c.length - 1] : sh >= 3 && c.length - sh <= 2 && b.length - sh <= 2 && b.length - c.length <= 1; };
+  const suffixed = (a, b) => a !== b && /^[a-z]+$/.test(a) && /^[a-z]+$/.test(b) && strips(a).some(x => strips(b).some(y => !(x === a && y === b) && match(x, y)));
   for (const w of WORDS) {
-    for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && kin(w, o)) join(w, o); }
+    for (const s of WN.lookup(w)) for (const p of s.ptrs) if (p.sym === '+' || p.sym === '\\') { const o = WN.synset(p.pos, p.off).words[p.tgt - 1]; if (o && (kin(w, o) || suffixed(w, o))) join(w, o); }
+    for (const o of [...((WK[w] || {}).relWords || []), ...((WK[w] || {}).derWords || [])]) if (IN.has(o) && suffixed(w, o)) join(w, o);
     for (const p of (WK[w] || {}).piecesAll || []) { const stem = bare(p[0]); if (!/^-|-$/.test(p[0]) && kin(w, stem)) join(w, stem); }
   }
   const done = new Set(), groups = [];
