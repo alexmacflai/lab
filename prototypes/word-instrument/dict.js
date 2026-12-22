@@ -211,7 +211,8 @@ window.Dict = (() => {
   let acc = 0, last = 0;
   el.addEventListener('wheel', e => {
     e.preventDefault();
-    const d = window.Wheel.push(e);
+    /* the index glides on a little after the fingers lift, but never on a scroll that began on a word's lens dial */
+    const d = window.Wheel.push(e, true);
     if (busy()) return;
     const now = performance.now();
     if (now - last > 220) acc = 0;

@@ -3,11 +3,11 @@
    count for nothing: a control steps only while the hand is still moving. */
 window.Wheel = (() => {
   const GAP = 150; /* ms of silence that ends one scroll */
-  let last = 0, prev = 0, fall = 0, coast = false, held = false, seen = null, out = 0;
+  let last = 0, prev = 0, fall = 0, coast = false, held = false, seen = null, out = 0, raw = 0;
   return {
     /* how far this event moves, or 0 when it is the tail of a scroll that has been let go */
-    push(e) {
-      if (e === seen) return out;
+    push(e, glide) {
+      if (e === seen) return glide && !held ? raw : out;
       seen = e;
       const now = performance.now(), d = e.deltaMode ? e.deltaY * 40 : e.deltaY, a = Math.abs(d);
       if (now - last > GAP) { prev = 0; fall = 0; coast = false; held = false; }
@@ -16,7 +16,9 @@ window.Wheel = (() => {
          than the last one is the hand again */
       if (a > prev * 1.3 + 2) { fall = 0; coast = false; } else if (a < prev) { if (++fall >= 4) coast = true; } else if (a > prev) fall = 0;
       prev = a;
-      return (out = coast || held ? 0 : d);
+      raw = coast ? d * 0.5 : d; out = coast || held ? 0 : d;
+      /* a control that glides, as the dictionary's index does, keeps the tail of the scroll too, at half its weight */
+      return glide && !held ? raw : out;
     },
     /* the rest of this scroll counts for nothing, as when it has just carried the user to another level */
     hold() { held = true; last = performance.now(); },
