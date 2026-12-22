@@ -76,7 +76,8 @@ window.Formant = (() => {
       else if (kind === 'n') o = { voice: -6, nasal: true };
       else if (kind === 'h') o = { breath: -23 };
       else if (kind === 'f') o = { hiss: { 's': 22, 'ʃ': 15, 'f': 12, 'θ': 12 }[s.p], bands, around };
-      else if (kind === 'z') o = { voice: -8, hiss: { 'z': 14, 'ʒ': 8, 'v': 4, 'ð': 4 }[s.p], bands, around };
+      /* a v is mostly the buzz of the voice with a little hiss on top: with more hiss than buzz it is heard as an f */
+      else if (kind === 'z') o = { voice: s.p === 'v' ? -3 : -8, hiss: { 'z': 14, 'ʒ': 8, 'v': -4, 'ð': 4 }[s.p], bands, around };
       /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
       else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
       o.tone = s.tone;
