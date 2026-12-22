@@ -9,16 +9,28 @@ window.Fav = (() => {
 
   /* The heart is drawn in squares, in three sizes that share one centre. Each square carries the smallest
      size it belongs to: 1 is in every heart, 2 in the middle and large ones, 3 in the large one only.
-     Nothing about it fades or glides. Squares switch on and off, a row or a ring at a time, as on an old display. */
+     Nothing about it fades or glides. Squares switch on and off one after another, as on an old display.
+     Each square knows its turn in every size it belongs to (--n1, --n2, --n3): the turns run in a snake, from
+     the tip at the bottom along each row and back along the one above, up to the two lobes. */
   const SHAPE = ['.33...33.', '3322.2233', '322121223', '321111123', '.3211123.', '..32123..', '...323...', '....3....'];
+  const TURN = {};
+  [1, 2, 3].forEach(n => {
+    let t = 0, flip = false;
+    for (let y = 7; y >= 0; y--) {
+      const xs = [...SHAPE[y]].map((c, x) => c !== '.' && +c <= n ? x : -1).filter(x => x >= 0);
+      if (!xs.length) continue;
+      (flip ? xs.reverse() : xs).forEach(x => { (TURN[x + ',' + y] ||= {})[n] = t++; });
+      flip = !flip;
+    }
+  });
   function heart() {
     const box = document.createElement('div'), h = document.createElement('span');
     box.className = 'hbox'; h.className = 'hrt'; box.setAttribute('aria-hidden', 'true');
     SHAPE.forEach((row, y) => [...row].forEach((c, x) => {
       if (c === '.') return;
-      const i = document.createElement('i');
+      const i = document.createElement('i'), t = TURN[x + ',' + y];
       i.className = 'l' + c; i.dataset.y = y;
-      i.style.cssText = `grid-area:${y + 1}/${x + 1};--l:${c};--y:${y}`;
+      i.style.cssText = `grid-area:${y + 1}/${x + 1};--l:${c};--n1:${t[1] ?? 0};--n2:${t[2] ?? 0};--n3:${t[3] ?? 0}`;
       h.append(i);
     }));
     box.append(h);
@@ -26,11 +38,16 @@ window.Fav = (() => {
   }
   /* Show a heart. n is its size, 0 for none. hot is the colour of the word being read; faint is the heart
      on offer for a word that is not kept. how is the way it gets there:
-     step  at once, as when a heart changes size while the index moves
-     keep  row by row: filling from the bottom when a word is kept, draining from the top when it is let go
+     step  at once
+     size  a ring of squares at a time, quickly, as when a heart changes size or colour while the index moves
+     keep  square by square along the snake: filling from the tip when a word is kept, emptying from the
+           lobes when it is let go, each square losing its colour as it goes
      grow  small, then middle, then large, as when the index and the favourites change places */
   function size(box, n, hot, how = 'step', faint = false) {
-    const h = box.firstChild, name = 'hrt m-' + how + (n ? ' s' + n : '') + (n && !faint ? ' full' : '') + (hot && !faint ? ' hot' : '') + (faint ? ' faint' : '');
+    const h = box.firstChild;
+    /* the size it last had says which snake to follow while it empties */
+    if (n) box.dataset.z = n;
+    const name = 'hrt m-' + how + ' z' + (box.dataset.z || 3) + (n ? ' s' + n : '') + (n && !faint ? ' full' : '') + (hot && !faint ? ' hot' : '') + (faint ? ' faint' : '');
     if (h.className !== name) h.className = name;
   }
   /* rows lit from the bottom while the heart is held down: n of 8 */

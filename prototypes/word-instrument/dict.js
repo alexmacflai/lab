@@ -19,7 +19,7 @@ window.Dict = (() => {
   let words = [], pos = 0, target = 0, gap = 0, gapTo = 0, raf = 0, timer = 0, onOpen = null, onHold = null;
   const pool = new Map(), ticks = new Map(), hearts = new Map();
   /* The index shows every word, or only the favourites: the same index with a shorter list. */
-  let view = 'all', before = null, swap = 0, rank = null, how = 'step', hover = -1, hoverOff = 0;
+  let view = 'all', before = null, swap = 0, rank = null, how = 'size', same = -1, hover = -1, hoverOff = 0;
   const narrow = matchMedia('(max-width: 820px)');
   const favourites = () => { rank ||= new Map(L.all().map((w, i) => [w, i])); return F.all().filter(w => rank.has(w)).sort((a, b) => rank.get(a) - rank.get(b)); };
   /* take the list of the current view, and forget what was drawn for the other one */
@@ -52,7 +52,9 @@ window.Dict = (() => {
     if (i < 0 && v === 'all' && before) i = words.indexOf(before);
     S.detent(v === 'fav' ? 0.7 : 0.4);
     /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
-    how = 'grow'; place(i); how = 'step';
+    /* but the heart of a word that stays where it is, being read, stays as it is */
+    same = i >= 0 && words[i] === cur ? i : -1;
+    how = 'grow'; place(i); how = 'size'; same = -1;
   }
   /* keep the selected word, or let it go */
   function keep() {
@@ -63,7 +65,7 @@ window.Dict = (() => {
   /* A word let go while the favourites are showing leaves the list once its heart has gone. */
   F.on(() => {
     if (!st.on) return;
-    how = 'keep'; frame(); how = 'step';
+    how = 'keep'; frame(); how = 'size';
     if (view !== 'fav') return;
     clearTimeout(swap);
     swap = setTimeout(() => {
@@ -187,13 +189,15 @@ window.Dict = (() => {
        rest, so the word being read always has one. */
     const kept = new Set(), offer = el.classList.contains('empty') ? -1 : F.hovers ? hover : st.sel;
     for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
-      const e = Math.abs(j - pos) + 0.5 * gap, fav = F.has(words[j]);
+      /* its place follows the index as it moves; its size and colour are those of where the index is going,
+         taken up as the move begins, so that nothing switches halfway */
+      const e = Math.abs(j - pos) + 0.5 * gap, to = Math.abs(j - target) + 0.5 * gapTo, fav = F.has(words[j]);
       if (e >= 4 || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
       if (!h) { h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h); void h.el.offsetWidth; }
       clearTimeout(h.gone); h.gone = 0;
-      F.size(h.el, narrow.matches ? 1 : e < 0.5 ? 3 : e < 1.5 ? 2 : 1, e < 0.5, how, !fav);
+      F.size(h.el, narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1, to < 0.5, j === same ? 'step' : how, !fav);
     }
     hearts.forEach((h, j) => {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
