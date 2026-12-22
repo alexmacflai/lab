@@ -1,12 +1,13 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   Seven sounds, one per kind of action:
+   Eight sounds, one per kind of action:
    tick    the pointer crosses or reveals something, and nothing has changed yet
    detent  a control moves one step and its value changes
    lock    a choice is made: a lens opens, a piece is picked
    shift   a rate changes: three metallic steps, up for faster, down and further apart for slower
    dull    the action leads nowhere, because that is already the place
    keep    a word becomes a favourite: three bright notes climbing
-   drop    a favourite is let go: two soft notes falling, the second sinking as it fades */
+   drop    a favourite is let go: two soft notes falling, the second sinking as it fades
+   turn    the index and the favourites change places: two quick hollow notes, up going in, down coming back */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
   const sw = document.createElement('label');
@@ -154,6 +155,13 @@ window.Sound = (() => {
       if (!ready()) return;
       const t0 = soon();
       [1046.5, 1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * 0.055, i === 3 ? 0.16 : 0.07, 'square', i === 3 ? 0.07 : 0.06));
+    },
+    /* the index turns over to the favourites, or back: the same two notes, a fourth apart, one way or the other */
+    turn(into) {
+      if (!ready()) return;
+      const t0 = soon(), f = into ? [392, 523.3] : [523.3, 392];
+      note(f[0], t0, 0.05, 'square', 0.04);
+      note(f[1], t0 + 0.06, 0.11, 'square', 0.045);
     },
     /* a word is let go: a minor step down, slower and softer, and the last note droops */
     drop() {

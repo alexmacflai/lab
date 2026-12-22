@@ -50,7 +50,7 @@ window.Dict = (() => {
     let i = want ? words.indexOf(want) : -1;
     if (i < 0 && v === 'fav' && words.length) { i = cur ? words.findIndex(w => rank.get(w) > rank.get(cur)) : 0; if (i < 0) i = words.length - 1; }
     if (i < 0 && v === 'all' && before) i = words.indexOf(before);
-    S.detent(v === 'fav' ? 0.7 : 0.4);
+    S.turn(v === 'fav');
     /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
     /* the heart of a word that stays where it is, being read, stays too, and changes colour where it stands */
     same = i >= 0 && words[i] === cur ? i : -1;
