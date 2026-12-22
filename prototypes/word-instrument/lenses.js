@@ -42,13 +42,14 @@ window.Lenses = (() => {
 
   /* the stem keeps its place and the ending changes; below, a wheel of the forms turns under a fixed mark */
   function transform(st) {
-    const r = L.roles[st.role], stem = r.w.slice(0, r.w.length - r.end.length), from = st.roleFrom ?? st.role;
+    /* the wheel may stand on another form than the word's own while the keyboard looks along it */
+    const r = L.roles[st.role], stem = r.w.slice(0, r.w.length - r.end.length), at = st.pick ?? st.role, from = st.roleFrom ?? at;
     return {
       word: `<span class="stemw">${stem}</span><span class="end">${r.end}</span>`,
       sub: `<span>${r.role.toLowerCase()}</span>${cap(r.gloss)}`,
-      body: `<div class="forms"><ul class="freel" data-to="${(1 - st.role) * FORM}" data-unit="px" style="transform:translateY(${(1 - from) * FORM}px)">` + L.roles.map((x, i) => {
-        const s = x.w.slice(0, x.w.length - x.end.length), d = Math.abs(i - st.role);
-        return `<li data-role="${i}" class="${d === 0 ? 'on' : 'd' + Math.min(d, 3)}" style="top:${i * FORM}px"><span>${x.role.toLowerCase()}</span>${s}<em>${x.end}</em></li>`;
+      body: `<div class="forms"><ul class="freel" data-to="${(1 - at) * FORM}" data-unit="px" style="transform:translateY(${(1 - from) * FORM}px)">` + L.roles.map((x, i) => {
+        const s = x.w.slice(0, x.w.length - x.end.length), d = Math.abs(i - at);
+        return `<li data-role="${i}" class="${d === 0 ? 'on' : 'd' + Math.min(d, 3)}" style="top:${i * FORM}px"><span>${x.role.toLowerCase()}</span><b>${s}<em>${x.end}</em></b></li>`;
       }).join('') + '</ul></div>'
     };
   }

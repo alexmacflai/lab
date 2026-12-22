@@ -140,6 +140,7 @@ window.Dict = (() => {
   /* what is seen in the reading position: the typed letters, the caret, the rest of the word on offer */
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function draw() {
+    window.Keys?.render();
     const empty = el.classList.contains('empty'), a = input.selectionStart ?? st.raw.length, b = input.selectionEnd ?? a;
     el.classList.toggle('unknown', st.floating); el.classList.toggle('browsing', st.browsing);
     if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Type a word</span>';
@@ -265,8 +266,6 @@ window.Dict = (() => {
   }
 
   input.addEventListener('input', e => {
-    /* a keyboard that does not name its keys still types the star: it is taken back out and obeyed */
-    if (input.value.includes('*')) { input.value = st.raw; show(view === 'fav' ? 'all' : 'fav'); return; }
     if (el.classList.contains('nofav')) { input.value = ''; return; }
     st.raw = input.value; st.browsing = false; st.glide = false; seek();
     /* a key that adds a letter ticks high, one that takes letters away ticks low; one that lands on no entry thuds */
@@ -411,5 +410,10 @@ window.Dict = (() => {
   }
   /* from the favourites, a step back is the whole index */
   function back() { if (view !== 'fav') return false; show('all'); return true; }
-  return { enter, leave, clear, back, show, st, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
+  /* what the keyboard can do here, for the bar of shortcuts */
+  const scene = () => {
+    const none = el.classList.contains('nofav'), blank = el.classList.contains('empty'), entry = !none && !blank && st.sel >= 0 && !st.floating && !st.unknown;
+    return { tab: entry && !!st.sug, clear: !none && !!st.raw, keep: entry ? (F.has(words[st.sel]) ? 'Unfavourite' : 'Favourite') : '', list: view === 'fav' ? 'All words' : 'Favourites only' };
+  };
+  return { enter, leave, clear, back, show, st, scene, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();

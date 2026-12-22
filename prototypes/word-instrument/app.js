@@ -18,6 +18,7 @@
       window.Mouth.rest();
       mark();
       settle();
+      window.Keys?.painted();
       $('word').classList.remove('out'); $('lens').classList.remove('out');
     };
     window.App?.onLens?.(st.lens);
@@ -157,7 +158,7 @@
     if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
     if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i)); return; }
-    hush(); st.roleFrom = st.role; st.role = i; st.now = -1; st.open = st.hit = null;
+    hush(); st.roleFrom = st.pick ?? st.role; st.role = i; st.now = -1; st.open = st.hit = null;
     L.open(L.roles[i].w);
     S.detent(1 - i / 4);
     note(true);
@@ -185,17 +186,16 @@
     /* Escape steps back: out of an open control, then from a word to the dictionary, then to an empty dictionary */
     if (e.key === 'Escape') {
       if (ctl) window.Gesture.cancel();
+      else if (window.Keys?.cancel()) { /* the keyboard was looking along a group: back to rest */ }
       else if (st.lens !== 'dictionary') go('dictionary');
-      else if (!D.back()) D.clear();
+      else D.clear();
       return;
     }
     if (ctl) { if (!e.target.closest('input')) e.preventDefault(); return; }
     /* Shift and Enter keeps the word, or lets it go, in every lens. In the dictionary its own line listens. */
     if (F.keeps(e) && st.lens !== 'dictionary') { e.preventDefault(); if (!e.repeat) F.toggle(L.word); return; }
-    if (e.target.closest('input, #dial')) return;
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (d && st.lens !== 'dictionary') go(order[1 + (order.indexOf(st.lens) - 1 + d + 5) % 5]);
-    if (t && dialled()) { e.preventDefault(); turn(t); }
+    if (e.target.closest('input')) return;
+    window.Keys?.key(e);
   });
 
   /* scrolling anywhere but the lens dial turns the dial of words, one place a push */
@@ -252,6 +252,7 @@
     st.slow = v; S.shift(!v);
     const el = document.querySelector('[data-speed]');
     if (el) { el.classList.toggle('slow', v); el.setAttribute('aria-checked', v); }
+    window.Keys?.render();
   }
   $('lens').addEventListener('pointerdown', e => {
     const el = e.target.closest('[data-speed]');
@@ -273,7 +274,7 @@
 
   /* Play speaks the word from where it stopped; while it speaks, the same button pauses it there */
   const word = () => { if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } };
-  const button = () => { const b = document.querySelector('[data-say]'); if (b) { b.textContent = st.playing ? 'Pause' : 'Play'; b.classList.toggle('on', st.playing); } };
+  const button = () => { const b = document.querySelector('[data-say]'); if (b) { b.textContent = st.playing ? 'Pause' : 'Play'; b.classList.toggle('on', st.playing); } window.Keys?.render(); };
   function speak() {
     if (st.playing) { window.Voice.stop(); st.playing = false; st.resume = Math.max(0, st.ph); button(); return; }
     const from = st.resume;
@@ -292,7 +293,7 @@
   /* the words that share a piece have arrived: the wheel of words fills in */
   L.onPieces = () => { if (st.lens === 'dissect') paint(); };
 
-  window.App = { st, order, go, paint, speak, setRole, openWord };
+  window.App = { st, order, go, paint, speak, setRole, setFam, setSlow, openWord };
   /* the page opens on the empty dictionary, unless its address names a word */
   if (!location.hash.slice(1) || !L.find(decodeURIComponent(location.hash.slice(1)))) { st.lens = 'dictionary'; D.enter(null); }
   note(true);

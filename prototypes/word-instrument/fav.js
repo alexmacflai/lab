@@ -103,8 +103,9 @@ window.Fav = (() => {
     /* a pointer that can rest over a word; a finger cannot, so the heart on offer is always there for it */
     hovers: matchMedia('(hover: hover)').matches,
     /* The shortcuts, kept in one place. Shift and Enter keeps or lets go of a word: no browser uses that pair,
-       and in a line of text it types nothing. The star opens the favourites: no word has one in it. */
+       and in a line of text it types nothing. Shift and Space swaps the whole index and the favourites: the
+       line takes no space from it, since no entry is typed with one that way. */
     keeps: e => e.key === 'Enter' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey,
-    lists: e => e.key === '*' && !e.metaKey && !e.ctrlKey && !e.altKey
+    lists: e => (e.key === ' ' || e.code === 'Space') && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey
   };
 })();

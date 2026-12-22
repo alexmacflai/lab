@@ -1,5 +1,5 @@
 /* Tokens: one job per colour, three typefaces, and a spacing scale of 4 8 12 16 24 32 40 56. */
-:root{color-scheme:dark;--bg:#0D0F10;--ink:#F6F6F5;--mid:#A3A6A7;--ter:#7C8487;--quat:#565B5D;--line:#34383A;--mint:#5DF6C1;--lime:#A6F568;--pre:#73D6FF;--root:#FFE469;--suf:#C2A0FF;--stress:#FF893D;--syn:#558EFF;--ant:#FF608A;--serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:dark;--edge:#303D50;--tick:#4C6280;--bg:#0D0F10;--ink:#F6F6F5;--mid:#A3A6A7;--ter:#7C8487;--quat:#565B5D;--line:#34383A;--mint:#5DF6C1;--lime:#A6F568;--pre:#73D6FF;--root:#FFE469;--suf:#C2A0FF;--stress:#FF893D;--syn:#558EFF;--ant:#FF608A;--serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 body{position:relative;font:20px/30px var(--sans);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:748px;margin:0 auto;overflow:hidden}
@@ -285,3 +285,31 @@ body.dict #fav{visibility:hidden}
 .dnone kbd{font:inherit;color:var(--mint)}
 @media(max-width:820px){.hbox{--c:3px;--g:1px;--hg:4px}}
 @media(prefers-reduced-motion:reduce){.hrt i{transition:none}}
+
+/* The bar of shortcuts along the bottom: the keys in mint, what they do beside them. It is for a keyboard, so a
+   screen that is only touched does not show it. */
+#keys{position:fixed;left:0;right:0;bottom:0;height:40px;z-index:5;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:40px;padding:0 24px;overflow:hidden;background:var(--bg);border-top:1px solid var(--edge);font:14px/18px var(--mono);color:var(--mid);white-space:nowrap}
+#keys span{display:flex;align-items:center;gap:12px}
+#keys kbd{display:flex;align-items:center;font:inherit;color:var(--mint)}
+#keys img{display:block;flex:none}
+#keys img[src$="shift.svg"]{margin-right:2px}
+#main::after{content:'';display:block;height:40px}
+@media(hover:none){#keys{display:none}#main::after{display:none}}
+/* Where the keyboard is: the word the arrows are on, in a list, stands in a mint box */
+.kf{background:var(--mint)!important;color:var(--bg)!important;box-shadow:-4px 0 0 var(--mint),4px 0 0 var(--mint)}
+.kf *{color:var(--bg)!important}
+.freel li b{font-weight:400}
+body[data-kb=words] .wdial .fix{color:var(--bg)}
+body[data-kb=words] .forms::before{display:none}
+/* while the keyboard is on a group of the lens, the navigation's own mark stands back */
+body[data-kb=words] #dial::after,body[data-kb=scroll] #dial::after{background:var(--tick)}
+.freel li b.kf{display:inline-block;line-height:38px;margin:3px 0;vertical-align:top}
+/* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
+#rail{position:fixed;display:none;width:2px;background:var(--line);z-index:4}
+#rail::after{content:'';position:absolute;left:0;width:2px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--mint)}
+body[data-kb=scroll] #rail{display:block}
+/* Define's text has a room of its own, from under the word to the bar of keys. The word's block reaches a little
+   lower there, so text scrolling up leaves under a clean edge and not behind the tails of the letters; once the
+   text has moved, a line marks that edge, as the bar of keys marks the bottom. */
+main[data-lens=define] #head{padding-bottom:28px;margin-bottom:-28px}
+main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--edge)}
