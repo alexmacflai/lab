@@ -231,3 +231,27 @@ body.dict main{visibility:hidden}
 .dhint .none svg{stroke:var(--quat)}
 .dhint svg{flex:none;fill:none;stroke:var(--mid);stroke-width:1.5}
 @media(prefers-reduced-motion:reduce){.dm .fl,.dm .qm,.dm .caret{animation:none}}
+
+/* Favourites. The heart is made of squares 3px wide, 1px apart. Its three sizes share a right edge, which
+   stands a fixed distance to the left of the word, so a heart of any size lines up with the others. */
+.hbox{--hg:19px;position:absolute;left:calc(-35px - var(--hg));top:-15px;width:35px;height:31px;pointer-events:none}
+.hrt{display:grid;grid-template:repeat(8,3px)/repeat(9,3px);gap:1px;color:var(--quat);transition:transform .2s var(--ease),color .2s}
+.hrt i{background:currentColor;opacity:0;transform:scale(0);transition:transform .16s var(--ease) var(--d),opacity .1s linear var(--d)}
+.hrt.s1 .l1,.hrt.s2 .l1,.hrt.s2 .l2,.hrt.s3 i{opacity:1;transform:none}
+.hrt.s2{transform:translateX(4px)}
+.hrt.s1{transform:translateX(8px)}
+.hrt.hot{color:var(--mint)}
+.dhs{transition:opacity .2s}
+#dict.empty .dhs,#dict.going .dhs{opacity:0}
+#fav{left:calc(24px - 35px - var(--hg));z-index:2;margin-top:-15px;top:0}
+body.dict #fav{visibility:hidden}
+/* the favourites with nothing in them yet */
+.dnone{display:none;position:absolute;left:0;top:0;white-space:nowrap}
+#dict.nofav .dnone{display:block}
+#dict.nofav .dw{opacity:0}
+#dict.nofav .drows,#dict.nofav .dhs,#dict.nofav .ddial,#dict.nofav .dhint{visibility:hidden}
+.dnone p{margin:0;font:clamp(32px,9vw,64px)/1 var(--serif);transform:translateY(-50%)}
+.dnone span{display:block;margin-top:7px;font:16px/24px var(--sans);color:var(--mid)}
+.dnone kbd{font:inherit;color:var(--mint)}
+@media(max-width:820px){.hbox{--hg:4px}}
+@media(prefers-reduced-motion:reduce){.hrt,.hrt i{transition:none}}
