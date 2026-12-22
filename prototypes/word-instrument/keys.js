@@ -1,16 +1,22 @@
 /* The keyboard, and the bar that says what it can do.
-   At rest nothing is marked. The first key acts at once and marks where the keyboard now is: on the navigation,
-   on the lens's words, or on the pieces of the word. Tab moves from one of these groups to the next, the arrows
-   move within the group, and Escape goes back to rest. A click, a scroll or a drag goes back to rest too; moving
-   the pointer does not. What the arrows pass over is only looked at: Enter takes it, and leaving puts it back.
+   At rest nothing is marked: up and down change the lens, and left and right change the piece in Dissect, and
+   each of those already shows itself. Tab puts the keyboard on the one thing that needs saying: the lens's list
+   of words, marked with a mint box, or a definition too long for the page, marked with a bar to scroll by. There
+   the arrows act on it; Tab or Escape goes back to rest, and so does a click, a scroll or a drag. Moving the
+   pointer does not. What the arrows pass over in a list is only looked at: Enter takes it, and leaving puts it back.
    The bar along the bottom lists the keys that do something where you are, and nothing else. */
 window.Keys = (() => {
   const A = window.App, L = window.LEX, F = window.Fav, D = window.Dict, S = window.Sound, X = window.Lenses;
-  const st = A.st, bar = document.getElementById('keys'), dial = document.getElementById('dial');
-  /* the groups a lens has besides the navigation, in the order Tab reaches them */
-  const GROUPS = { compare: ['words'], transform: ['words'], dissect: ['parts', 'words'], define: [], pronounce: [] };
-  /* where the keyboard is: '' at rest, or 'nav', 'words', 'parts'; and what to put back on leaving */
+  const st = A.st, bar = document.getElementById('keys');
+  const main = document.querySelector('main'), rail = document.getElementById('rail');
+  /* where the keyboard is: '' at rest, 'words' on the lens's list, 'scroll' on a long definition;
+     and what to put back on leaving */
   let group = '', row = 0, was = null, word = '';
+  /* long: some of the definition itself lies under the bar, not only the empty space left below it */
+  const long = () => st.lens === 'define' && main.scrollHeight > main.clientHeight + 41;
+  /* what Tab reaches in this lens, if anything */
+  const reach = () => st.lens === 'define' ? (long() ? 'scroll' : '')
+    : st.lens === 'transform' || st.lens === 'dissect' || (st.lens === 'compare' && rows().length) ? 'words' : '';
 
   const rows = () => [...document.querySelectorAll('.scale li')];
   const pieces = () => L.morphemes.map(x => x.id);
@@ -22,9 +28,8 @@ window.Keys = (() => {
     document.body.dataset.kb = st.lens === 'dictionary' ? '' : group;
     if (!group || st.lens === 'dictionary') return;
     let el = null;
-    if (group === 'nav') el = dial.querySelector('span.on');
-    else if (group === 'parts') el = document.querySelector('#word .col.on .note b');
-    else if (st.lens === 'compare') {
+    if (group === 'scroll') { place(); return; }
+    if (st.lens === 'compare') {
       const list = rows(); row = Math.max(0, Math.min(list.length - 1, row));
       if (list[row]) { list[row].classList.add('open', 'kopen'); el = list[row].querySelector('.w'); }
     }
@@ -38,8 +43,7 @@ window.Keys = (() => {
       word = L.word; row = 0; was = null;
       if (group === 'words' && st.lens === 'transform') st.pick = st.role;
     }
-    if (group && group !== 'nav' && !GROUPS[st.lens]?.includes(group)) group = 'nav';
-    if (group === 'words' && st.lens === 'compare' && !rows().length) group = 'nav';
+    if (group && reach() !== group) group = '';
     mark(); render();
   }
 
@@ -48,7 +52,6 @@ window.Keys = (() => {
     let dirty = false;
     if (group === 'words' && st.lens === 'transform') { dirty = st.pick !== undefined && st.pick !== st.role; st.roleFrom = st.pick; st.pick = undefined; }
     if (group === 'words' && st.lens === 'dissect') { const f = X.family(st); if (st.fam[f.key] !== undefined && st.fam[f.key] !== was) { st.famFrom = f.idx; if (was == null) delete st.fam[f.key]; else st.fam[f.key] = was; dirty = true; } }
-    if (group === 'parts' && was && was !== st.piece) { st.piece = was; dirty = true; }
     st.pick = undefined; was = null;
     return dirty;
   }
@@ -57,12 +60,11 @@ window.Keys = (() => {
     group = g; was = null;
     if (g === 'words' && st.lens === 'transform') st.pick = st.role;
     if (g === 'words' && st.lens === 'dissect') was = st.fam[X.family(st).key] ?? null;
-    if (g === 'parts') was = st.piece;
     if (dirty) A.paint(); else { mark(); render(); }
   }
   /* Escape from a group: back to rest, with nothing taken */
   function cancel() {
-    if (st.lens === 'dictionary' || !group || group === 'nav') { if (group) { group = ''; mark(); } return false; }
+    if (st.lens === 'dictionary' || !group) return false;
     S.tick(0.35); enter('');
     return true;
   }
@@ -75,15 +77,34 @@ window.Keys = (() => {
   }
   ['pointerdown', 'wheel'].forEach(t => addEventListener(t, rest, { capture: true, passive: true }));
 
+  /* the bar to scroll a long definition by: it stands beside the text, its handle as long as the share in view */
+  function place() {
+    const top = Math.max(main.getBoundingClientRect().top, document.getElementById('lens').getBoundingClientRect().top);
+    const h = bar.getBoundingClientRect().top - 16 - top, all = main.scrollHeight, see = main.clientHeight;
+    rail.style.top = top + 'px'; rail.style.height = Math.max(0, h) + 'px';
+    rail.style.setProperty('--len', Math.max(24, h * see / all) + 'px');
+    rail.style.setProperty('--at', (all > see ? main.scrollTop / (all - see) : 0).toFixed(4));
+  }
+  main.addEventListener('scroll', () => { if (group === 'scroll') place(); }, { passive: true });
+  addEventListener('resize', () => { if (group && reach() !== group) enter(''); else if (group === 'scroll') place(); render(); });
+
   function move(d, side) {
-    if (group === 'parts') {
-      if (!side) return false;
+    if (side) {
+      /* left and right are Dissect's alone: they move along the pieces of the word, wherever the keyboard is */
+      if (st.lens !== 'dissect') return false;
       const ids = pieces(), i = ids.indexOf(st.piece), n = Math.max(0, Math.min(ids.length - 1, i + d));
       if (n === i) { S.dull(); return true; }
-      st.piece = ids[n]; S.detent(1 - n / ids.length); A.paint();
+      if (group === 'words') restore();
+      st.piece = ids[n]; S.detent(1 - n / ids.length);
+      if (group === 'words') was = st.fam[X.family(st).key] ?? null;
+      A.paint();
       return true;
     }
-    if (side) return false;
+    if (group === 'scroll') {
+      const end = main.scrollHeight - main.clientHeight, to = Math.max(0, Math.min(end, main.scrollTop + d * 120));
+      if (Math.abs(to - main.scrollTop) < 1) S.dull(); else { S.tick(0.5); main.scrollTo({ top: to, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+      return true;
+    }
     if (group === 'words') {
       if (st.lens === 'compare') {
         const n = Math.max(0, Math.min(rows().length - 1, row + d));
@@ -96,10 +117,9 @@ window.Keys = (() => {
       else if (st.lens === 'dissect') A.setFam(X.family(st).idx + d);
       return true;
     }
-    /* at rest or on the navigation, up and down change the mode; the index is Escape's, not theirs */
+    /* at rest, up and down change the mode; the index is Escape's, not theirs */
     const n = A.order.indexOf(st.lens) + d;
-    group = 'nav';
-    if (n < 1 || n >= A.order.length) { S.dull(); mark(); render(); } else A.turn(d);
+    if (n < 1 || n >= A.order.length) S.dull(); else A.turn(d);
     return true;
   }
   function take() {
@@ -109,22 +129,21 @@ window.Keys = (() => {
     else if (st.lens === 'dissect') { const f = X.family(st), w = f.list[f.idx][0]; if (w === L.word) S.dull(); else { was = null; A.openWord(w); } }
     return true;
   }
-  function tab(back) {
-    const all = ['nav', ...GROUPS[st.lens].filter(g => g !== 'words' || st.lens !== 'compare' || rows().length)];
-    const i = all.indexOf(group || 'nav'), n = (i + (back ? -1 : 1) + all.length) % all.length;
-    if (all.length < 2) { S.dull(); enter('nav'); return; }
-    S.tick(0.7); enter(all[n]);
+  function tab() {
+    const to = reach();
+    if (!to) { S.dull(); return; }
+    S.tick(0.7); enter(group ? '' : to);
   }
 
   /* the keys of a word's lenses; the dictionary's own line listens for its keys itself */
   function key(e) {
     if (st.lens === 'dictionary' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key, done = () => { e.preventDefault(); document.activeElement?.blur?.(); };
-    if (k === 'Tab') { done(); tab(e.shiftKey); return; }
+    if (k === 'Tab') { done(); tab(); return; }
     if (k === 'ArrowUp' || k === 'ArrowDown') { done(); move(k === 'ArrowDown' ? 1 : -1, false); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') { if (move(k === 'ArrowRight' ? 1 : -1, true)) done(); return; }
     if (k === 'Enter' && !e.shiftKey) { if (take()) done(); return; }
-    if (group === 'words' || group === 'parts' || e.repeat) return;
+    if (group || e.repeat) return;
     if (st.lens === 'define' && k.toLowerCase() === 'e' && (L.example || L.collocations.length)) { done(); st.more = !st.more; S.tick(0.5); A.paint(); }
     if (st.lens === 'pronounce' && (k === ' ' || e.code === 'Space') && !e.shiftKey) { done(); A.speak(); }
     if (st.lens === 'pronounce' && k.toLowerCase() === 's') { done(); A.setSlow(!st.slow); }
@@ -143,12 +162,12 @@ window.Keys = (() => {
       return [s.tab && ['tab', 'Complete word'], s.clear && ['esc', 'Clear'], s.keep && ['keep', s.keep], ['list', s.list]];
     }
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
-    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], ['enter', 'Open word'], ['esc', 'Cancel']];
-    if (group === 'parts') return [['tab', 'Focus words'], ['sides', 'Select part'], ['esc', 'Cancel']];
-    if (st.lens === 'define') return [(L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
+    const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
+    if (group === 'words') return [['tab', 'Leave words'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
+    if (group === 'scroll') return [['tab', 'Leave definition'], ['updown', 'Scroll'], ['esc', 'Cancel']];
+    if (st.lens === 'define') return [long() && ['tab', 'Scroll definition'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
     if (st.lens === 'pronounce') return [['space', st.playing ? 'Pause' : 'Play'], ['s', st.slow ? '1× speed' : '0.5× speed'], keep, index];
-    const first = GROUPS[st.lens][0], next = first === 'words' && st.lens === 'compare' && !rows().length ? '' : first;
-    return [next && ['tab', next === 'parts' ? 'Focus parts' : 'Focus words'], keep, mode, index];
+    return [reach() && ['tab', 'Focus words'], part, keep, mode, index];
   }
   let due = false, shown = '';
   function render() {

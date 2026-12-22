@@ -295,14 +295,17 @@ body.dict #fav{visibility:hidden}
 #keys img[src$="shift.svg"]{margin-right:2px}
 #main::after{content:'';display:block;height:40px}
 @media(hover:none){#keys{display:none}#main::after{display:none}}
-/* Where the keyboard is: the one thing the arrows act on stands in a mint box */
+/* Where the keyboard is: the word the arrows are on, in a list, stands in a mint box */
 .kf{background:var(--mint)!important;color:var(--bg)!important;box-shadow:-4px 0 0 var(--mint),4px 0 0 var(--mint)}
 .kf *{color:var(--bg)!important}
-#dreel span.kf{right:auto;opacity:1}
-#word .note b.kf{display:table}
 .freel li b{font-weight:400}
 body[data-kb=words] .wdial .fix{color:var(--bg)}
 body[data-kb=words] .forms::before{display:none}
 /* while the keyboard is on a group of the lens, the navigation's own mark stands back */
-body[data-kb=words] #dial::after,body[data-kb=parts] #dial::after{background:var(--tick)}
+body[data-kb=words] #dial::after,body[data-kb=scroll] #dial::after{background:var(--tick)}
 .freel li b.kf{display:inline-block;line-height:38px;margin:3px 0;vertical-align:top}
+/* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
+#rail{position:fixed;display:none;width:2px;left:calc(50% + 362px);background:var(--line);z-index:4}
+#rail::after{content:'';position:absolute;left:0;width:2px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--mint)}
+body[data-kb=scroll] #rail{display:block}
+@media(max-width:780px){#rail{left:auto;right:8px}}
