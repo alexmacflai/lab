@@ -232,7 +232,9 @@ window.Dict = (() => {
       h.el.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
       h.el.style.opacity = at([1, 1, 1, 0.6, 0], Math.min(3.99, e));
     });
-    /* the dial is a tape that moves with the entries: a long mark at each entry, short ones between */
+    /* the dial is a tape that moves with the entries: a long mark at each entry, short ones between. The stretch
+       either side of the reading position has seven short marks and the stretches beyond have three: the four
+       extra marks of a stretch show and go together, so the marks of any one stretch are always evenly spaced */
     const live = new Set();
     for (let m = Math.ceil((pos - 3.6) * 8); m <= Math.floor((pos + 3.6) * 8); m++) {
       if (m < 0 || m > (words.length - 1) * 8) continue;
@@ -241,7 +243,8 @@ window.Dict = (() => {
       if (!t) { t = document.createElement('i'); t.className = major ? 'M' : ''; tape.append(t); ticks.set(m, t); }
       live.add(m);
       t.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
-      t.style.opacity = at([1, 1, 0.75, 0.45, 0], Math.min(3.99, e)) * (major || m % 2 === 0 ? 1 : Math.max(0, Math.min(1, (1.3 - e) * 4)));
+      const mid = Math.abs(Math.floor(m / 8) + 0.5 - pos) + 0.5 * gap;
+      t.style.opacity = at([1, 1, 0.75, 0.45, 0], Math.min(3.99, e)) * (major || m % 2 === 0 ? 1 : Math.max(0, Math.min(1, (1 - mid) * 2 + 1)));
     }
     ticks.forEach((t, m) => { if (!live.has(m)) { t.remove(); ticks.delete(m); } });
     mirror.style.opacity = st.glide ? 0 : 1;
@@ -276,6 +279,8 @@ window.Dict = (() => {
     if (F.keeps(e)) { e.preventDefault(); if (!e.repeat) keep(); return; }
     if (F.lists(e)) { e.preventDefault(); if (!e.repeat) show(view === 'fav' ? 'all' : 'fav'); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); browse(e.key === 'ArrowDown' ? 1 : -1); }
+    /* Backspace takes the last letter and no more, also from a word that stands selected whole */
+    if (e.key === 'Backspace' && st.browsing && !e.metaKey && !e.ctrlKey && !e.altKey) input.setSelectionRange(input.value.length, input.value.length);
     if (e.key === 'Enter') { e.preventDefault(); open(); }
     /* Tab takes the rest of the word on offer: it becomes typed text, with the caret after it */
     if (e.key === 'Tab' && st.sug && !e.shiftKey) {
@@ -283,6 +288,14 @@ window.Dict = (() => {
       st.raw = input.value = words[st.sel]; input.setSelectionRange(st.raw.length, st.raw.length);
       S.tick(0.8); seek();
     }
+  });
+  /* and when the input has lost the keyboard, to the dial say, Backspace brings it back and takes the last letter */
+  addEventListener('keydown', e => {
+    if (!st.on || e.key !== 'Backspace' || document.activeElement === input || busy() || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault(); input.focus({ preventScroll: true });
+    if (!input.value) return;
+    input.value = input.value.slice(0, -1); input.setSelectionRange(input.value.length, input.value.length);
+    input.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentBackward' }));
   });
   /* moving the caret or selecting inside a browsed word turns it back into text being edited */
   document.addEventListener('selectionchange', () => {
