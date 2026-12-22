@@ -93,7 +93,7 @@ window.Dict = (() => {
       let i = cur ? words.indexOf(cur) : -1;
       if (i < 0) i = Math.min(Math.max(0, old), words.length - 1);
       place(i);
-    }, 400);
+    }, 300);
   });
 
   /* the selected word's details are asked for once the index rests on it, so that opening it does not wait */

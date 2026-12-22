@@ -256,9 +256,9 @@ body.dict main{visibility:hidden}
 .hrt.m-grow i{--dl:calc((3 - var(--l))*70ms)}
 .hrt.m-grow:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*70ms)}
 /* kept or let go: 46, 27 and 11 squares, each size taking about a quarter of a second */
-.hrt.m-keep.z3 i{--dl:calc((45 - var(--n3))*6ms)}
-.hrt.m-keep.z2 i{--dl:calc((26 - var(--n2))*9ms)}
-.hrt.m-keep.z1 i{--dl:calc((10 - var(--n1))*21ms)}
+.hrt.m-keep.z3 i{--dl:calc((45 - var(--n3))*4ms)}
+.hrt.m-keep.z2 i{--dl:calc((26 - var(--n2))*6ms)}
+.hrt.m-keep.z1 i{--dl:calc((10 - var(--n1))*14ms)}
 .hrt.m-keep.full.z3 i{--dl:calc(var(--n3)*6ms)}
 .hrt.m-keep.full.z2 i{--dl:calc(var(--n2)*9ms)}
 .hrt.m-keep.full.z1 i{--dl:calc(var(--n1)*21ms)}
