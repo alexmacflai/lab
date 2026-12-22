@@ -33,7 +33,7 @@
   }
   function add(word, pos, short, d) {
     W[word] = {
-      word, pos, short, senses: d.senses, example: d.ex || '', collocations: d.phr || [], origin: d.origin, rootOrigin: d.rootOrigin,
+      word, pos, short, say: d.say, senses: d.senses, example: d.ex || '', collocations: d.phr || [], origin: d.origin, rootOrigin: d.rootOrigin,
       morphemes: pieces(d.parts), ...spoken(d.syl, d.ipa), synonyms: d.syn || [], antonyms: d.ant || [],
       /* the words that are forms of this one, itself among them, shortest first: word, the ending it adds to
          the shared stem, word class, short meaning and, for some nouns, what sort of thing it names. Alone, a word is its own only form. */

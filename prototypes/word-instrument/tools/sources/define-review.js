@@ -1,8 +1,20 @@
 /* Define, written by hand. Read by build-lexicon.js.
    ex: an example sentence for a word the sources give none. The build uses it only while the sources have no
-   example of their own. */
+   example of their own.
+   better: an example sentence that replaces the one the sources give, where theirs is broken or only a fragment.
+   as: the word class to show a word under, where the sources' count of uses picks the rarer one.
+   lead: a few words of the meaning that comes first, where the sources put a rare meaning ahead of the usual one. */
 module.exports = {
   ex: {
+    "zanily": "He danced zanily across the stage in a hat three sizes too big.",
+    "zaniness": "The film's zaniness wears thin after the first hour.",
+    "sardonically": "\"Another triumph,\" she said sardonically, looking at the burnt toast.",
+    "neophyte": "As a neophyte in the kitchen, he measured everything twice.",
+    "neophytic": "Her neophytic enthusiasm had not yet met a hard winter.",
+    "neophytism": "His neophytism showed in every question he asked.",
+    "untowardly": "Nothing went untowardly until the last day of the trip.",
+    "untowardness": "She apologised for the untowardness of the hour.",
+    "umwelt": "A bat's umwelt is built from echoes, not from light.",
     "abaxially": "The pores sit abaxially, on the side of the leaf facing away from the stem.",
     "aberrance": "The doctor noted an aberrance in the patient's heart rhythm.",
     "aberrancy": "One aberrancy in the data threw the whole average off.",
@@ -340,5 +352,12 @@ module.exports = {
     "yokelish": "The city boys mocked his yokelish manners.",
     "zoological": "The zoological collection holds two thousand species.",
     "zoologist": "A zoologist spent ten years studying the island's lizards."
-  }
+  },
+  better: {
+    "zany": "Her zany sense of humour kept the whole table laughing.",
+    "sardonic": "He gave a sardonic smile and said nothing more.",
+    "untoward": "Nothing untoward happened on the journey home.",
+  },
+  as: { "zany": "adjective" },
+  lead: { "neophyte": "new participant" },
 };

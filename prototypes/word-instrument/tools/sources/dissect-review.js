@@ -3,6 +3,7 @@
    cut too bluntly. A key is a root, as `vis`, or `word:root` when the root means something else in that word.
    `word:root` wins over `root`. Each meaning is a few words, 34 characters at most. */
 const fill = {
+  'phyte': 'a plant, something grown', 'phyt': 'a plant, something grown', 'neophyte:phyte': 'planted, grown', 'neophytic:phyt': 'planted, grown', 'neophytism:phyt': 'planted, grown',
   /* a-b */
   'norm': 'a standard, a rule', 'absolvitor': 'to acquit', 'sorp': 'to suck in', 'temious': 'sparing with drink', 'cident': 'to fall',
   'accusatori': 'to accuse', 'acquisit': 'to gain', 'critic': 'one who judges', 'naut': 'sailor', 'af': 'to, towards', 'fix': 'to fasten',
@@ -392,6 +393,13 @@ const affix = {
   'p:after|with contrary, subordinate': 'after, behind'
 };
 const split = {
+  /* words added one by one */
+  'sardonic': ['sardon:root:bitter, scornful', 'ic:suffix:relating to'], 'sardonically': ['sardon:root:bitter, scornful', 'ic:suffix:relating to', 'ally:suffix:in this way'],
+  'sardonicism': ['sardon:root:bitter, scornful', 'ic:suffix:relating to', 'ism:suffix:a practice, belief or condition'],
+  'untoward': ['un:prefix:not', 'toward:root:willing, compliant'], 'untowardly': ['un:prefix:not', 'toward:root:willing, compliant', 'ly:suffix:in this way'],
+  'untowardness': ['un:prefix:not', 'toward:root:willing, compliant', 'ness:suffix:the state of being'],
+  'umwelt': ['um:root:around, in German', 'welt:root:world, in German'],
+  'zanily': ['zani:root:clownish, comic', 'ly:suffix:in this way'], 'zaniness': ['zani:root:clownish, comic', 'ness:suffix:the state of being'],
   /* wrong splits */
   'island': ['is:root:island, in Old English', 'land:root:ground, country'], 'islander': ['is:root:island, in Old English', 'land:root:ground, country', 'er:suffix:one who, that which'],
   'ably': ['ab:root:having the means', 'ly:suffix:in this way'], 'idiom': [], 'idiot': [], 'idiotic': ['idiot:root:a foolish person', 'ic:suffix:relating to'],
