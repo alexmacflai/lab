@@ -47,10 +47,11 @@ function beside(word, pos) {
 }
 
 /* ---- Compare: synonyms by how near they sit in WordNet, antonyms by how they were reached.
-   Only single words are listed: a great deal of, or old-fashioned, are left out ---- */
+   Only single words that the dictionary holds are listed: a great deal of, or old-fashioned, are left out ---- */
 function compare(word, m) {
   const self = w => w.toLowerCase() === word, seen = new Set([word]), syn = [], ant = [];
-  const take = (list, w, c, gloss) => { const k = w.toLowerCase(); if (seen.has(k) || !plainWord(w) || /[ -]/.test(w)) return false; seen.add(k); list.push([w, +c.toFixed(2), gloss]); return true; };
+  /* a word the dictionary does not hold is not listed: every word shown can be opened */
+  const take = (list, w, c, gloss) => { const k = w.toLowerCase(); if (seen.has(k) || !plainWord(w) || /[ -]/.test(w) || !(IN.has(w) || IN.has(k))) return false; seen.add(k); list.push([IN.has(w) ? w : k, +c.toFixed(2), gloss]); return true; };
   const near = [], close = [], loose = [], direct = [], viaSense = [], viaCluster = [];
   m.mine.forEach((s, i) => {
     const me = s.words.findIndex(self) + 1;
@@ -504,6 +505,48 @@ for (const word of WORDS) {
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);
+
+/* ---- Compare, second pass: what the sources imply without saying it ----
+   The sources list a word's opposites on one word and not on the other, or on happy and not on happiness.
+   Each step below adds only words the dictionary holds, and marks them a little further off than a listed one. */
+{
+  const HAND = require('./sources/compare-review.js');
+  const has = (list, x) => list.some(e => e[0] === x);
+  const put = (w, side, x, c) => {
+    const e = words[w], o = words[x];
+    if (!e || !o || w === x || has(e.syn, x) || has(e.ant, x) || e[side].length >= (side === 'syn' ? 10 : 9)) return false;
+    e[side].push([x, +c.toFixed(2), o.short]); return true;
+  };
+  const group = {};
+  for (const g of groups) for (const w of g.whose) group[w] = g.map(x => x[0]);
+  /* written by hand, for words the sources give nothing */
+  for (const side of ['syn', 'ant']) for (const [w, list] of Object.entries(HAND[side])) list.forEach((x, i) => put(w, side, x, 0.9 - i * 0.06));
+  /* a word and the same word behind a prefix that means not: able and unable, legal and illegal. un and non
+     always; in and dis only on adjectives and adverbs, where they seldom mean anything else */
+  for (const w of WORDS) {
+    const [first, ...rest] = words[w].parts.split('|').map(p => p.split(':'));
+    if (first[1] !== 'prefix' || !/^(un|in|im|il|ir|non|dis)$/.test(first[0]) || !/^not\b/.test(first[2] || '') || HAND.apart.includes(w)) continue;
+    const base = rest.map(p => p[0]).join(''), pos = words[w].pos;
+    if (!words[base] || words[base].pos !== pos || (!/^(un|non)$/.test(first[0]) && pos !== 'adjective' && pos !== 'adverb')) continue;
+    put(w, 'ant', base, 0.94); put(base, 'ant', w, 0.94);
+  }
+  /* an opposite holds both ways, and so does a near synonym */
+  const mirror = () => { for (const w of WORDS) for (const side of ['syn', 'ant']) for (const [x, c] of [...words[w][side]]) if (c >= 0.7 && words[x] && words[x].pos === words[w].pos) put(x, side, w, c - 0.06); };
+  mirror();
+  /* the adverb and the quality made from an adjective take after it: bravely is near courageously and far from
+     timidly because brave is near courageous and far from timid, and happiness is far from unhappiness. Only
+     the plain -ly and -ness of a word count, and not the adverbs that left their adjective behind */
+  const DRIFTED = new Set(['hardly', 'lately', 'shortly', 'barely', 'scarcely', 'nearly', 'highly', 'really', 'fairly', 'presently', 'directly', 'roundly', 'largely', 'summarily', 'practically', 'virtually', 'terribly', 'awfully', 'dearly', 'deadly', 'duly', 'fully', 'newly', 'solely', 'utterly', 'merely', 'namely', 'purely', 'surely', 'simply', 'business', 'witness', 'likeness', 'kindly', 'mostly', 'partly']);
+  const made = (x, suf) => [x + suf, x.replace(/y$/, 'i') + suf, x.replace(/le$/, '') + suf, x.replace(/ic$/, 'ical') + suf, x.replace(/e$/, '') + suf].find(v => v !== x && words[v]);
+  const from = {}; /* quickly: [quick, ly] */
+  for (const x of WORDS) if (words[x].pos === 'adjective') for (const suf of ['ly', 'ness']) { const v = made(x, suf); if (v && !DRIFTED.has(v) && words[v].pos === (suf === 'ly' ? 'adverb' : 'noun') && !from[v]) from[v] = [x, suf]; }
+  for (const [w, [x, suf]] of Object.entries(from)) for (const side of ['ant', 'syn']) {
+    if (words[w][side].length >= (side === 'syn' ? 3 : 1)) continue;
+    for (const [y, c] of words[x][side]) if (c >= 0.7 && words[y] && words[y].pos === 'adjective') { const v = made(y, suf); if (v && from[v] && from[v][0] === y) put(w, side, v, c - 0.14); }
+  }
+  mirror();
+  for (const w of WORDS) for (const side of ['syn', 'ant']) words[w][side].sort((a, b) => b[1] - a[1]);
+}
 /* Dissect's wheel: the collection's words that hold the same piece */
 const fam = Object.create(null);
 for (const w of WORDS) for (const p of words[w].parts.split('|')) { const [txt] = p.split(':'); if (txt !== w) (fam[txt] ||= []).push([w, words[w].short]); }

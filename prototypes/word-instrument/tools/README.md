@@ -30,7 +30,7 @@ node build-lexicon.js --report
 - The core WordNet list (`https://wordnetcode.princeton.edu/standoff-files/core-wordnet.txt`): 5,000 meanings of 3,563 words. Each line names a meaning by its sense key, and the word before `%` in that key is the frequent word. The word in the second brackets is the head of the meaning's synonym set and is not always the same word.
 - The 31 words of the first collection.
 - Their other forms: words that WordNet links to them as derived or related, followed up to three steps, and words Wiktionary lists as derived or related that are the word with a common prefix or suffix, such as *respectful* or *rerun*. A form must be in WordNet and in Kaikki.
-- Words that Compare needs: for each word, enough of its listed synonyms and antonyms to reach three synonyms and two antonyms that the dictionary holds, where the sources list that many. Single words only. The fewest additions that do it were picked, most shared first.
+- Words that Compare needs: for each word, enough of its listed synonyms and antonyms to reach three synonyms and two antonyms that the dictionary holds, where the sources list that many. Single words only. The fewest additions that do it were picked, most shared first. This was done twice. The second time only words that WordNet knows were added, 2,068 of them, which left out about 650 rare ones such as *apopemptic*.
 - Words that Transform needs: forms that bring a word to three other forms, taken from WordNet's derivation links and Wiktionary's related and derived words when they are in WordNet and are the same stem under another suffix. A form of a missing word class comes first.
 
 Each prefix and suffix the words use has its own entry, in `../data/affixes.json`, with its senses. These entries are not in the dictionary's index. A piece's meaning is, in order: the meaning the word's own Wiktionary entry gives it; the sense that entry names, as *agent noun* for the *-er* of *runner*; for a suffix, the sense that makes the word's class; for a prefix on a word of the same class, the sense that names that class, as *in-* means *not* in *inactive*; otherwise the first sense. To refresh them, run `node build-lexicon.js --affixes` to list the affixes, fetch each one's Kaikki file into a folder as `<affix>.jsonl` (`-er` is at `https://kaikki.org/dictionary/English/meaning/-/-e/-er.jsonl`), and run `KK=<folder>/ node affixes.js <affixes>`.
@@ -41,11 +41,22 @@ eSpeak reads a word with a hyphen, such as *X-ray*, with a space in its place, s
 
 To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary/English/meaning/<first letter>/<first two letters>/<word>.jsonl`) into a folder, then run `KK=<folder>/ node wiktionary.js --all <words>`, add their rows to `datamuse.json` and `espeak.json`, and build.
 
+## Compare
+
+Compare lists only words the dictionary holds, so every word shown can be opened. After the sources are read, the build adds what they imply and do not say:
+
+- Hand-written words from `sources/compare-review.js`, for about 1,600 words the sources gave no synonym or no opposite. A word with no real opposite, such as *cat*, stays empty on that side.
+- A word and the same word behind *un* or *non*, and behind *in* or *dis* for adjectives and adverbs: *able* and *unable*. Words where the prefix means something else, such as *invaluable*, are named in the review file and skipped.
+- The other direction: when *happy* lists *sad*, *sad* lists *happy*.
+- The plain *-ly* adverb and *-ness* noun of an adjective take after it: *bravely* is near *courageously* because *brave* is near *courageous*.
+
+Words added this way stand a little further off than the ones a source lists. 683 words still have no synonym and about 9,000 no opposite; most of those are things, people and technical words.
+
 ## What the sources lack
 
-- Antonyms: about half the words have none.
+- Antonyms: about four words in ten have none after the steps under Compare, most of them words with no real opposite.
 - The right sense of a prefix or suffix: Wiktionary names it for some words only. For the rest the build takes the sense that makes the word's class, as *-ly* makes adverbs, or the first sense, which can be wrong.
-- Words the rules leave whole: about 4,900 of the 19,717 stay one piece. Most are simple words (*cat*, *run*); the rest came from Latin or Greek in ways the rules below do not read. Three rules split the others when no source does, each with a veto list in `sources/dissect-review.js`: a hand table of words written out in full (*contemplate* is *con* + *templ* + *ate*, *spectacle* is *spect* + *acle*, and *islander* is no longer *is* + *land* + *er*); English endings and prefixes (*-ing*, *-ed*, *-ise*, *-ist*, *-ness*, *-able*, *un-*, *non-* and a few more) on a word the dictionary holds, as in *capitalist*; and Latin prefixes, roots and endings, from the roots in `build-lexicon.js` and a second list in the review file, as in *permanent* (*per* + *man* + *ent*).
+- Words the rules leave whole: about 5,500 of the 21,785 stay one piece. Most are simple words (*cat*, *run*); the rest came from Latin or Greek in ways the rules below do not read. Three rules split the others when no source does, each with a veto list in `sources/dissect-review.js`: a hand table of words written out in full (*contemplate* is *con* + *templ* + *ate*, *spectacle* is *spect* + *acle*, and *islander* is no longer *is* + *land* + *er*); English endings and prefixes (*-ing*, *-ed*, *-ise*, *-ist*, *-ness*, *-able*, *un-*, *non-* and a few more) on a word the dictionary holds, as in *capitalist*; and Latin prefixes, roots and endings, from the roots in `build-lexicon.js` and a second list in the review file, as in *permanent* (*per* + *man* + *ent*).
 - Words beside a verb: Datamuse's neighbours suit nouns and adjectives only.
 - What sort of noun a form is: the ring of forms adds *person*, *act*, *quality* and the like to a noun's label, from the WordNet file its first meaning is kept in. Some sorts are too broad to help and are left out, so some nouns show only *Noun*.
 - Words that came whole from Latin: *design* was never put together in English, so Wiktionary gives it no English pieces. The build splits such a word when its Latin ancestor, which Wiktionary names, starts with a Latin prefix the word still starts with, and either Wiktionary states the two Latin parts or what follows is one of about a hundred Latin roots listed in `build-lexicon.js`. So *design* is *de* and *sign*, and *decorate*, from Latin *decus*, stays whole. The meanings are the ones Wiktionary states for that word, or else the list's.
