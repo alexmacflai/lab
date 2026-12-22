@@ -37,7 +37,7 @@ window.Formant = (() => {
      The vowel beside it slides towards where the tongue shuts the mouth, not towards the hum itself. Without
      this an n glides like an l. */
   const SHUT = { 'm': [300, 1000, 2200], 'n': [300, 1700, 2600], 'ŋ': [300, 2000, 2500] };
-  const STEP = 0.005, PITCH = 96, GLIDE = 0.025;
+  const STEP = 0.005, PITCH = 96, GLIDE = 0.025, LONG_L = 0.09;
   /* Stress is a step up in pitch, held flat for the whole syllable: none, secondary, primary (Hz) */
   const TONE = [PITCH, 104, 116];
   const frame = (dur, f, o) => ({
@@ -58,6 +58,14 @@ window.Formant = (() => {
     marks.forEach((m, i) => {
       const stop = i + 1 < marks.length ? marks[i + 1].t : end, p = parts(m.id), each = (stop - m.t) / p.length;
       p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1), tone: TONE[tone[i]] }));
+    });
+    /* An l that closes a syllable, as in belt or fall, is given only a few hundredths of a second by the reading,
+       less than the slide into it, so it is not heard. It takes time from the vowel before it, up to half of it. */
+    seg.forEach((s, i) => {
+      const before = seg[i - 1], after = seg[i + 1];
+      if (s.p !== 'l' || !before || T[before.p][0] !== 'v' || (after && T[after.p][0] === 'v')) return;
+      const a = Math.max(before.a + (before.b - before.a) / 2, s.b - LONG_L);
+      if (a < s.a) before.b = s.a = a;
     });
     const out = [];
     for (let t = 0; t < end - 1e-6; t += STEP) {
