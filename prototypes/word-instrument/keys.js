@@ -79,11 +79,12 @@ window.Keys = (() => {
 
   /* the bar to scroll a long definition by: it stands beside the text, its handle as long as the share in view */
   function place() {
-    const top = Math.max(main.getBoundingClientRect().top, document.getElementById('lens').getBoundingClientRect().top);
-    const h = bar.getBoundingClientRect().top - 16 - top, all = main.scrollHeight, see = main.clientHeight;
-    rail.style.top = top + 'px'; rail.style.height = Math.max(0, h) + 'px';
-    rail.style.setProperty('--len', Math.max(24, h * see / all) + 'px');
-    rail.style.setProperty('--at', (all > see ? main.scrollTop / (all - see) : 0).toFixed(4));
+    /* its place is the room the text has, from under the word to the bar of keys, and it does not move with the text */
+    const top = document.getElementById('head').getBoundingClientRect().bottom + 16;
+    const h = Math.max(0, bar.getBoundingClientRect().top - 16 - top), end = main.scrollHeight - main.clientHeight;
+    rail.style.top = top + 'px'; rail.style.height = h + 'px';
+    rail.style.setProperty('--len', Math.max(24, h * h / (h + end)) + 'px');
+    rail.style.setProperty('--at', (end > 0 ? Math.min(1, main.scrollTop / end) : 0).toFixed(4));
   }
   main.addEventListener('scroll', () => { if (group === 'scroll') place(); }, { passive: true });
   addEventListener('resize', () => { if (group && reach() !== group) enter(''); else if (group === 'scroll') place(); render(); });

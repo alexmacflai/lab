@@ -309,3 +309,5 @@ body[data-kb=words] #dial::after,body[data-kb=scroll] #dial::after{background:va
 #rail::after{content:'';position:absolute;left:0;width:2px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--mint)}
 body[data-kb=scroll] #rail{display:block}
 @media(max-width:780px){#rail{left:auto;right:8px}}
+/* text scrolling up in Define goes out of sight under the word's line, not behind the tails of its letters */
+main[data-lens=define] #head::after{content:'';position:absolute;left:0;right:0;top:100%;height:28px;background:var(--bg);z-index:-1}
