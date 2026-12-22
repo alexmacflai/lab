@@ -232,18 +232,28 @@ body.dict main{visibility:hidden}
 .dhint svg{flex:none;fill:none;stroke:var(--mid);stroke-width:1.5}
 @media(prefers-reduced-motion:reduce){.dm .fl,.dm .qm,.dm .caret{animation:none}}
 
-/* Favourites. The heart is made of squares 3px wide, 1px apart. Its three sizes share a right edge, which
-   stands a fixed distance to the left of the word, so a heart of any size lines up with the others. */
-.hbox{--hg:19px;position:absolute;left:calc(-35px - var(--hg));top:-15px;width:35px;height:31px;pointer-events:none}
-.hrt{display:grid;grid-template:repeat(8,3px)/repeat(9,3px);gap:1px;color:var(--quat);transition:transform .2s var(--ease),color .2s}
-.hrt i{background:currentColor;opacity:0;transform:scale(0);transition:transform .16s var(--ease) var(--d),opacity .1s linear var(--d)}
-.hrt.s1 .l1,.hrt.s2 .l1,.hrt.s2 .l2,.hrt.s3 i{opacity:1;transform:none}
-.hrt.s2{transform:translateX(4px)}
-.hrt.s1{transform:translateX(8px)}
+/* Favourites. The heart is made of squares. Its three sizes share a right edge, which stands a fixed
+   distance to the left of the word, so a heart of any size lines up with the others. Its squares switch on
+   and off at once, each after its own wait: --dl, set by the way the heart is changing (see fav.js). */
+.hbox{--c:3.9px;--g:1.3px;--hg:19px;--hw:calc(9*var(--c) + 8*var(--g));--hh:calc(8*var(--c) + 7*var(--g));position:absolute;left:calc(0px - var(--hw) - var(--hg));top:calc(var(--hh)*-.5);width:var(--hw);height:var(--hh);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.hbox::after{content:'';position:absolute;inset:-10px calc(0px - var(--hg)) -10px -10px}
+.hrt{display:grid;grid-template:repeat(8,var(--c))/repeat(9,var(--c));gap:var(--g);color:var(--quat)}
+.hrt i{background-color:currentColor;opacity:0;transition:opacity 0s linear var(--dl,0s),background-color 0s linear var(--dl,0s)}
+.hrt.s1 .l1,.hrt.s2 .l1,.hrt.s2 .l2,.hrt.s3 i{opacity:1}
+.hrt.s2{transform:translateX(calc(var(--c) + var(--g)))}
+.hrt.s1{transform:translateX(calc(2*(var(--c) + var(--g))))}
 .hrt.hot{color:var(--mint)}
-.dhs{transition:opacity .2s}
-#dict.empty .dhs,#dict.going .dhs{opacity:0}
-#fav{left:calc(24px - 35px - var(--hg));z-index:2;margin-top:-15px;top:0}
+.hrt.faint{color:var(--line)}
+.hrt.m-grow i{--dl:calc((3 - var(--l))*70ms)}
+.hrt.m-grow:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*70ms)}
+.hrt.m-keep i{--dl:calc(var(--y)*40ms)}
+.hrt.m-keep.full i{--dl:calc((7 - var(--y))*40ms)}
+.hrt i.c{background-color:var(--ink);transition:none}
+#dict.empty .dhs,#dict.going .dhs{visibility:hidden}
+#dict.trav .dhs .hot{visibility:hidden}
+.dw .ride{top:calc(50% - var(--hh)*.5);pointer-events:none}
+#fav{left:calc(24px - var(--hw) - var(--hg));z-index:2;margin-top:calc(var(--hh)*-.5);top:0;pointer-events:none}
+#fav.live{pointer-events:auto}
 body.dict #fav{visibility:hidden}
 /* the favourites with nothing in them yet */
 .dnone{display:none;position:absolute;left:0;top:0;white-space:nowrap}
@@ -253,5 +263,5 @@ body.dict #fav{visibility:hidden}
 .dnone p{margin:0;font:clamp(32px,9vw,64px)/1 var(--serif);transform:translateY(-50%)}
 .dnone span{display:block;margin-top:7px;font:16px/24px var(--sans);color:var(--mid)}
 .dnone kbd{font:inherit;color:var(--mint)}
-@media(max-width:820px){.hbox{--hg:4px}}
-@media(prefers-reduced-motion:reduce){.hrt,.hrt i{transition:none}}
+@media(max-width:820px){.hbox{--c:3px;--g:1px;--hg:4px}}
+@media(prefers-reduced-motion:reduce){.hrt i{transition:none}}

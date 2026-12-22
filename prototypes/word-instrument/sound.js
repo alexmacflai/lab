@@ -1,10 +1,12 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   Five sounds, one per kind of action:
+   Seven sounds, one per kind of action:
    tick    the pointer crosses or reveals something, and nothing has changed yet
    detent  a control moves one step and its value changes
    lock    a choice is made: a lens opens, a piece is picked
    shift   a rate changes: three metallic steps, up for faster, down and further apart for slower
-   dull    the action leads nowhere, because that is already the place */
+   dull    the action leads nowhere, because that is already the place
+   keep    a word becomes a favourite: three bright notes climbing
+   drop    a favourite is let go: two soft notes falling, the second sinking as it fades */
 window.Sound = (() => {
   let ctx = null, out = null, on = true, lastHaptic = 0;
   const sw = document.createElement('label');
@@ -98,6 +100,15 @@ window.Sound = (() => {
     s.stop(t + dur + 0.01);
   }
 
+  /* one note of a little tune, at a set time; bend is where its pitch has sunk to by the end */
+  function note(f, t, dur, type, gain, bend) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (bend) o.frequency.exponentialRampToValueAtTime(bend, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.01);
+  }
+
   /* a context the browser has put to sleep is woken as soon as a sound is asked for */
   const ready = () => { if (on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return on && ctx && ctx.state !== 'closed'; };
   const api = {
@@ -136,6 +147,21 @@ window.Sound = (() => {
         [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + len + 0.008); });
         band.connect(g).connect(out);
       });
+    },
+    /* a word is kept: a major chord, played upwards, quick and bright */
+    keep() {
+      haptic(10);
+      if (!ready()) return;
+      const t0 = soon();
+      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * 0.055, i === 3 ? 0.16 : 0.07, 'square', i === 3 ? 0.07 : 0.06));
+    },
+    /* a word is let go: a minor step down, slower and softer, and the last note droops */
+    drop() {
+      haptic(6);
+      if (!ready()) return;
+      const t0 = soon();
+      note(622.3, t0, 0.13, 'triangle', 0.16);
+      note(466.2, t0 + 0.13, 0.3, 'triangle', 0.15, 392);
     },
     /* nothing there */
     dull() {

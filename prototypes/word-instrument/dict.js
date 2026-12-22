@@ -19,13 +19,13 @@ window.Dict = (() => {
   let words = [], pos = 0, target = 0, gap = 0, gapTo = 0, raf = 0, timer = 0, onOpen = null, onHold = null;
   const pool = new Map(), ticks = new Map(), hearts = new Map();
   /* The index shows every word, or only the favourites: the same index with a shorter list. */
-  let view = 'all', before = null, swap = 0, rank = null;
+  let view = 'all', before = null, swap = 0, rank = null, how = 'step', hover = -1, hoverOff = 0;
   const narrow = matchMedia('(max-width: 820px)');
   const favourites = () => { rank ||= new Map(L.all().map((w, i) => [w, i])); return F.all().filter(w => rank.has(w)).sort((a, b) => rank.get(a) - rank.get(b)); };
   /* take the list of the current view, and forget what was drawn for the other one */
   function reload() {
     pool.forEach(r => r.remove()); pool.clear(); ticks.forEach(t => t.remove()); ticks.clear();
-    hearts.forEach(h => { clearTimeout(h.gone); h.el.remove(); }); hearts.clear();
+    hearts.forEach(h => { clearTimeout(h.gone); h.el.remove(); }); hearts.clear(); hover = -1;
     words = view === 'fav' ? favourites() : L.all();
     el.classList.toggle('fav', view === 'fav'); el.classList.toggle('nofav', view === 'fav' && !words.length);
   }
@@ -51,18 +51,19 @@ window.Dict = (() => {
     if (i < 0 && v === 'fav' && words.length) { i = cur ? words.findIndex(w => rank.get(w) > rank.get(cur)) : 0; if (i < 0) i = words.length - 1; }
     if (i < 0 && v === 'all' && before) i = words.indexOf(before);
     S.detent(v === 'fav' ? 0.7 : 0.4);
-    place(i);
+    /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
+    how = 'grow'; place(i); how = 'step';
   }
   /* keep the selected word, or let it go */
   function keep() {
     if (busy()) return;
     if (st.sel < 0 || el.classList.contains('empty')) { S.dull(); return; }
-    S.tick(F.toggle(words[st.sel]) ? 0.95 : 0.3);
+    F.toggle(words[st.sel]);
   }
   /* A word let go while the favourites are showing leaves the list once its heart has gone. */
   F.on(() => {
     if (!st.on) return;
-    frame();
+    how = 'keep'; frame(); how = 'step';
     if (view !== 'fav') return;
     clearTimeout(swap);
     swap = setTimeout(() => {
@@ -72,7 +73,7 @@ window.Dict = (() => {
       let i = cur ? words.indexOf(cur) : -1;
       if (i < 0) i = Math.min(Math.max(0, old), words.length - 1);
       place(i);
-    }, 300);
+    }, 400);
   });
 
   /* the selected word's details are asked for once the index rests on it, so that opening it does not wait */
@@ -181,22 +182,24 @@ window.Dict = (() => {
     }
     pool.forEach((r, j) => { if (!seen.has(j)) { r.remove(); pool.delete(j); } });
     /* A heart stands beside each favourite, outside the column of words, so that no word moves to make room.
-       It is large and in colour at the reading position, and smaller and plain further off. */
-    const kept = new Set();
+       It is large and in colour at the reading position, middle-sized on the entry either side, and small
+       beyond. A word that is not kept is offered a faint heart while the pointer rests on it; a finger cannot
+       rest, so the word being read always has one. */
+    const kept = new Set(), offer = el.classList.contains('empty') ? -1 : F.hovers ? hover : st.sel;
     for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
-      const e = Math.abs(j - pos) + 0.5 * gap;
-      if (e >= 4 || !F.has(words[j])) continue;
+      const e = Math.abs(j - pos) + 0.5 * gap, fav = F.has(words[j]);
+      if (e >= 4 || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
-      if (!h) { h = { el: F.heart(), gone: 0 }; heartsEl.append(h.el); hearts.set(j, h); void h.el.offsetWidth; }
+      if (!h) { h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h); void h.el.offsetWidth; }
       clearTimeout(h.gone); h.gone = 0;
-      F.size(h.el, narrow.matches ? 1 : e < 0.5 ? 3 : e < 2.5 ? 2 : 1, e < 0.5);
+      F.size(h.el, narrow.matches ? 1 : e < 0.5 ? 3 : e < 1.5 ? 2 : 1, e < 0.5, how, !fav);
     }
     hearts.forEach((h, j) => {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
       if (!kept.has(j)) {
         if (e >= 4) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
-        if (!h.gone) { F.size(h.el, 0); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 300); }
+        if (!h.gone) { F.size(h.el, 0, false, how); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 400); }
       }
       h.el.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
       h.el.style.opacity = at([1, 1, 1, 0.6, 0], Math.min(3.99, e));
@@ -288,6 +291,24 @@ window.Dict = (() => {
     down = null;
     if (plain && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) open();
   });
+  /* Resting on a word offers it a heart. The heart stays while the pointer crosses over to it. */
+  const over = j => { clearTimeout(hoverOff); if (hover !== j) { hover = j; frame(); } };
+  const away = () => { clearTimeout(hoverOff); hoverOff = setTimeout(() => { if (hover >= 0) { hover = -1; frame(); } }, 220); };
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    const h = e.target.closest('.dhs .hbox'), r = e.target.closest('.dr');
+    if (h) over(+h.dataset.j); else if (r) over(+r.dataset.j);
+    else if (e.target === input && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) over(st.sel);
+    else away();
+  });
+  el.addEventListener("pointerleave", away);
+  /* a click on a heart keeps its word or lets it go; a press held down changes places with the favourites */
+  heartsEl.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.hbox');
+    if (!b || busy()) return;
+    const w = words[+b.dataset.j];
+    F.press(b, e, () => F.toggle(w), () => show(view === 'fav' ? 'all' : 'fav'));
+  });
   rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r && !busy()) { browse(0, +r.dataset.j); input.focus(); } });
   el.addEventListener('pointerdown', e => { if (e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
   let acc = 0, last = 0;
@@ -324,12 +345,15 @@ window.Dict = (() => {
   function travel(rect, coming, done) {
     const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = calm.matches ? 0 : 320;
     const there = `translate(${dx}px,${dy}px)`;
+    /* a kept word takes its heart along; it wears the colour of where it is going */
+    const ride = st.sel >= 0 && F.has(words[st.sel]) ? F.heart() : null;
+    if (ride) { ride.classList.add('ride'); wrap.append(ride); F.size(ride, narrow.matches ? 1 : 3, coming); el.classList.add('trav'); }
     wrap.style.transition = 'none'; wrap.style.transform = coming ? there : '';
     el.classList.toggle('going', true);
     void wrap.offsetWidth;
     wrap.style.transition = `transform ${T}ms cubic-bezier(.2,.8,.2,1)`; wrap.style.transform = coming ? '' : there;
     if (coming) el.classList.remove('going');
-    setTimeout(() => { done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
+    setTimeout(() => { ride?.remove(); el.classList.remove('trav'); done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
   }
   function leave(rect, done) {
     const end = () => { st.on = false; el.classList.remove('on'); document.body.classList.remove('dict'); input.blur(); done?.(); };
@@ -346,5 +370,5 @@ window.Dict = (() => {
   }
   /* from the favourites, a step back is the whole index */
   function back() { if (view !== 'fav') return false; show('all'); return true; }
-  return { enter, leave, clear, back, st, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
+  return { enter, leave, clear, back, show, st, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();
