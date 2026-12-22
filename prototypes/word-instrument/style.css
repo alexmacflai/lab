@@ -273,6 +273,12 @@ body.dict #fav{visibility:hidden}
 .dnone{display:none;position:absolute;left:0;top:0;white-space:nowrap}
 #dict.nofav .dnone{display:block}
 #dict.nofav .dw{opacity:0}
+/* one list giving way to the other: a step, not a fade, at the moment the change reaches each entry and mark */
+#dict .win{animation:win 1ms linear var(--wd,0ms) backwards}
+#dict .wout{animation:wout 1ms linear var(--wd,0ms) forwards;pointer-events:none}
+#dict.nofav .wout{visibility:visible}
+@keyframes win{from{opacity:0}}
+@keyframes wout{to{opacity:0}}
 #dict.nofav .drows,#dict.nofav .dhs,#dict.nofav .ddial,#dict.nofav .dhint{visibility:hidden}
 .dnone p{margin:0;font:clamp(32px,9vw,64px)/1 var(--serif);transform:translateY(-50%)}
 .dnone span{display:block;margin-top:7px;font:16px/24px var(--sans);color:var(--mid)}

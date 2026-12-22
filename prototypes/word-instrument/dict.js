@@ -23,11 +23,28 @@ window.Dict = (() => {
   const narrow = matchMedia('(max-width: 820px)');
   const favourites = () => { rank ||= new Map(L.all().map((w, i) => [w, i])); return F.all().filter(w => rank.has(w)).sort((a, b) => rank.get(a) - rank.get(b)); };
   /* take the list of the current view, and forget what was drawn for the other one */
-  function reload() {
-    pool.forEach(r => r.remove()); pool.clear(); ticks.forEach(t => t.remove()); ticks.clear();
+  function reload(wave) {
+    /* when one list gives way to the other, what was drawn is kept a moment, to leave in its turn */
+    const old = wave && !calm.matches ? [...pool.values(), ...ticks.values()] : [];
+    pool.forEach(r => { if (!old.length) r.remove(); }); pool.clear(); ticks.forEach(t => { if (!old.length) t.remove(); }); ticks.clear();
     hearts.forEach(h => { clearTimeout(h.gone); h.el.remove(); }); hearts.clear(); hover = -1;
     words = view === 'fav' ? favourites() : L.all();
     el.classList.toggle('fav', view === 'fav'); el.classList.toggle('nofav', view === 'fav' && !words.length);
+    return old;
+  }
+  /* The change of list runs outwards from the word being read, up and down at once: each entry and each mark
+     of the dial changes in a step as the change reaches it, and whatever is the same in both lists stays. */
+  function wave(old) {
+    if (!old.length) return;
+    const key = n => n.textContent + n.className + n.style.transform;
+    const wait = n => Math.abs(parseFloat((n.style.transform.match(/translateY\(([-\d.e]+)px/) || [0, 0])[1])) * 0.6 + 'ms';
+    const was = new Map(old.map(n => [key(n), n]));
+    [...pool.values(), ...ticks.values()].forEach(n => {
+      const twin = was.get(key(n));
+      if (twin && twin.style.opacity === n.style.opacity) { twin.remove(); was.delete(key(n)); return; }
+      n.style.setProperty('--wd', wait(n)); n.classList.add('win'); setTimeout(() => n.classList.remove('win'), 500);
+    });
+    was.forEach(n => { n.style.setProperty('--wd', wait(n)); n.classList.add('wout'); setTimeout(() => n.remove(), 500); });
   }
   /* stand at an entry, selected, or at the bare line when there is none */
   function place(i) {
@@ -45,7 +62,7 @@ window.Dict = (() => {
     if (busy()) return;
     const cur = st.sel >= 0 ? words[st.sel] : null;
     if (v === 'fav') before = cur;
-    view = v; reload();
+    view = v; const old = reload(true);
     const want = cur || (v === 'all' ? before : null);
     let i = want ? words.indexOf(want) : -1;
     if (i < 0 && v === 'fav' && words.length) { i = cur ? words.findIndex(w => rank.get(w) > rank.get(cur)) : 0; if (i < 0) i = words.length - 1; }
@@ -55,6 +72,7 @@ window.Dict = (() => {
     /* the heart of a word that stays where it is, being read, stays too, and changes colour where it stands */
     same = i >= 0 && words[i] === cur ? i : -1;
     how = 'grow'; place(i); how = 'size'; same = -1;
+    wave(old);
   }
   /* keep the selected word, or let it go */
   function keep() {
