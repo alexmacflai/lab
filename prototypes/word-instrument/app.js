@@ -174,10 +174,10 @@
     e.preventDefault();
     if (document.body.classList.contains('ctl')) return;
     const now = performance.now();
-    if (now < lock) { acc = 0; return; }
+    if (now < lock) { window.Wheel.push(e); acc = 0; return; }
     if (now - last > 220) acc = 0;
     last = now;
-    acc += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+    acc += window.Wheel.push(e);
     if (Math.abs(acc) >= 60) { turn(Math.sign(acc)); acc = 0; lock = now + 180; }
   }, { passive: false });
 
