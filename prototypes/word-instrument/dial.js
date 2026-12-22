@@ -1,8 +1,11 @@
 /* The lens dial beside the word: the current lens with its neighbours faded.
    It follows the word's changes, and turns with a drag, a wheel or a trackpad, one detent at a time. */
+/* A drag may pass several lenses, but each one catches: it takes a pull of PULL to leave a lens, and for CATCH
+   after arriving the dial does not move. A drag that has already turned the dial stops short of Find; the
+   index is reached by a pull of its own. */
 {
   const A = window.App, S = window.Sound, $ = id => document.getElementById(id);
-  const O = A.order, names = ['Find', 'Compare', 'Define', 'Transform', 'Dissect', 'Pronounce'], ROW = 29;
+  const O = A.order, names = ['Find', 'Compare', 'Define', 'Transform', 'Dissect', 'Pronounce'], ROW = 29, PULL = 46, CATCH = 240;
   const dial = $('dial'), reel = $('dreel');
   reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('') +
     [...Array((O.length + 3) * 4 + 1)].map((_, i) => `<i style="top:${(i - 8) * ROW / 4}px"></i>`).join('');
@@ -41,8 +44,13 @@
   dial.addEventListener('pointerdown', e => { e.preventDefault(); dial.setPointerCapture(e.pointerId); drag = { y: e.clientY, moved: false }; });
   dial.addEventListener('pointermove', e => {
     if (!drag) return;
+    if (performance.now() < drag.held) { drag.y = e.clientY; return; }
     const dy = drag.y - e.clientY;
-    if (Math.abs(dy) >= ROW) { drag.moved = true; step(Math.sign(dy)); drag.y = e.clientY; }
+    if (Math.abs(dy) < PULL) return;
+    const to = O[O.indexOf(A.st.lens) + Math.sign(dy)];
+    drag.y = e.clientY;
+    if (drag.moved && to === 'dictionary') return;
+    drag.moved = true; drag.held = performance.now() + CATCH; step(Math.sign(dy));
   });
   dial.addEventListener('pointerup', e => {
     if (drag && !drag.moved) { const r = dial.getBoundingClientRect(), y = e.clientY - r.top; const d = y < r.height / 3 ? -1 : y > r.height * 2 / 3 ? 1 : 0; if (d) step(d); }
