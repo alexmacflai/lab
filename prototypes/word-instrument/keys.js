@@ -117,9 +117,9 @@ window.Keys = (() => {
       else if (st.lens === 'dissect') A.setFam(X.family(st).idx + d);
       return true;
     }
-    /* at rest, up and down change the mode; the index is Escape's, not theirs */
+    /* at rest, up and down change the mode; up from the first mode goes on to the index */
     const n = A.order.indexOf(st.lens) + d;
-    if (n < 1 || n >= A.order.length) S.dull(); else A.turn(d);
+    if (n >= A.order.length) S.dull(); else if (n < 1) A.go('dictionary'); else A.turn(d);
     return true;
   }
   function take() {
