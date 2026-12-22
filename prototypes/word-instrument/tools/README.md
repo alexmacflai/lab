@@ -23,6 +23,8 @@ node build-lexicon.js --report
 
 `sources/hand-written.js` is the collection as it was written by hand before this build. Nothing reads it. It is kept to compare against and to fill gaps from.
 
+`sources/define-review.js` holds example sentences written by hand, for 337 words whose sources have none. The build uses one only while WordNet and Wiktionary give that word no example. About 9,900 words still have no example.
+
 ## Which words
 
 `sources/wiktionary.json` names the words: whatever it holds is built. They are:
@@ -45,12 +47,12 @@ To add words, fetch each word's file from Kaikki (`https://kaikki.org/dictionary
 
 Compare lists only words the dictionary holds, so every word shown can be opened. After the sources are read, the build adds what they imply and do not say:
 
-- Hand-written words from `sources/compare-review.js`, for about 1,600 words the sources gave no synonym or no opposite. A word with no real opposite, such as *cat*, stays empty on that side.
+- Hand-written words from `sources/compare-review.js`, for about 1,700 words the sources gave no synonym or no opposite. A word with no real opposite, such as *cat*, stays empty on that side.
 - A word and the same word behind *un* or *non*, and behind *in* or *dis* for adjectives and adverbs: *able* and *unable*. Words where the prefix means something else, such as *invaluable*, are named in the review file and skipped.
 - The other direction: when *happy* lists *sad*, *sad* lists *happy*.
 - The plain *-ly* adverb and *-ness* noun of an adjective take after it: *bravely* is near *courageously* because *brave* is near *courageous*.
 
-Words added this way stand a little further off than the ones a source lists. 762 words still have no synonym and about 9,400 no opposite; most of those are things, people and technical words.
+Words added this way stand a little further off than the ones a source lists. 706 words still have no synonym and about 9,300 no opposite; most of those are things, people and technical words.
 
 ## What the sources lack
 

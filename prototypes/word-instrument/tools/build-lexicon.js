@@ -20,6 +20,8 @@ const plainWord = w => /^[a-z][a-z' -]*$/.test(w);
 const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos === pos) || all[0]; return s ? brief(s.def) : WK[w] && WK[w].senses[0] ? brief(WK[w].senses[0].def).replace(/\.$/, '') : ''; };
 
 /* ---- Define: the word class WordNet uses most, its senses, one example ---- */
+/* an example written by hand stands in where no source has one */
+const DEFINE = require('./sources/define-review.js');
 /* what sort of thing a noun names, from the WordNet file its first meaning is kept in: the ring of forms uses it
    to tell a word's nouns apart, as analyst, a person, from analysis, an act. Sorts too broad to help are left out */
 const NOUNS = { 4: 'act', 5: 'animal', 6: 'thing', 7: 'quality', 9: 'idea', 11: 'event', 12: 'feeling', 13: 'food', 14: 'group', 15: 'place', 18: 'person', 20: 'plant', 22: 'process', 26: 'state', 27: 'substance', 28: 'time' };
@@ -31,11 +33,11 @@ function meaning(word) {
     const pos = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], mine = by[pos];
     const stem = new RegExp('\\b' + word.slice(0, Math.max(3, word.length - 2)), 'i');
     const ex = mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
-    return { pos, kind: pos === 'noun' ? NOUNS[mine[0].lex] : undefined, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex), mine, from: 'WordNet' };
+    return { pos, kind: pos === 'noun' ? NOUNS[mine[0].lex] : undefined, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex || (Object.hasOwn(DEFINE.ex, word) && DEFINE.ex[word]) || ''), mine, from: 'WordNet' };
   }
   if (!wk) throw new Error('No source has ' + word);
   const p = wk.pos[0], pos = POSNAME[p] || p, mine = wk.senses.filter(s => s.pos === p);
-  return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def).replace(/\.$/, '').replace(/^./, c => c.toLowerCase()), ex: sentence(wk.examples[0] || ''), mine: [], from: 'Wiktionary' };
+  return { pos, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def).replace(/\.$/, '').replace(/^./, c => c.toLowerCase()), ex: sentence(wk.examples[0] || (Object.hasOwn(DEFINE.ex, word) && DEFINE.ex[word]) || ''), mine: [], from: 'Wiktionary' };
 }
 
 /* ---- Define: the words most often found beside it ---- */
