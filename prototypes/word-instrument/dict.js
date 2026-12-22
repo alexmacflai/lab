@@ -3,9 +3,9 @@
    with its neighbours above and below. The typed letters, the suggested rest of the word and the selected
    entry share that position. A native text input does the editing; what is seen is drawn over it. */
 window.Dict = (() => {
-  const L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
+  const L = window.LEX, S = window.Sound, F = window.Fav, $ = id => document.getElementById(id);
   const el = $('dict'), col = el.querySelector('.dcol'), wrap = el.querySelector('.dw'), input = $('dq'), mirror = el.querySelector('.dm');
-  const rowsEl = el.querySelector('.drows'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
+  const rowsEl = el.querySelector('.drows'), heartsEl = el.querySelector('.dhs'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
   const Y = [0, 104, 171, 226, 268], SIZE = [1, 0.5, 0.375, 0.292, 0.23], ALPHA = [1, 1, 1, 1, 0];
   const INK = [[246, 246, 245], [163, 166, 167], [124, 132, 135], [77, 82, 84], [77, 82, 84]];
@@ -17,7 +17,84 @@ window.Dict = (() => {
      the entry selected (sel), where the index stands (pos, moving towards target), and the state of the interaction. */
   const st = { on: false, raw: '', sug: '', sel: -1, ins: 0, unknown: false, floating: false, browsing: false, glide: false };
   let words = [], pos = 0, target = 0, gap = 0, gapTo = 0, raf = 0, timer = 0, onOpen = null, onHold = null;
-  const pool = new Map(), ticks = new Map();
+  const pool = new Map(), ticks = new Map(), hearts = new Map();
+  /* The index shows every word, or only the favourites: the same index with a shorter list. */
+  let view = 'all', before = null, swap = 0, rank = null, how = 'size', same = -1, hover = -1, hoverOff = 0;
+  const narrow = matchMedia('(max-width: 820px)');
+  const favourites = () => { rank ||= new Map(L.all().map((w, i) => [w, i])); return F.all().filter(w => rank.has(w)).sort((a, b) => rank.get(a) - rank.get(b)); };
+  /* take the list of the current view, and forget what was drawn for the other one */
+  function reload(wave) {
+    /* when one list gives way to the other, what was drawn is kept a moment, to leave in its turn */
+    const old = wave && !calm.matches ? [...pool.values(), ...ticks.values()] : [];
+    pool.forEach(r => { if (!old.length) r.remove(); }); pool.clear(); ticks.forEach(t => { if (!old.length) t.remove(); }); ticks.clear();
+    hearts.forEach(h => { clearTimeout(h.gone); h.el.remove(); }); hearts.clear(); hover = -1;
+    words = view === 'fav' ? favourites() : L.all();
+    el.classList.toggle('fav', view === 'fav'); el.classList.toggle('nofav', view === 'fav' && !words.length);
+    return old;
+  }
+  /* The change of list runs outwards from the word being read, up and down at once: each entry and each mark
+     of the dial changes in a step as the change reaches it, and whatever is the same in both lists stays. */
+  function wave(old) {
+    if (!old.length) return;
+    const key = n => n.textContent + n.className + n.style.transform;
+    const wait = n => Math.abs(parseFloat((n.style.transform.match(/translateY\(([-\d.e]+)px/) || [0, 0])[1])) * 0.6 + 'ms';
+    const was = new Map(old.map(n => [key(n), n]));
+    [...pool.values(), ...ticks.values()].forEach(n => {
+      const twin = was.get(key(n));
+      if (twin && twin.style.opacity === n.style.opacity) { twin.remove(); was.delete(key(n)); return; }
+      n.style.setProperty('--wd', wait(n)); n.classList.add('win'); setTimeout(() => n.classList.remove('win'), 500);
+    });
+    was.forEach(n => { n.style.setProperty('--wd', wait(n)); n.classList.add('wout'); setTimeout(() => n.remove(), 500); });
+  }
+  /* stand at an entry, selected, or at the bare line when there is none */
+  function place(i) {
+    clearTimeout(timer);
+    Object.assign(st, { raw: i < 0 ? '' : words[i], sug: '', sel: i, unknown: false, floating: false, browsing: i >= 0, glide: false });
+    input.value = st.raw;
+    el.classList.toggle('empty', i < 0);
+    if (i >= 0) { pos = target = i; gap = gapTo = 0; ahead(); }
+    input.focus({ preventScroll: true }); if (i >= 0) input.select();
+    draw();
+  }
+  /* Go to the favourites, or back to the whole index. The word selected stays selected where the other list
+     has it; in the favourites, a word that is not one gives way to the nearest favourite after it. */
+  function show(v) {
+    if (busy()) return;
+    const cur = st.sel >= 0 ? words[st.sel] : null;
+    if (v === 'fav') before = cur;
+    view = v; const old = reload(true);
+    const want = cur || (v === 'all' ? before : null);
+    let i = want ? words.indexOf(want) : -1;
+    if (i < 0 && v === 'fav' && words.length) { i = cur ? words.findIndex(w => rank.get(w) > rank.get(cur)) : 0; if (i < 0) i = words.length - 1; }
+    if (i < 0 && v === 'all' && before) i = words.indexOf(before);
+    S.turn(v === 'fav');
+    /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
+    /* the heart of a word that stays where it is, being read, stays too, and changes colour where it stands */
+    same = i >= 0 && words[i] === cur ? i : -1;
+    how = 'grow'; place(i); how = 'size'; same = -1;
+    wave(old);
+  }
+  /* keep the selected word, or let it go */
+  function keep() {
+    if (busy()) return;
+    if (st.sel < 0 || el.classList.contains('empty')) { S.dull(); return; }
+    F.toggle(words[st.sel]);
+  }
+  /* A word let go while the favourites are showing leaves the list once its heart has gone. */
+  F.on(() => {
+    if (!st.on) return;
+    how = 'keep'; frame(); how = 'size';
+    if (view !== 'fav') return;
+    clearTimeout(swap);
+    swap = setTimeout(() => {
+      if (!st.on || view !== 'fav') return;
+      const cur = st.sel >= 0 ? words[st.sel] : null, old = st.sel;
+      reload();
+      let i = cur ? words.indexOf(cur) : -1;
+      if (i < 0) i = Math.min(Math.max(0, old), words.length - 1);
+      place(i);
+    }, 300);
+  });
 
   /* the selected word's details are asked for once the index rests on it, so that opening it does not wait */
   let rest = 0;
@@ -124,6 +201,37 @@ window.Dict = (() => {
       r.style.pointerEvents = e < 0.5 ? 'none' : '';
     }
     pool.forEach((r, j) => { if (!seen.has(j)) { r.remove(); pool.delete(j); } });
+    /* A heart stands beside each favourite, outside the column of words, so that no word moves to make room.
+       It is large and in colour at the reading position, middle-sized on the entry either side, and small
+       beyond. A word that is not kept is offered a faint heart while the pointer rests on it; a finger cannot
+       rest, so the word being read always has one. */
+    const kept = new Set(), offer = el.classList.contains('empty') ? -1 : F.hovers ? hover : st.sel;
+    for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
+      /* its place follows the index as it moves; its size and colour are those of where the index is going,
+         taken up as the move begins, so that nothing switches halfway */
+      const e = Math.abs(j - pos) + 0.5 * gap, to = Math.abs(j - target) + 0.5 * gapTo, fav = F.has(words[j]);
+      if (e >= 4 || !(fav || j === offer)) continue;
+      kept.add(j);
+      let h = hearts.get(j);
+      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
+      if (!h) {
+        h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h);
+        /* it is drawn first in the colour of the list just left, whole, and then takes the new colour */
+        if (j === same) { const was = view === 'fav' ? 'from-all' : 'from-fav'; h.el.classList.add(was); F.size(h.el, n, to < 0.5, 'step', !fav); void h.el.offsetWidth; h.el.classList.remove(was); }
+        else void h.el.offsetWidth;
+      }
+      clearTimeout(h.gone); h.gone = 0;
+      F.size(h.el, n, to < 0.5, how, !fav);
+    }
+    hearts.forEach((h, j) => {
+      const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
+      if (!kept.has(j)) {
+        if (e >= 4) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
+        if (!h.gone) { F.size(h.el, 0, false, how); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 400); }
+      }
+      h.el.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
+      h.el.style.opacity = at([1, 1, 1, 0.6, 0], Math.min(3.99, e));
+    });
     /* the dial is a tape that moves with the entries: a long mark at each entry, short ones between */
     const live = new Set();
     for (let m = Math.ceil((pos - 3.6) * 8); m <= Math.floor((pos + 3.6) * 8); m++) {
@@ -154,6 +262,9 @@ window.Dict = (() => {
   }
 
   input.addEventListener('input', e => {
+    /* a keyboard that does not name its keys still types the star: it is taken back out and obeyed */
+    if (input.value.includes('*')) { input.value = st.raw; show(view === 'fav' ? 'all' : 'fav'); return; }
+    if (el.classList.contains('nofav')) { input.value = ''; return; }
     st.raw = input.value; st.browsing = false; st.glide = false; seek();
     /* a key that adds a letter ticks high, one that takes letters away ticks low; one that lands on no entry thuds */
     if (st.unknown) S.dull(); else S.tick(/^delete/.test(e.inputType || '') ? 0.35 : 0.6 + (input.value.length % 5) * 0.06);
@@ -162,6 +273,8 @@ window.Dict = (() => {
   const busy = () => document.body.classList.contains('ctl');
   input.addEventListener('keydown', e => {
     if (busy()) { if (e.key !== 'Escape') e.preventDefault(); return; }
+    if (F.keeps(e)) { e.preventDefault(); if (!e.repeat) keep(); return; }
+    if (F.lists(e)) { e.preventDefault(); if (!e.repeat) show(view === 'fav' ? 'all' : 'fav'); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); browse(e.key === 'ArrowDown' ? 1 : -1); }
     if (e.key === 'Enter') { e.preventDefault(); open(); }
     /* Tab takes the rest of the word on offer: it becomes typed text, with the caret after it */
@@ -206,6 +319,24 @@ window.Dict = (() => {
     down = null;
     if (plain && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) open();
   });
+  /* Resting on a word offers it a heart. The heart stays while the pointer crosses over to it. */
+  const over = j => { clearTimeout(hoverOff); if (hover !== j) { hover = j; frame(); } };
+  const away = () => { clearTimeout(hoverOff); hoverOff = setTimeout(() => { if (hover >= 0) { hover = -1; frame(); } }, 220); };
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    const h = e.target.closest('.dhs .hbox'), r = e.target.closest('.dr');
+    if (h) over(+h.dataset.j); else if (r) over(+r.dataset.j);
+    else if (e.target === input && st.sel >= 0 && e.clientX < mirror.getBoundingClientRect().right) over(st.sel);
+    else away();
+  });
+  el.addEventListener("pointerleave", away);
+  /* a click on a heart keeps its word or lets it go; a press held down changes places with the favourites */
+  heartsEl.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.hbox');
+    if (!b || busy()) return;
+    const w = words[+b.dataset.j];
+    F.press(b, e, () => F.toggle(w), () => show(view === 'fav' ? 'all' : 'fav'));
+  });
   rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r && !busy()) { browse(0, +r.dataset.j); input.focus(); } });
   el.addEventListener('pointerdown', e => { if (e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
   let acc = 0, last = 0;
@@ -230,27 +361,27 @@ window.Dict = (() => {
   /* Show the dictionary. With a word, it stands at that word, selected; without one, it waits for typing.
      from: where the word stood on the page, so that it can travel from there to the reading position. */
   function enter(word, from) {
-    words = L.all();
+    /* the favourites stay showing for a word that is one of them; any other word is found in the whole index */
+    if (view === 'fav' && !(word && F.has(word))) view = 'all';
+    reload();
     const i = word ? words.indexOf(word) : -1;
-    clearTimeout(timer);
-    Object.assign(st, { on: true, raw: i < 0 ? '' : word, sug: '', sel: i, unknown: false, floating: false, browsing: i >= 0, glide: false });
-    input.value = st.raw;
-    el.classList.toggle('empty', i < 0); el.classList.add('on'); document.body.classList.add('dict');
-    if (i >= 0) { pos = target = i; gap = gapTo = 0; }
-    input.focus({ preventScroll: true }); if (i >= 0) input.select();
-    draw();
+    st.on = true; el.classList.add('on'); document.body.classList.add('dict');
+    place(i);
     if (from && i >= 0) travel(from, true);
   }
   /* the selected word moves between the reading position and its place as the main word, while the index recedes */
   function travel(rect, coming, done) {
     const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = calm.matches ? 0 : 320;
     const there = `translate(${dx}px,${dy}px)`;
+    /* a kept word takes its heart along; it wears the colour of where it is going */
+    const ride = st.sel >= 0 && F.has(words[st.sel]) ? F.heart() : null;
+    if (ride) { ride.classList.add('ride'); wrap.append(ride); F.size(ride, narrow.matches ? 1 : 3, coming); el.classList.add('trav'); }
     wrap.style.transition = 'none'; wrap.style.transform = coming ? there : '';
     el.classList.toggle('going', true);
     void wrap.offsetWidth;
     wrap.style.transition = `transform ${T}ms cubic-bezier(.2,.8,.2,1)`; wrap.style.transform = coming ? '' : there;
     if (coming) el.classList.remove('going');
-    setTimeout(() => { done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
+    setTimeout(() => { ride?.remove(); el.classList.remove('trav'); done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
   }
   function leave(rect, done) {
     const end = () => { st.on = false; el.classList.remove('on'); document.body.classList.remove('dict'); input.blur(); done?.(); };
@@ -265,5 +396,7 @@ window.Dict = (() => {
     st.raw = input.value = ''; st.browsing = false; st.glide = false; S.tick(0.35); seek(); input.focus({ preventScroll: true });
     return true;
   }
-  return { enter, leave, clear, st, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
+  /* from the favourites, a step back is the whole index */
+  function back() { if (view !== 'fav') return false; show('all'); return true; }
+  return { enter, leave, clear, back, show, st, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();

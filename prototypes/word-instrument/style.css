@@ -231,3 +231,57 @@ body.dict main{visibility:hidden}
 .dhint .none svg{stroke:var(--quat)}
 .dhint svg{flex:none;fill:none;stroke:var(--mid);stroke-width:1.5}
 @media(prefers-reduced-motion:reduce){.dm .fl,.dm .qm,.dm .caret{animation:none}}
+
+/* Favourites. The heart is made of squares. Its three sizes share a right edge, which stands a fixed
+   distance to the left of the word, so a heart of any size lines up with the others. Its squares switch on
+   and off at once, each after its own wait: --dl, set by the way the heart is changing (see fav.js). */
+.hbox{--c:3.9px;--g:1.3px;--hg:19px;--hw:calc(9*var(--c) + 8*var(--g));--hh:calc(8*var(--c) + 7*var(--g));position:absolute;left:calc(0px - var(--hw) - var(--hg));top:calc(var(--hh)*-.5);width:var(--hw);height:var(--hh);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.hbox::after{content:'';position:absolute;inset:-10px calc(0px - var(--hg)) -10px -10px}
+.hrt{display:grid;grid-template:repeat(8,var(--c))/repeat(9,var(--c));gap:var(--g);color:var(--quat)}
+.hrt i{background-color:currentColor;opacity:0;transition:opacity 0s linear var(--dl,0s),color 0s linear var(--dl,0s)}
+.hrt.s1 .l1,.hrt.s2 .l1,.hrt.s2 .l2,.hrt.s3 i{opacity:1}
+.hrt.s2{transform:translateX(calc(var(--c) + var(--g)))}
+.hrt.s1{transform:translateX(calc(2*(var(--c) + var(--g))))}
+.hrt.hot{color:var(--mint)}
+.hrt.faint{color:var(--line)}
+/* among the favourites alone, the hearts wear the colour of the opposite: full on the word being read, dimmer with distance */
+#dict.fav .hrt.full{color:color-mix(in srgb,var(--ant) 45%,var(--bg))}
+#dict.fav .hrt.full.s2{color:color-mix(in srgb,var(--ant) 70%,var(--bg))}
+#dict.fav .hrt.full.hot{color:var(--ant)}
+#dict.fav .ride .hrt.full:not(.hot){color:var(--quat)}
+#dict .from-all .hrt.full.hot{color:var(--mint)}
+#dict .from-fav .hrt.full.hot{color:var(--ant)}
+.hrt.m-size i{--dl:calc((3 - var(--l))*45ms)}
+.hrt.m-size:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*45ms)}
+.hrt.m-grow i{--dl:calc((3 - var(--l))*70ms)}
+.hrt.m-grow:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*70ms)}
+/* kept or let go: 46, 27 and 11 squares, each size taking about a quarter of a second */
+.hrt.m-keep.z3 i{--dl:calc((45 - var(--n3))*4ms)}
+.hrt.m-keep.z2 i{--dl:calc((26 - var(--n2))*6ms)}
+.hrt.m-keep.z1 i{--dl:calc((10 - var(--n1))*14ms)}
+.hrt.m-keep.full.z3 i{--dl:calc(var(--n3)*6ms)}
+.hrt.m-keep.full.z2 i{--dl:calc(var(--n2)*9ms)}
+.hrt.m-keep.full.z1 i{--dl:calc(var(--n1)*21ms)}
+.hrt i.c{color:var(--ink);transition:none}
+#dict.empty .dhs,#dict.going .dhs{visibility:hidden}
+#dict.trav .dhs .hot{visibility:hidden}
+.dw .ride{top:calc(50% - var(--hh)*.5);pointer-events:none}
+#fav{left:calc(24px - var(--hw) - var(--hg));z-index:2;margin-top:calc(var(--hh)*-.5);top:0;pointer-events:none}
+#fav.live{pointer-events:auto}
+body.dict #fav{visibility:hidden}
+/* the favourites with nothing in them yet */
+.dnone{display:none;position:absolute;left:0;top:0;white-space:nowrap}
+#dict.nofav .dnone{display:block}
+#dict.nofav .dw{opacity:0}
+/* one list giving way to the other: a step, not a fade, at the moment the change reaches each entry and mark */
+#dict .win{animation:win 1ms linear var(--wd,0ms) backwards}
+#dict .wout{animation:wout 1ms linear var(--wd,0ms) forwards;pointer-events:none}
+#dict.nofav .wout{visibility:visible}
+@keyframes win{from{opacity:0}}
+@keyframes wout{to{opacity:0}}
+#dict.nofav .drows,#dict.nofav .dhs,#dict.nofav .ddial,#dict.nofav .dhint{visibility:hidden}
+.dnone p{margin:0;font:clamp(32px,9vw,64px)/1 var(--serif);transform:translateY(-50%)}
+.dnone span{display:block;margin-top:7px;font:16px/24px var(--sans);color:var(--mid)}
+.dnone kbd{font:inherit;color:var(--mint)}
+@media(max-width:820px){.hbox{--c:3px;--g:1px;--hg:4px}}
+@media(prefers-reduced-motion:reduce){.hrt i{transition:none}}

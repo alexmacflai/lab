@@ -1,5 +1,5 @@
 {
-  const L = window.LEX, S = window.Sound, X = window.Lenses, $ = id => document.getElementById(id);
+  const L = window.LEX, S = window.Sound, X = window.Lenses, F = window.Fav, $ = id => document.getElementById(id);
   /* the levels, from the whole dictionary down to the sounds of one word */
   const order = ['dictionary', 'compare', 'define', 'transform', 'dissect', 'pronounce'], D = window.Dict;
   const st = { lens: 'define', role: L.role, piece: '', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
@@ -16,6 +16,7 @@
       $('main').dataset.lens = st.lens;
       $('lens').innerHTML = v.body;
       window.Mouth.rest();
+      mark();
       settle();
       $('word').classList.remove('out'); $('lens').classList.remove('out');
     };
@@ -24,6 +25,32 @@
     $('word').classList.add('out'); $('lens').classList.add('out');
     setTimeout(apply, 140);
   }
+  /* The heart of a favourite word stands to the left of the word, outside its column. It is not inside the
+     scrolling page, which would cut it off, so it is placed by hand at the middle of the word's line. */
+  const heart = F.heart(), narrow = matchMedia('(max-width: 820px)');
+  heart.id = 'fav'; $('main').after(heart);
+  let offer = !F.hovers, offerOff = 0;
+  const mark = how => {
+    const fav = F.has(L.word), n = st.lens !== 'dictionary' && (fav || offer) ? (narrow.matches ? 1 : 3) : 0;
+    F.size(heart, n, false, how, !fav);
+    heart.classList.toggle('live', !!n);
+  };
+  F.on(() => mark('keep'));
+  /* Resting on the word offers it a faint heart, which stays while the pointer crosses over to it. A click on
+     the heart keeps the word or lets it go; a press held down goes to the favourites. */
+  if (F.hovers) {
+    const rest = v => { clearTimeout(offerOff); offerOff = setTimeout(() => { if (offer !== v) { offer = v; mark(); } }, v ? 0 : 220); };
+    [$('word'), heart].forEach(el => { el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') rest(true); }); el.addEventListener('pointerleave', () => rest(false)); });
+  }
+  heart.addEventListener('pointerdown', e => {
+    if (document.body.classList.contains('ctl') || st.lens === 'dictionary') return;
+    F.press(heart, e, () => F.toggle(L.word), () => {
+      const fav = F.has(L.word);
+      if (fav) D.view = 'fav';
+      go('dictionary');
+      if (!fav) D.show('fav');
+    });
+  });
   /* after a paint: fit a long word beside the dial, line things up, and let the dials roll to their place */
   function settle() {
     const word = $('word'), head = $('head');
@@ -33,6 +60,8 @@
        The type stops shrinking where the word would get hard to read */
     for (let i = 0, k = 1; i < 4 && k > .6 && word.scrollWidth > room; i++) { k = Math.max(.6, k * room / word.scrollWidth); head.style.setProperty('--k', k.toFixed(3)); }
     alignIpa(); alignDial();
+    const wb = $('wbox').getBoundingClientRect(), bd = document.body.getBoundingClientRect();
+    heart.style.top = (wb.bottom - bd.top - parseFloat(getComputedStyle(word).fontSize) / 2) + 'px';
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
   }
   /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */
@@ -157,10 +186,12 @@
     if (e.key === 'Escape') {
       if (ctl) window.Gesture.cancel();
       else if (st.lens !== 'dictionary') go('dictionary');
-      else D.clear();
+      else if (!D.back()) D.clear();
       return;
     }
     if (ctl) { if (!e.target.closest('input')) e.preventDefault(); return; }
+    /* Shift and Enter keeps the word, or lets it go, in every lens. In the dictionary its own line listens. */
+    if (F.keeps(e) && st.lens !== 'dictionary') { e.preventDefault(); if (!e.repeat) F.toggle(L.word); return; }
     if (e.target.closest('input, #dial')) return;
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (d && st.lens !== 'dictionary') go(order[1 + (order.indexOf(st.lens) - 1 + d + 5) % 5]);
