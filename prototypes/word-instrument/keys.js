@@ -86,7 +86,7 @@ window.Keys = (() => {
     rail.style.setProperty('--len', Math.max(24, h * h / (h + end)) + 'px');
     rail.style.setProperty('--at', (end > 0 ? Math.min(1, main.scrollTop / end) : 0).toFixed(4));
   }
-  main.addEventListener('scroll', () => { if (group === 'scroll') place(); }, { passive: true });
+  main.addEventListener('scroll', () => { main.classList.toggle('moved', main.scrollTop > 1); if (group === 'scroll') place(); }, { passive: true });
   addEventListener('resize', () => { if (group && reach() !== group) enter(''); else if (group === 'scroll') place(); render(); });
 
   function move(d, side) {
