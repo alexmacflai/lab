@@ -21,7 +21,8 @@ const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos
 
 /* ---- Define: the word class WordNet uses most, its senses, one example ---- */
 /* an example written by hand stands in where no source has one */
-const DEFINE = require('./sources/define-review.js');
+const DEFINE = require('./sources/define-review.js'), PRON = require('./sources/pronounce-review.js');
+const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
 /* what sort of thing a noun names, from the WordNet file its first meaning is kept in: the ring of forms uses it
    to tell a word's nouns apart, as analyst, a person, from analysis, an act. Sorts too broad to help are left out */
 const NOUNS = { 4: 'act', 5: 'animal', 6: 'thing', 7: 'quality', 9: 'idea', 11: 'event', 12: 'feeling', 13: 'food', 14: 'group', 15: 'place', 18: 'person', 20: 'plant', 22: 'process', 26: 'state', 27: 'substance', 28: 'time' };
@@ -30,9 +31,10 @@ function meaning(word) {
   if (all.length) {
     const by = {}; all.forEach(s => (by[s.pos] ||= []).push(s));
     const order = ['noun', 'verb', 'adjective', 'adverb'], tagged = p => by[p].filter(s => s.tagged).length;
-    const pos = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], mine = by[pos];
+    const counted = Object.keys(by).sort((a, b) => tagged(b) - tagged(a) || order.indexOf(a) - order.indexOf(b))[0], pos = by[own(DEFINE.as, word)] ? DEFINE.as[word] : counted, mine = by[pos];
+    const lead = own(DEFINE.lead, word); if (lead) mine.sort((a, b) => b.def.includes(lead) - a.def.includes(lead));
     const stem = new RegExp('\\b' + word.slice(0, Math.max(3, word.length - 2)), 'i');
-    const ex = mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
+    const ex = own(DEFINE.better, word) || mine.flatMap(s => s.ex).find(e => stem.test(e) && e.split(' ').length > 3) || (wk && wk.examples[0]) || '';
     return { pos, kind: pos === 'noun' ? NOUNS[mine[0].lex] : undefined, senses: mine.slice(0, 5).map(s => sentence(s.def)), short: brief(mine[0].def), ex: sentence(ex || (Object.hasOwn(DEFINE.ex, word) && DEFINE.ex[word]) || ''), mine, from: 'WordNet' };
   }
   if (!wk) throw new Error('No source has ' + word);
@@ -403,7 +405,7 @@ function sounds(word, said = SAID[word]) {
   return starts.map((s, k) => { const part = ph.slice(s, starts[k + 1] ?? ph.length); return (part.find(x => x.mark) || { mark: '' }).mark + part.map(x => x.p).join(''); });
 }
 function breaks(word, n) {
-  const tries = [hyphen.hyphenateSync(word, { hyphenChar: '|' }).split('|'), (WK[word] || {}).syl];
+  const tries = [(own(PRON.syl, word) || '').split('|'), hyphen.hyphenateSync(word, { hyphenChar: '|' }).split('|'), (WK[word] || {}).syl];
   for (const t of tries) if (t && t.length === n && t.join('') === word) return t;
   /* neither source agrees with the sounds: break before the last consonant ahead of each vowel group */
   const groups = [...word.matchAll(/[aeiouy]+/g)].map(g => g.index), cuts = [];
@@ -503,7 +505,7 @@ function families(entries) {
 const words = {}, report = [];
 for (const word of WORDS) {
   const m = meaning(word), c = compare(word, m), { said, syl } = pronounce(word);
-  words[word] = { pos: m.pos, kind: m.kind, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), syn: c.syn, ant: c.ant };
+  words[word] = { pos: m.pos, kind: m.kind, short: m.short, senses: m.senses, ex: m.ex, phr: beside(word, m.pos), parts: dissect(word, m.pos), syl: syl.join('|'), ipa: said.join(' '), say: own(PRON.say, word), syn: c.syn, ant: c.ant };
   report.push({ word, from: m.from, senses: m.senses.length, ex: !!m.ex, phr: words[word].phr.length, syn: c.syn.length, ant: c.ant.length, parts: words[word].parts.split('|').length, syl: syl.join('|'), ipa: said.join(' ') });
 }
 const groups = families(words);

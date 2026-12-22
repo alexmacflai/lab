@@ -4,6 +4,15 @@
    as invaluable is not the opposite of valuable. */
 module.exports = {
   syn: {
+    "zany": ["clownish","comic","ludicrous","absurd","eccentric"],
+    "zanily": ["comically","absurdly","foolishly"],
+    "zaniness": ["buffoonery","foolishness","folly"],
+    "sardonic": ["scornful","ironic","caustic","bitter"],
+    "sardonically": ["ironically","bitterly","drily"],
+    "sardonicism": ["sarcasm","irony","contempt"],
+    "neophytic": ["new","raw","green","unskilled","amateurish"],
+    "neophytism": ["inexperience"],
+    "umwelt": ["environment","surroundings","milieu","world"],
     "Koran": ["scripture"],
     "abled": ["able","capable"],
     "ablepsia": ["blindness"],
@@ -584,6 +593,14 @@ module.exports = {
     "zoological": ["animal"]
   },
   ant: {
+    "zany": ["serious","sober","staid","sensible"],
+    "zanily": ["seriously","soberly","gravely"],
+    "zaniness": ["seriousness","solemnity","gravity"],
+    "sardonic": ["sincere","earnest"],
+    "sardonically": ["kindly","warmly"],
+    "sardonicism": ["sincerity","earnestness"],
+    "neophytic": ["experienced","expert","skilled"],
+    "neophytism": ["experience","expertise"],
     "abhor": ["love","admire"],
     "abjection": ["dignity","pride"],
     "ably": ["incompetently"],
