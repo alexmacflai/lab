@@ -244,17 +244,22 @@ body.dict main{visibility:hidden}
 .hrt.s1{transform:translateX(calc(2*(var(--c) + var(--g))))}
 .hrt.hot{color:var(--mint)}
 .hrt.faint{color:var(--line)}
+/* among the favourites alone, the hearts wear the colour of the opposite: full on the word being read, dimmer with distance */
+#dict.fav .hrt.full{color:color-mix(in srgb,var(--ant) 45%,var(--bg))}
+#dict.fav .hrt.full.s2{color:color-mix(in srgb,var(--ant) 70%,var(--bg))}
+#dict.fav .hrt.full.hot{color:var(--ant)}
+#dict.fav .ride .hrt.full:not(.hot){color:var(--quat)}
 .hrt.m-size i{--dl:calc((3 - var(--l))*45ms)}
 .hrt.m-size:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*45ms)}
 .hrt.m-grow i{--dl:calc((3 - var(--l))*70ms)}
 .hrt.m-grow:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*70ms)}
-/* kept or let go: 46, 27 and 11 squares, each size taking about a third of a second */
-.hrt.m-keep.z3 i{--dl:calc((45 - var(--n3))*8ms)}
-.hrt.m-keep.z2 i{--dl:calc((26 - var(--n2))*12ms)}
-.hrt.m-keep.z1 i{--dl:calc((10 - var(--n1))*28ms)}
-.hrt.m-keep.full.z3 i{--dl:calc(var(--n3)*8ms)}
-.hrt.m-keep.full.z2 i{--dl:calc(var(--n2)*12ms)}
-.hrt.m-keep.full.z1 i{--dl:calc(var(--n1)*28ms)}
+/* kept or let go: 46, 27 and 11 squares, each size taking about a quarter of a second */
+.hrt.m-keep.z3 i{--dl:calc((45 - var(--n3))*6ms)}
+.hrt.m-keep.z2 i{--dl:calc((26 - var(--n2))*9ms)}
+.hrt.m-keep.z1 i{--dl:calc((10 - var(--n1))*21ms)}
+.hrt.m-keep.full.z3 i{--dl:calc(var(--n3)*6ms)}
+.hrt.m-keep.full.z2 i{--dl:calc(var(--n2)*9ms)}
+.hrt.m-keep.full.z1 i{--dl:calc(var(--n1)*21ms)}
 .hrt i.c{color:var(--ink);transition:none}
 #dict.empty .dhs,#dict.going .dhs{visibility:hidden}
 #dict.trav .dhs .hot{visibility:hidden}

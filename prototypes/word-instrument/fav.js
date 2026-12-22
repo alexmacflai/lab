@@ -29,7 +29,7 @@ window.Fav = (() => {
     SHAPE.forEach((row, y) => [...row].forEach((c, x) => {
       if (c === '.') return;
       const i = document.createElement('i'), t = TURN[x + ',' + y];
-      i.className = 'l' + c; i.dataset.y = y;
+      i.className = 'l' + c; i.dataset.x = x; i.dataset.y = y;
       i.style.cssText = `grid-area:${y + 1}/${x + 1};--l:${c};--n1:${t[1] ?? 0};--n2:${t[2] ?? 0};--n3:${t[3] ?? 0}`;
       h.append(i);
     }));
@@ -50,21 +50,35 @@ window.Fav = (() => {
     const name = 'hrt m-' + how + ' z' + (box.dataset.z || 3) + (n ? ' s' + n : '') + (n && !faint ? ' full' : '') + (hot && !faint ? ' hot' : '') + (faint ? ' faint' : '');
     if (h.className !== name) h.className = name;
   }
-  /* rows lit from the bottom while the heart is held down: n of 8 */
-  function charge(box, n) { box.querySelectorAll('i').forEach(i => i.classList.toggle('c', +i.dataset.y >= 8 - n)); }
+  /* While the heart is held down it lights in a circle that widens from the square under the pointer:
+     at is that square, r how far the circle has reached. With no square, every light goes out. */
+  function charge(box, at, r) {
+    box.querySelectorAll('i').forEach(i => i.classList.toggle('c', !!at && Math.hypot(i.dataset.x - at.x, i.dataset.y - at.y) <= r));
+  }
+  /* the square of the heart, as it is drawn now, nearest to a point of the page, and how far the furthest is from it */
+  function nearest(box, px, py) {
+    const lit = [...box.querySelectorAll('i')].filter(i => getComputedStyle(i).opacity !== '0');
+    let best = null, d = Infinity;
+    lit.forEach(i => { const b = i.getBoundingClientRect(), k = Math.hypot(b.left + b.width / 2 - px, b.top + b.height / 2 - py); if (k < d) { d = k; best = i; } });
+    if (!best) return null;
+    const at = { x: +best.dataset.x, y: +best.dataset.y };
+    at.far = Math.max(...lit.map(i => Math.hypot(i.dataset.x - at.x, i.dataset.y - at.y)));
+    return at;
+  }
 
-  /* A press on a heart. Let go at once and it is a click. Keep it down and the heart fills, row by row, each
-     row with a tick that climbs; when it is full, the press has become a hold. */
+  /* A press on a heart. Let go at once and it is a click. Keep it down and the heart fills from under the
+     pointer outwards, in eight steps, each with a tick that climbs; when it is full, the press has become a hold. */
   const HOLD = 700, WAIT = 160;
   function press(box, e, click, hold) {
     if (e.button) return;
     e.preventDefault();
     try { box.setPointerCapture(e.pointerId); } catch (x) { /* no capture: the press still works over the heart */ }
     let n = 0, timer = 0, done = false;
-    const stop = () => { clearTimeout(timer); charge(box, 0); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', stop); };
+    const at = nearest(box, e.clientX, e.clientY);
+    const stop = () => { clearTimeout(timer); charge(box); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', stop); };
     const up = () => { stop(); if (!done) click(); };
     const step = () => {
-      n++; charge(box, n);
+      n++; charge(box, at, at ? at.far * n / 8 : 0);
       if (n < 8) { S.tick(0.2 + n * 0.1); timer = setTimeout(step, (HOLD - WAIT) / 8); }
       else { done = true; stop(); hold(); }
     };
