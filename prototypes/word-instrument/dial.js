@@ -27,6 +27,7 @@
     A.go(O[n]);
   }
 
+  A.turn = step;
   let acc = 0, last = 0, lock = 0;
   dial.addEventListener('wheel', e => {
     e.preventDefault();
@@ -57,6 +58,5 @@
     drag = null;
   });
   dial.addEventListener('pointercancel', () => { drag = null; });
-  dial.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
   show();
 }
