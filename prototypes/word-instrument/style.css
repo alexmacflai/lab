@@ -249,6 +249,8 @@ body.dict main{visibility:hidden}
 #dict.fav .hrt.full.s2{color:color-mix(in srgb,var(--ant) 70%,var(--bg))}
 #dict.fav .hrt.full.hot{color:var(--ant)}
 #dict.fav .ride .hrt.full:not(.hot){color:var(--quat)}
+#dict .from-all .hrt.full.hot{color:var(--mint)}
+#dict .from-fav .hrt.full.hot{color:var(--ant)}
 .hrt.m-size i{--dl:calc((3 - var(--l))*45ms)}
 .hrt.m-size:is(.s1,.s2,.s3) i{--dl:calc((var(--l) - 1)*45ms)}
 .hrt.m-grow i{--dl:calc((3 - var(--l))*70ms)}

@@ -52,7 +52,7 @@ window.Dict = (() => {
     if (i < 0 && v === 'all' && before) i = words.indexOf(before);
     S.detent(v === 'fav' ? 0.7 : 0.4);
     /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
-    /* but the heart of a word that stays where it is, being read, stays as it is */
+    /* the heart of a word that stays where it is, being read, stays too, and changes colour where it stands */
     same = i >= 0 && words[i] === cur ? i : -1;
     how = 'grow'; place(i); how = 'size'; same = -1;
   }
@@ -195,9 +195,15 @@ window.Dict = (() => {
       if (e >= 4 || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
-      if (!h) { h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h); void h.el.offsetWidth; }
+      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
+      if (!h) {
+        h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h);
+        /* it is drawn first in the colour of the list just left, whole, and then takes the new colour */
+        if (j === same) { const was = view === 'fav' ? 'from-all' : 'from-fav'; h.el.classList.add(was); F.size(h.el, n, to < 0.5, 'step', !fav); void h.el.offsetWidth; h.el.classList.remove(was); }
+        else void h.el.offsetWidth;
+      }
       clearTimeout(h.gone); h.gone = 0;
-      F.size(h.el, narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1, to < 0.5, j === same ? 'step' : how, !fav);
+      F.size(h.el, n, to < 0.5, how, !fav);
     }
     hearts.forEach((h, j) => {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
