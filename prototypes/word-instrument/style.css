@@ -305,11 +305,11 @@ body[data-kb=words] .forms::before{display:none}
 body[data-kb=words] #dial::after,body[data-kb=scroll] #dial::after{background:var(--tick)}
 .freel li b.kf{display:inline-block;line-height:38px;margin:3px 0;vertical-align:top}
 /* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
-#rail{position:fixed;display:none;width:2px;left:calc(50% + 362px);background:var(--line);z-index:4}
+#rail{position:fixed;display:none;width:2px;background:var(--line);z-index:4}
 #rail::after{content:'';position:absolute;left:0;width:2px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--mint)}
 body[data-kb=scroll] #rail{display:block}
-@media(max-width:780px){#rail{left:auto;right:8px}}
-/* text scrolling up in Define goes out of sight under the word's line, not behind the tails of its letters */
-main[data-lens=define] #head::after{content:'';position:absolute;left:0;right:0;top:100%;height:28px;background:var(--bg);z-index:-1}
-/* once the text has moved, a line marks the top of its room, as the bar of keys marks the bottom */
-main[data-lens=define].moved #head::after{border-bottom:1px solid var(--edge)}
+/* Define's text has a room of its own, from under the word to the bar of keys. The word's block reaches a little
+   lower there, so text scrolling up leaves under a clean edge and not behind the tails of the letters; once the
+   text has moved, a line marks that edge, as the bar of keys marks the bottom. */
+main[data-lens=define] #head{padding-bottom:28px;margin-bottom:-28px}
+main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--edge)}
