@@ -4,7 +4,7 @@
    Letters travel as copies in a layer above the page. The real word is in its place at once, with its letters
    hidden until the copies land on them, so everything that measures or listens to it goes on working. */
 window.Motion = (() => {
-  const EASE = 'cubic-bezier(.2,.8,.2,1)', TIME = 320, SPIN = 440, STRIP = 285;
+  const EASE = 'cubic-bezier(.2,.8,.2,1)', TIME = 320;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const layer = document.createElement('div'), past = document.createElement('div');
   layer.id = 'flow'; past.id = 'past';
@@ -93,37 +93,38 @@ window.Motion = (() => {
     if (calm.matches) return;
     els.forEach(el => {
       el.getAnimations().filter(a => a.id === 'rise').forEach(a => a.cancel());
-      el.animate([{ opacity: 0 }, { opacity: 1 }], { id: 'rise', duration: 200, delay: 100, easing: 'ease-out', fill: 'backwards' });
+      /* a piece of Dissect is letters, which stay, over a line, which comes in */
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { id: 'rise', duration: 200, delay: 100, easing: 'ease-out', fill: 'backwards', pseudoElement: el.classList.contains('col') ? '::after' : undefined });
     });
   }
 
-  /* The dial of the index and the dial of the lenses are one instrument changing its scale. The needle keeps its place
-     beside the word and rides with it. The marks of one scale run off past it, as a tape spun by hand, and the
-     marks of the other follow behind them, while the window closes to the lenses' height, or opens to the index's.
-     in: from the index into a lens. The two scales are one strip, the index above. */
+  /* The dial of the index and the dial of the lenses share one needle, which keeps its place beside the word and
+     travels with it. Around it the window of one scale closes down to the needle while the window of the other
+     opens out from it, in the time the word takes. Nothing slides: the marks stay where the needle reads them.
+     into: from the index into a lens. */
   function dials(into) {
-    const big = document.querySelector('.ddial'), tape = document.querySelector('.dtape'), small = document.getElementById('dial'), reel = document.getElementById('dreel');
-    const all = [big, tape, small, reel], mine = el => el.getAnimations().filter(a => a.id === 'dial');
+    const big = document.querySelector('.ddial'), small = document.getElementById('dial'), all = [big, small];
+    const mine = el => el.getAnimations().filter(a => a.id === 'dial');
     const mid = all.some(el => mine(el).length), was = all.map(el => { const cs = getComputedStyle(el); return { translate: cs.translate, clipPath: cs.clipPath }; });
     all.forEach(el => mine(el).forEach(a => a.cancel()));
     if (calm.matches) return;
+    /* the lenses' scale is already on its lens when its window opens */
+    const reel = document.getElementById('dreel');
+    if (into) { reel.style.transition = 'none'; void reel.offsetWidth; reel.style.transition = ''; }
     const a = big.getBoundingClientRect(), b = small.getBoundingClientRect();
-    const dx = b.left - a.left, dy = b.top + b.height / 2 - a.top - a.height / 2, shut = `inset(${(a.height - b.height) / 2}px -20px)`, open = 'inset(0px -20px)';
-    /* each part: where it stands in the index, and where it stands in a lens */
+    const dx = b.left - a.left, dy = b.top + b.height / 2 - a.top - a.height / 2, open = 'inset(0px 0px 0px 0px)';
+    /* closed, a window shows the needle and nothing else */
+    const shut = r => `inset(${r.height / 2 - 1}px ${Math.max(0, r.width - 29)}px ${r.height / 2 - 1}px 0px)`;
+    /* each dial: how it stands in the index, and how it stands in a lens */
     const ends = [
-      [{ translate: '0px 0px', clipPath: open }, { translate: `${dx}px ${dy}px`, clipPath: shut }],
-      [{ translate: '0px 0px' }, { translate: `0px ${-STRIP}px` }],
-      [{ translate: `${-dx}px ${-dy}px` }, { translate: '0px 0px' }],
-      [{ translate: `0px ${STRIP}px` }, { translate: '0px 0px' }]
+      [{ translate: '0px 0px', clipPath: open }, { translate: `${dx}px ${dy}px`, clipPath: shut(a) }],
+      [{ translate: `${-dx}px ${-dy}px`, clipPath: shut(b) }, { translate: '0px 0px', clipPath: open }]
     ];
     all.forEach((el, i) => {
-      const [index, lens] = ends[i], start = into ? index : lens, end = into ? lens : index, from = {};
+      const [index, lens] = ends[i], start = into ? index : lens, end = into ? lens : index;
       /* turned back halfway, it goes back from where it is */
-      Object.keys(end).forEach(k => { from[k] = mid ? was[i][k] : start[k]; });
-      el.animate([from, end], { id: 'dial', duration: i % 2 ? SPIN : TIME, easing: EASE, fill: 'both' }).onfinish = e => e.target.cancel();
+      el.animate([mid ? was[i] : start, end], { id: 'dial', duration: TIME, easing: EASE, fill: 'both' }).onfinish = e => e.target.cancel();
     });
-    /* the lenses' dial has a frame, the index's has none: it shows once the window has closed to it */
-    small.animate({ opacity: into ? [0, 0, 1] : [1, 0, 0] }, { id: 'frame', pseudoElement: '::before', duration: TIME, fill: 'both' }).onfinish = e => e.target.cancel();
   }
   addEventListener('resize', land);
   return { read, fly, land, lift, rise, dials, get time() { return calm.matches ? 0 : TIME; } };

@@ -29,10 +29,12 @@
     window.App?.onLens?.(st.lens);
     if (!fade) return apply();
     /* another lens on the same word: its letters travel to where this lens has them */
-    if (drawn.word === L.word && drawn.lens !== st.lens) { const from = lift(); apply(); M.fly(from, $('word')); M.rise($('word'), $('sub'), $('lens')); return; }
+    if (drawn.word === L.word && drawn.lens !== st.lens) { const from = lift(); apply(); M.fly(from, $('word')); M.rise(...notes(), $('sub'), $('lens')); return; }
     $('word').classList.add('out'); $('lens').classList.add('out');
     owed = setTimeout(apply, 140);
   }
+  /* what a lens writes under the word's letters comes in with the lens; the letters themselves never fade */
+  const notes = () => [...$('word').querySelectorAll('.col, .note, sub, .sm')];
   /* take the lens off the page to fade where it stood; gives back where the word's letters were */
   function lift() {
     const from = M.read($('word'));
@@ -99,7 +101,8 @@
     /* a word that starts before the picked piece, as disability does before abil, would leave the page on the
        left: the wheel and its piece step right until the whole word shows */
     if (on) x = Math.max(x, on.querySelector('.a').getBoundingClientRect().width);
-    d.querySelectorAll('.wr').forEach(r => { r.style.left = (x - r.querySelector('.a').getBoundingClientRect().width) + 'px'; });
+    const rows = [...d.querySelectorAll('.wr')], lead = rows.map(r => r.querySelector('.a').getBoundingClientRect().width);
+    rows.forEach((r, i) => { r.style.left = (x - lead[i]) + 'px'; });
     d.querySelector('.fix').style.left = x + 'px';
     const mean = d.querySelector('.fmean');
     if (!on) return;
@@ -152,7 +155,7 @@
     L.open(w); st.role = L.role; st.now = -1; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
     paint();
     S.lock((order.indexOf(lens) - 1) / 4);
-    M.rise($('word'), $('sub'), $('lens'));
+    M.rise(...notes(), $('sub'), $('lens'));
     D.leave($('word'), () => note(false));
   }
   D.onOpen = w => fromDict('define', w);
@@ -178,11 +181,18 @@
     note(true);
     paint();
   }
+  /* where the wheel of words is right now, in rows: a turn made while it is still moving starts from there */
+  function reelAt() {
+    const reel = document.querySelector('#lens .wreel');
+    if (!reel) return null;
+    const cs = getComputedStyle(reel);
+    return -new DOMMatrix(cs.transform).f / (parseFloat(cs.fontSize) * 68 / 48);
+  }
   function setFam(i) {
     const f = X.family(st);
     i = Math.max(0, Math.min(f.list.length - 1, i));
     if (i === f.idx) { S.dull(); return; }
-    st.famFrom = f.idx; st.fam[f.key] = i;
+    st.famFrom = reelAt() ?? f.idx; st.fam[f.key] = i;
     S.detent(1 - i / f.list.length);
     paint();
   }
@@ -213,17 +223,18 @@
   });
 
   /* scrolling anywhere but the lens dial turns the dial of words, one place a push */
-  let acc = 0, last = 0, lock = 0;
+  /* It turns as the index does: the further the scroll, the more places, and it glides on a little after the fingers lift */
+  let acc = 0, last = 0;
   $('main').addEventListener('wheel', e => {
     if (!dialled() || e.target.closest('#dial')) return;
     e.preventDefault();
+    const d = window.Wheel.push(e, true);
     if (document.body.classList.contains('ctl')) return;
     const now = performance.now();
-    if (now < lock) { window.Wheel.push(e); acc = 0; return; }
     if (now - last > 220) acc = 0;
     last = now;
-    acc += window.Wheel.push(e);
-    if (Math.abs(acc) >= 60) { turn(Math.sign(acc)); acc = 0; lock = now + 180; }
+    acc += d;
+    if (Math.abs(acc) >= 50) { turn(Math.sign(acc)); acc = 0; }
   }, { passive: false });
 
   /* and so does a finger dragged up or down under the word, or a mouse dragged on the dial of words */
