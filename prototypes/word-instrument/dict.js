@@ -9,9 +9,19 @@ window.Dict = (() => {
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
   const Y = [0, 104, 171, 226, 268], SIZE = [1, 0.5, 0.375, 0.292, 0.23], ALPHA = [1, 1, 1, 1, 0];
   const INK = [[246, 246, 245], [163, 166, 167], [124, 132, 135], [77, 82, 84], [77, 82, 84]];
-  const SPREAD = 15, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens. MARKS: the question marks, in ems */
+  const SPREAD = 15, DIAL = 145, MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const at = (t, a) => { const i = Math.min(t.length - 2, Math.floor(a)), f = Math.min(1, a - i); return t[i] + (t[i + 1] - t[i]) * f; };
   const hue = a => { const i = Math.min(INK.length - 2, Math.floor(a)), f = Math.min(1, a - i); return INK[i].map((v, k) => Math.round(v + (INK[i + 1][k] - v) * f)); };
+
+  /* A word too long for the room beside the dial is set smaller at the reading position, as it is in the lenses.
+     How much smaller: 1 for a word that fits. Its width is kept per word, in ems of the type. */
+  const pen = document.createElement('canvas').getContext('2d'), ems = new Map();
+  const wide = w => { if (!ems.has(w)) { pen.font = `96px ${getComputedStyle(wrap).fontFamily}`; ems.set(w, pen.measureText(w).width / 96); } return ems.get(w); };
+  let room = 0;
+  const measure = () => { room = (col.clientWidth - DIAL) / parseFloat(getComputedStyle(wrap).fontSize); };
+  const fit = w => Math.min(1, room / wide(w));
+  document.fonts?.ready.then(() => { ems.clear(); if (st.on) draw(); });
 
   /* Kept apart although they share one place on screen: what was typed (raw), the rest of the word on offer (sug),
      the entry selected (sel), where the index stands (pos, moving towards target), and the state of the interaction. */
@@ -140,7 +150,7 @@ window.Dict = (() => {
   /* what is seen in the reading position: the typed letters, the caret, the rest of the word on offer */
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function draw() {
-    window.Keys?.render();
+    window.Keys?.render(); measure();
     const empty = el.classList.contains('empty'), a = input.selectionStart ?? st.raw.length, b = input.selectionEnd ?? a;
     el.classList.toggle('unknown', st.floating); el.classList.toggle('browsing', st.browsing);
     if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Type a word</span>';
@@ -163,6 +173,8 @@ window.Dict = (() => {
       });
       had.slice(chars.length).forEach(s => s.remove());
     } else mirror.innerHTML = `<span class="ty">${esc(st.raw)}</span><i class="caret"></i><span class="sg">${esc(st.sug)}</span><i class="selbox"></i>`;
+    /* letters adrift are followed by their question marks, which need room as well */
+    col.style.setProperty('--fit', empty ? 1 : st.floating ? Math.max(.3, Math.min(1, room / (wide(st.raw) + MARKS))) : fit(st.raw + st.sug));
     const caret = mirror.querySelector('.caret'), ty = mirror.querySelector('.ty');
     const x = n => {
       if (st.floating) { const s = mirror.querySelectorAll('.fl'); return n >= s.length ? (s.length ? s[s.length - 1].offsetLeft + s[s.length - 1].offsetWidth : 0) : s[n].offsetLeft; }
@@ -185,6 +197,8 @@ window.Dict = (() => {
 
   /* the index and its dial, placed for the current position. Only the entries near it exist on the page. */
   const far = (a, g) => { const known = at(Y, a), open = a < 0.5 ? a / 0.5 * (at(Y, 1) + SPREAD) : at(Y, a + 0.5) + SPREAD; return known + (open - known) * g; };
+  /* an entry's size: from its own size at the reading position down to that of its neighbours */
+  const size = (w, e) => { const f = fit(w); return e < 1 ? f + (Math.min(f, SIZE[1]) - f) * e : Math.min(f, at(SIZE, e)); };
   function frame() {
     const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - 4.5), hi = Math.ceil(pos + 4.5), seen = new Set();
     const still = !st.glide;
@@ -197,7 +211,7 @@ window.Dict = (() => {
       /* While the index is browsed, every entry is drawn and travels whole. While a word is typed, the entry in the
          reading position is the input itself and is never drawn twice; one that only passes through fades as it crosses. */
       const here = !still ? 1 : j === st.sel ? 0 : Math.min(1, e * 2);
-      r.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px) scale(${at(SIZE, e)})`;
+      r.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px) scale(${size(words[j], e)})`;
       r.style.color = `rgb(${hue(e)})`; r.style.opacity = at(ALPHA, e) * here;
       r.style.pointerEvents = e < 0.5 ? 'none' : '';
     }
@@ -392,7 +406,7 @@ window.Dict = (() => {
     /* another form of the word has other letters: then the word travels as it is, and gives way on arrival */
     const flown = M.fly(letters, to); M.dials(!coming);
     if (!flown && !coming) to.classList.add('flying');
-    const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = M.time;
+    const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top + rect.height / 2 - me.top - me.height / 2, T = M.time;
     const there = `translate(${dx}px,${dy}px)`;
     /* a kept word takes its heart along; it wears the colour of where it is going */
     const ride = st.sel >= 0 && F.has(words[st.sel]) ? F.heart() : null;

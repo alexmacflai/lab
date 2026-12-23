@@ -14,7 +14,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 #head{--ws:calc(clamp(40px,13.7vw,96px)*var(--k,1));--w0:clamp(40px,13.7vw,96px);position:sticky;top:0;background:var(--bg);padding-top:calc(35.4vh - var(--w0)*.787 - 5px);padding-top:calc(35.4svh - var(--w0)*.787 - 5px);z-index:1}
 #row{display:flex;align-items:flex-end;gap:16px;margin-bottom:5px}
 #wbox{position:relative;flex:1;height:var(--w0);display:flex;align-items:flex-end}
-#word{font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
+/* a word too long for its room is set smaller, by --k, and keeps its baseline */
+#word{flex:none;margin-bottom:calc((var(--w0) - var(--ws))*.213);font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
 #word.out{opacity:0}
 .word .g{display:inline-block;width:.18em}
 .word [data-hp]{transition:color .18s}
@@ -110,7 +111,7 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 
 /* Pronounce */
 #head.ipa{padding-bottom:79px}
-.word:is(.ipa,.ipa *) .g{width:32px}
+.word:is(.ipa,.ipa *) .g{width:calc(32px*var(--k,1))}
 .word .syl-w{display:inline-block;position:relative;transition:color .08s}
 .word .base{display:inline-block;width:0;height:0}
 .word .syl-w.s0{color:var(--ter)}
@@ -195,12 +196,12 @@ body.dict main{visibility:hidden}
 /* on the way between the index and a lens, both are there: the page shows through the index */
 body.trip main{visibility:visible}
 body.trip #dict{background:none}
-.dcol{--w0:clamp(40px,13.7vw,96px);position:absolute;left:50%;top:47.9%;width:min(700px,calc(100% - 48px));transform:translateX(-50%)}
+.dcol{--w0:clamp(40px,13.7vw,96px);--wf:calc(var(--w0)*var(--fit,1));position:absolute;left:50%;top:47.9%;width:min(700px,calc(100% - 48px));transform:translateX(-50%)}
 .dw{position:absolute;left:0;top:calc(var(--w0)*-.5);height:var(--w0);font:var(--w0)/1 var(--serif);white-space:nowrap}
-#dq{position:absolute;left:0;top:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:transparent;caret-color:transparent;cursor:pointer}
+#dq{position:absolute;left:0;top:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;font-size:var(--wf);color:transparent;caret-color:transparent;cursor:pointer}
 #dict.empty #dq{cursor:text}
 #dq::selection{background:transparent}
-.dm{position:relative;display:inline-block;height:100%;pointer-events:none}
+.dm{position:relative;display:inline-block;vertical-align:top;font-size:var(--wf);height:var(--wf);margin-top:calc((var(--w0) - var(--wf))*.5);pointer-events:none}
 .dm .ph{color:var(--ter)}
 .dm .sg{color:var(--ter)}
 .dm .caret{position:absolute;top:10%;width:2px;height:80%;margin-left:-1px;background:var(--mint);animation:dcaret 1.1s steps(1) infinite}
