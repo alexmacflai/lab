@@ -406,7 +406,7 @@ window.Dict = (() => {
     const timer = setTimeout(() => ending?.(), T + 20);
     ending = () => {
       clearTimeout(timer); ending = null;
-      ride?.remove(); el.classList.remove('trav', 'going'); to.classList.remove('flying'); body.remove('trip'); done?.();
+      ride?.remove(); el.classList.remove('trav', 'going'); to.classList.remove('flying'); body.remove('trip'); done?.(); M.rest();
       wrap.style.transition = wrap.style.transform = mirror.style.visibility = '';
     };
   }

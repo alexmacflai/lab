@@ -123,9 +123,14 @@ window.Motion = (() => {
     all.forEach((el, i) => {
       const [index, lens] = ends[i], start = into ? index : lens, end = into ? lens : index;
       /* turned back halfway, it goes back from where it is */
-      el.animate([mid ? was[i] : start, end], { id: 'dial', duration: TIME, easing: EASE, fill: 'both' }).onfinish = e => e.target.cancel();
+      el.animate([mid ? was[i] : start, end], { id: 'dial', duration: TIME, easing: EASE, fill: 'both' });
     });
   }
+  /* The dials hold where they arrived until the trip is over and only one of them is on the page: let go any
+     sooner, the one being left would show whole for an instant. */
+  function rest() {
+    [document.querySelector('.ddial'), document.getElementById('dial')].forEach(el => el.getAnimations().filter(a => a.id === 'dial').forEach(a => a.cancel()));
+  }
   addEventListener('resize', land);
-  return { read, fly, land, lift, rise, dials, get time() { return calm.matches ? 0 : TIME; } };
+  return { read, fly, land, lift, rise, dials, rest, get time() { return calm.matches ? 0 : TIME; } };
 })();
