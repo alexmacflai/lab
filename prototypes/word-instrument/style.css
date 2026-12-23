@@ -16,15 +16,16 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 #wbox{position:relative;flex:1;height:var(--w0);display:flex;align-items:flex-end}
 #word{font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
 #word.out{opacity:0}
-#word .g{display:inline-block;width:.18em}
-#word [data-hp]{transition:color .18s}
-#word [data-hp].lit{color:var(--c)}
+.word .g{display:inline-block;width:.18em}
+.word [data-hp]{transition:color .18s}
+.word [data-hp].lit{color:var(--c)}
 #word.stemlit .st{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
-#word.stemlit .en,#word .end{color:var(--lime)}
+#word.stemlit .en,.word .end{color:var(--lime)}
 /* the readout belongs to the word: it wraps before the room kept for the lens dial */
-#sub{margin-top:6px;margin-right:145px;font:20px/30px var(--sans);transition:opacity .18s}
+#sub{margin-top:6px;margin-right:145px}
+.sub{font:20px/30px var(--sans)}
 #sub:empty{display:none}
-#sub span{font:18px/30px var(--mono);color:var(--mint);margin-right:16px}
+.sub span{font:18px/30px var(--mono);color:var(--mint);margin-right:16px}
 #lens{padding-top:32px;transition:opacity .18s}
 #lens.out{opacity:0}
 
@@ -84,17 +85,17 @@ main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
 
 /* Dissect: the pieces stand apart, each underlined over its kind and meaning */
 /* a column is as wide as its piece, or as its kind's name when that is wider; the meaning wraps inside it */
-#word .col{display:inline-block;position:relative;margin-right:24px;vertical-align:baseline;min-width:60px}
-#word .col:last-child{margin-right:0}
-#word .col::after{content:'';position:absolute;left:0;right:0;top:calc(100% + 14px);height:1px;background:var(--line);transition:background .18s}
-#word .col .pc{transition:color .18s}
-#word .col.on .pc{color:var(--c)}
-#word .col.on::after{height:2px;background:var(--c)}
-#word .note{position:absolute;left:0;right:0;top:calc(100% + 31px);font:14px/21px var(--sans);color:var(--ter);white-space:normal;overflow-wrap:break-word;hyphens:auto}
-#word .note b{display:block;font:400 16px/20px var(--mono);margin-bottom:4px}
-#word .col.on .note{color:var(--ink)}
-#word .col.on .note b{color:var(--c)}
-@media(hover:hover){#word .col:not(.on):hover .note b{color:var(--c)}}
+.word .col{display:inline-block;position:relative;margin-right:24px;vertical-align:baseline;min-width:60px}
+.word .col:last-child{margin-right:0}
+.word .col::after{content:'';position:absolute;left:0;right:0;top:calc(100% + 14px);height:1px;background:var(--line);transition:background .18s}
+.word .col .pc{transition:color .18s}
+.word .col.on .pc{color:var(--c)}
+.word .col.on::after{height:2px;background:var(--c)}
+.word .note{position:absolute;left:0;right:0;top:calc(100% + 31px);font:14px/21px var(--sans);color:var(--ter);white-space:normal;overflow-wrap:break-word;hyphens:auto}
+.word .note b{display:block;font:400 16px/20px var(--mono);margin-bottom:4px}
+.word .col.on .note{color:var(--ink)}
+.word .col.on .note b{color:var(--c)}
+@media(hover:hover){.word .col:not(.on):hover .note b{color:var(--c)}}
 main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 .wdial{position:relative;height:365px;margin-top:114px;font:48px/46px var(--serif);cursor:ns-resize;-webkit-user-select:none;user-select:none}
 .wreel{position:absolute;left:0;right:0;top:136px;transition:transform .24s var(--ease)}
@@ -109,21 +110,21 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 
 /* Pronounce */
 #head.ipa{padding-bottom:79px}
-#head.ipa #word .g{width:32px}
-#word .syl-w{display:inline-block;position:relative;transition:color .08s}
-#word .base{display:inline-block;width:0;height:0}
-#word .syl-w.s0{color:var(--ter)}
-#word .syl-w.s1{color:var(--stress)}
-#word .syl-w.now{color:var(--ink)}
-#word .syl-w.now.spk{color:var(--mint)}
-#word .syl-w.rest{color:#767777}
-#word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
-#word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
-#word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
-#word .stt{display:none;position:absolute;left:-4px;top:38px;align-items:center;gap:4px;padding:0 8px;background:var(--mint);color:var(--bg);white-space:nowrap}
-#word .sm.open .stt,#word .sm:focus-visible .stt{display:flex}
-#word .stt svg{width:16px;height:16px;flex:none;stroke-width:1.5}
-@media(hover:hover){#word .sm:hover .stt{display:flex}}
+.word:is(.ipa,.ipa *) .g{width:32px}
+.word .syl-w{display:inline-block;position:relative;transition:color .08s}
+.word .base{display:inline-block;width:0;height:0}
+.word .syl-w.s0{color:var(--ter)}
+.word .syl-w.s1{color:var(--stress)}
+.word .syl-w.now{color:var(--ink)}
+.word .syl-w.now.spk{color:var(--mint)}
+.word .syl-w.rest{color:#767777}
+.word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:20px/24px var(--sans);white-space:nowrap}
+.word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:500 15px/29px var(--sans);cursor:default}
+.word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
+.word .stt{display:none;position:absolute;left:-4px;top:38px;align-items:center;gap:4px;padding:0 8px;background:var(--mint);color:var(--bg);white-space:nowrap}
+.word .sm.open .stt,.word .sm:focus-visible .stt{display:flex}
+.word .stt svg{width:16px;height:16px;flex:none;stroke-width:1.5}
+@media(hover:hover){.word .sm:hover .stt{display:flex}}
 main[data-lens=pronounce] #lens{padding-top:0}
 .say{position:relative;height:216px}
 .say .pl{position:absolute;left:0;top:98px;width:87px;height:47px;padding:0;border-color:#404547;border-radius:2px}
@@ -184,13 +185,16 @@ body.ctl #veil{display:block}
 #radial button.cur{color:var(--mint)}
 #radial button.cur b{display:inline-block;color:var(--bg);background:var(--mint)}
 
-@media(prefers-reduced-motion:reduce){#word,#lens,#sub,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
+@media(prefers-reduced-motion:reduce){#word,#lens,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
 
 
 /* Dictionary: the index above the lenses. One reading position, halfway down, shared by the input and the selected entry. */
 #dict{position:fixed;inset:0;display:none;z-index:4;background:var(--bg)}
 #dict.on{display:block}
 body.dict main{visibility:hidden}
+/* on the way between the index and a lens, both are there: the page shows through the index */
+body.trip main{visibility:visible}
+body.trip #dict{background:none}
 .dcol{--w0:clamp(40px,13.7vw,96px);position:absolute;left:50%;top:47.9%;width:min(700px,calc(100% - 48px));transform:translateX(-50%)}
 .dw{position:absolute;left:0;top:calc(var(--w0)*-.5);height:var(--w0);font:var(--w0)/1 var(--serif);white-space:nowrap}
 #dq{position:absolute;left:0;top:0;height:100%;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:transparent;caret-color:transparent;cursor:pointer}
@@ -214,8 +218,9 @@ body.dict main{visibility:hidden}
 .dm .q1{font-size:.42em;opacity:.7;margin-left:.02em}
 .dm .q2{font-size:.3em;opacity:.45;margin-left:.06em;vertical-align:.9em}
 #dict.unknown .caret{margin-left:.06em}
-.drows,.dtape,.dhint{transition:opacity .2s}
-#dict.empty .drows,#dict.empty .ddial,#dict.going .drows,#dict.going .ddial,#dict.going .dhint{opacity:0;pointer-events:none}
+.drows,.dhint{transition:opacity .2s}
+#dict.going .drows{transition-duration:.12s}
+#dict.empty .drows,#dict.empty .ddial,#dict.going .drows,#dict.going .dhint{opacity:0;pointer-events:none}
 .dr{position:absolute;left:0;top:calc(var(--w0)*-.5);height:var(--w0);font:var(--w0)/1 var(--serif);white-space:nowrap;transform-origin:0 50%;cursor:pointer}
 /* the dial: a tall graduated tape beside the index, read at a fixed mint mark */
 .ddial{position:absolute;left:calc(100% - 115px);top:-250px;width:44px;height:500px;cursor:ns-resize;touch-action:none;transition:opacity .2s}
@@ -313,3 +318,12 @@ body[data-kb=scroll] #rail{display:block}
    text has moved, a line marks that edge, as the bar of keys marks the bottom. */
 main[data-lens=define] #head{padding-bottom:28px;margin-bottom:-28px}
 main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--edge)}
+
+/* Motion between the levels (motion.js): copies of the letters on their way, and the lens being left */
+#flow,#past{position:fixed;inset:0;pointer-events:none;z-index:4}
+#past{z-index:3}
+#flow span{position:absolute;left:0;top:0;font-family:var(--serif);line-height:1;white-space:pre}
+#past>*{position:absolute}
+#past .word{line-height:1;font-family:var(--serif);white-space:nowrap}
+.flying{-webkit-text-fill-color:transparent}
+.flying :is(.note,sub,.sm){-webkit-text-fill-color:currentColor}

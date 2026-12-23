@@ -1,16 +1,21 @@
 {
-  const L = window.LEX, S = window.Sound, X = window.Lenses, F = window.Fav, $ = id => document.getElementById(id);
+  const L = window.LEX, S = window.Sound, X = window.Lenses, F = window.Fav, M = window.Motion, $ = id => document.getElementById(id);
   /* the levels, from the whole dictionary down to the sounds of one word */
   const order = ['dictionary', 'compare', 'define', 'transform', 'dissect', 'pronounce'], D = window.Dict;
   const st = { lens: 'define', role: L.role, piece: '', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
 
+  /* what the page shows now, and a change of word that is still waiting for the old one to fade */
+  const drawn = { word: '', lens: '' };
+  let owed = 0;
   function paint(fade) {
+    clearTimeout(owed);
     if (st.lens === 'dictionary') return;
     /* the piece being examined: the one already picked if this word has it, or else its root */
     if (!L.morphemes.some(x => x.id === st.piece)) st.piece = (L.morphemes.find(x => x.kind === 'root') || L.morphemes[0]).id;
     const v = X[st.lens](st);
     st.roleFrom = st.famFrom = undefined;
     const apply = () => {
+      drawn.word = L.word; drawn.lens = st.lens;
       $('word').innerHTML = v.word; $('sub').innerHTML = v.sub;
       $('head').classList.toggle('ipa', st.lens === 'pronounce'); $('head').classList.toggle('tf', st.lens === 'transform');
       $('main').dataset.lens = st.lens;
@@ -23,8 +28,16 @@
     };
     window.App?.onLens?.(st.lens);
     if (!fade) return apply();
+    /* another lens on the same word: its letters travel to where this lens has them */
+    if (drawn.word === L.word && drawn.lens !== st.lens) { const from = lift(); apply(); M.fly(from, $('word')); M.rise($('word'), $('sub'), $('lens')); return; }
     $('word').classList.add('out'); $('lens').classList.add('out');
-    setTimeout(apply, 140);
+    owed = setTimeout(apply, 140);
+  }
+  /* take the lens off the page to fade where it stood; gives back where the word's letters were */
+  function lift() {
+    const from = M.read($('word'));
+    M.lift($('word'), $('sub'), $('lens'), drawn.lens === 'pronounce');
+    return from;
   }
   /* The heart of a favourite word stands to the left of the word, outside its column. It is not inside the
      scrolling page, which would cut it off, so it is placed by hand at the middle of the word's line. */
@@ -101,7 +114,7 @@
     hush(); window.Scrub?.end();
     if (st.lens === 'dictionary') { fromDict(lens); return; }
     /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
-    if (lens === 'dictionary') { const from = $('word').getBoundingClientRect(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, from); window.App?.onLens?.(lens); return; }
+    if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
     st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     S.lock((order.indexOf(lens) - 1) / 4);
     $('main').scrollTo({ top: 0 });
@@ -139,7 +152,8 @@
     L.open(w); st.role = L.role; st.now = -1; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
     paint();
     S.lock((order.indexOf(lens) - 1) / 4);
-    D.leave($('word').getBoundingClientRect(), () => note(false));
+    M.rise($('word'), $('sub'), $('lens'));
+    D.leave($('word'), () => note(false));
   }
   D.onOpen = w => fromDict('define', w);
   /* a control is about to be used on the word selected in the dictionary: it becomes the current word first */

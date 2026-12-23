@@ -371,36 +371,52 @@ window.Dict = (() => {
   addEventListener('resize', () => { if (st.on) draw(); });
 
   /* Show the dictionary. With a word, it stands at that word, selected; without one, it waits for typing.
-     from: where the word stood on the page, so that it can travel from there to the reading position. */
+     from: where the word and its letters stood on the page, so that it can travel from there to the reading position. */
   function enter(word, from) {
+    ending?.();
     /* the favourites stay showing for a word that is one of them; any other word is found in the whole index */
     if (view === 'fav' && !(word && F.has(word))) view = 'all';
     reload();
     const i = word ? words.indexOf(word) : -1;
     st.on = true; el.classList.add('on'); document.body.classList.add('dict');
     place(i);
-    if (from && i >= 0) travel(from, true);
+    if (from && i >= 0) travel(from.rect, from.letters, mirror);
   }
-  /* the selected word moves between the reading position and its place as the main word, while the index recedes */
-  function travel(rect, coming, done) {
-    const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = calm.matches ? 0 : 320;
+  /* The selected word moves between the reading position and its place as the main word, while the index recedes and
+     the dials change places. Its letters go one by one to where the lens has them. A trip that starts before the last has ended ends it at once. */
+  let ending = null;
+  function travel(rect, letters, to, done) {
+    ending?.();
+    const M = window.Motion, coming = to === mirror, body = document.body.classList;
+    body.add('trip');
+    /* another form of the word has other letters: then the word travels as it is, and gives way on arrival */
+    const flown = M.fly(letters, to); M.dials(!coming);
+    if (!flown && !coming) to.classList.add('flying');
+    const me = mirror.getBoundingClientRect(), dx = rect.left - me.left, dy = rect.top - me.top, T = M.time;
     const there = `translate(${dx}px,${dy}px)`;
     /* a kept word takes its heart along; it wears the colour of where it is going */
     const ride = st.sel >= 0 && F.has(words[st.sel]) ? F.heart() : null;
     if (ride) { ride.classList.add('ride'); wrap.append(ride); F.size(ride, narrow.matches ? 1 : 3, coming); el.classList.add('trav'); }
     wrap.style.transition = 'none'; wrap.style.transform = coming ? there : '';
+    if (flown && !coming) mirror.style.visibility = 'hidden';
     el.classList.toggle('going', true);
     void wrap.offsetWidth;
     wrap.style.transition = `transform ${T}ms cubic-bezier(.2,.8,.2,1)`; wrap.style.transform = coming ? '' : there;
-    if (coming) el.classList.remove('going');
-    setTimeout(() => { ride?.remove(); el.classList.remove('trav'); done?.(); wrap.style.transition = ''; if (!coming) wrap.style.transform = ''; el.classList.remove('going'); }, T + 20);
+    if (coming) { el.classList.remove('going'); M.rise(rowsEl, hint); }
+    const timer = setTimeout(() => ending?.(), T + 20);
+    ending = () => {
+      clearTimeout(timer); ending = null;
+      ride?.remove(); el.classList.remove('trav', 'going'); to.classList.remove('flying'); body.remove('trip'); done?.();
+      wrap.style.transition = wrap.style.transform = mirror.style.visibility = '';
+    };
   }
-  function leave(rect, done) {
+  function leave(to, done) {
     const end = () => { st.on = false; el.classList.remove('on'); document.body.classList.remove('dict'); input.blur(); done?.(); };
-    if (!rect) return end();
+    if (!to) return end();
+    const letters = window.Motion.read(mirror);
     /* the whole word, in white, is what travels */
     Object.assign(st, { raw: words[st.sel] ?? st.raw, sug: '', browsing: true }); draw();
-    travel(rect, false, end);
+    travel(to.getBoundingClientRect(), letters, to, end);
   }
   /* empty the input: back to the bare line that waits for a word */
   function clear() {
