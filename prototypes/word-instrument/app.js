@@ -67,17 +67,22 @@
       if (!fav) D.show('fav');
     });
   });
+  /* the smallest a long word is set, in px */
+  const LEAST = 20;
   /* after a paint: fit a long word beside the dial, line things up, and let the dials roll to their place */
   function settle() {
     const word = $('word'), head = $('head');
     head.style.setProperty('--k', 1);
-    const room = $('wbox').clientWidth;
-    /* the gaps between Dissect's pieces do not shrink with the type, so one step may not be enough.
-       The type stops shrinking where the word would get hard to read */
-    for (let i = 0, k = 1; i < 4 && k > .6 && word.scrollWidth > room; i++) { k = Math.max(.6, k * room / word.scrollWidth); head.style.setProperty('--k', k.toFixed(3)); }
+    const room = $('wbox').clientWidth, wide = () => word.getBoundingClientRect().width;
+    const set = k => { head.style.setProperty('--k', k); return wide(); }, low = LEAST / parseFloat(getComputedStyle(word).fontSize);
+    /* Dissect's columns do not shrink with the type, so one step may not be enough */
+    let k = 1, w = wide();
+    for (let i = 0; i < 12 && w > room && k > low; i++) { k = Math.max(low, Math.floor(k * room / w * 1000) / 1000); w = set(k); }
+    /* where there are more columns than the room can hold, as on a phone, small type would gain nothing */
+    if (w > room && st.lens === 'dissect') set(Math.max(low, .6));
     alignIpa(); alignDial();
-    const wb = $('wbox').getBoundingClientRect(), bd = document.body.getBoundingClientRect();
-    heart.style.top = (wb.bottom - bd.top - parseFloat(getComputedStyle(word).fontSize) / 2) + 'px';
+    const wr = word.getBoundingClientRect(), bd = document.body.getBoundingClientRect();
+    heart.style.top = (wr.top + wr.height / 2 - bd.top) + 'px';
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
   }
   /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */

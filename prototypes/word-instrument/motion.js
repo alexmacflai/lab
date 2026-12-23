@@ -81,7 +81,7 @@ window.Motion = (() => {
     const pad = parseFloat(getComputedStyle(lens).paddingTop);
     /* text scrolled up behind the word stays behind it */
     const under = Math.max(0, head - lr.top - pad);
-    keep(word, 'word flying' + (ipa ? ' ipa' : ''), wr.left, wr.top, wr.width + 1, 'font-size:' + getComputedStyle(word).fontSize);
+    keep(word, 'word flying' + (ipa ? ' ipa' : ''), wr.left, wr.top, wr.width + 1, `font-size:${getComputedStyle(word).fontSize};--k:${getComputedStyle(word).getPropertyValue('--k')}`);
     keep(sub, 'sub', sr.left, sr.top, sr.width, '');
     const body = keep(lens, 'gone', lr.left, lr.top + pad, lr.width, '');
     if (body && under) body.style.clipPath = `inset(${under}px -60px -100vh -60px)`;
