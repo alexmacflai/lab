@@ -71,6 +71,8 @@ window.Lenses = (() => {
     return {
       word, sub: '',
       body: `<div class="wdial" style="--c:${hue[m.kind]}"><div class="wreel" data-to="${-f.idx * ROW}" style="transform:translateY(${-from * ROW}em)">` + f.list.map(([w], i) => {
+        /* only the rows that can be seen are drawn: where the wheel stands, and where it is coming from */
+        if (Math.abs(i - f.idx) > 3 && Math.abs(i - from) > 4) return '';
         const a = f.at(w), d = Math.abs(i - f.idx);
         return `<div class="wr${d === 0 ? ' on' : d < 3 ? ' d' + d : ''}${i > f.idx ? ' after' : ''}" data-fam="${i}" data-w="${w}" style="top:${i * ROW}em"><span class="a">${w.slice(0, a)}</span><span class="k">${f.txt}</span><span class="z">${w.slice(a + f.txt.length)}</span></div>`;
       }).join('') + `</div><span class="fix">${f.txt}</span><p class="fmean">${f.list[f.idx][1]}</p></div>`
