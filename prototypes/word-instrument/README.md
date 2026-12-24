@@ -20,6 +20,8 @@ Every lens reads open data. The dictionary holds 22,456 words: the 3,563 of Prin
 
 The page loads the list of words first, `lexicon-index.js`, so that Find works at once. What the lenses show of a word is in `data/`, in alphabetical sections of 200 words. The page loads the section a word is in when the word is selected or opened, along with the sections before and after it.
 
+How to build its interface, from type and colour to controls, states and copy, is in [design-guide.md](design-guide.md).
+
 ## How to use
 
 - The page opens on the dictionary: one line, waiting for a word. Type, and the index moves to the nearest entry. What you typed stays white, the rest of the word on offer is grey, and the entries before and after it show above and below. Nothing is filtered: the up and down arrows, the wheel, the tall dial or a click on a neighbour move through the whole index, and the word you land on becomes the text. Enter, or a click on the word, opens it in Define. A word with no entry takes its alphabetical place with its letters adrift, and cannot be opened. Tab takes the rest of a word on offer. A word that stands selected takes the same drag and right-click as the main word of a lens.

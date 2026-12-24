@@ -1,5 +1,5 @@
-/* Tokens. Colour and type are Alex's specifications of 24 December 2026, tickets #93 and #92: every colour and every
-   text style in this file is one of these. Spacing keeps to 4 8 12 16 24 32 40 56. */
+/* Tokens. Every colour and every text style in this file is one of these. What each is for, and the rest of the
+   direction, is in design-guide.md. Spacing keeps to 4 8 12 16 24 32 40 56. */
 :root{color-scheme:dark;
   --background-canvas:#0D0F10;
   --foreground-primary:#F6F6F5;--foreground-secondary:#A3A6A7;--foreground-hint:#7C8487;--foreground-disabled:#565B5D;
