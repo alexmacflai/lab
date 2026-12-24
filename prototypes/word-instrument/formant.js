@@ -97,10 +97,23 @@ window.Formant = (() => {
      A last vowel written with an r, as in designer, centre or cornered, takes the sound of nurse instead. */
   const WITH_R = /[aeiouy]r(e|es|s|ed|ly)?$|[^aeiouy]res?$/;
   function endings(marks, text) {
+    /* the two vowels at the end of drier and copier, but not the one of fire and beer */
+    const er = m => m.id === 'ə' || m.id === 'iə' || (/aɪə$/.test(m.id) && /[iy]ers?$/i.test(text));
     if (!WITH_R.test(text.toLowerCase())) return marks;
     const vowel = m => T[parts(m.id)[0]][0] === 'v', ly = /ly$/i.test(text) ? marks.length - 1 : marks.length;
     const last = marks.findLastIndex((m, i) => i < ly && vowel(m));
-    return marks.map((m, i) => i === last && m.id === 'ə' ? { ...m, id: 'ɚ' } : m);
+    return marks.map((m, i) => i === last && er(m) ? { ...m, id: m.id.replace('ə', 'ɚ') } : m);
+  }
+  /* The reading gives the two vowels of dialect or audience as one sound, and so do fire and fear. They are told apart
+     here, each with its share of the time, so the first is not all that is heard. Where they are two syllables, as in
+     dialect, the stress is on the first alone. */
+  function apart(marks, end, text) {
+    return marks.flatMap((m, i) => {
+      const x = m.id.match(/^([ˈˌ]?)(aɪ|i)([əɚ])$/);
+      if (!x) return [m];
+      const stop = i + 1 < marks.length ? marks[i + 1].t : end, two = x[2] === 'aɪ' && /[iy][aeou]/i.test(text);
+      return [{ ...m, id: x[1] + x[2] }, { ...m, id: (two ? '' : x[1]) + x[3], t: m.t + (stop - m.t) * (x[2] === 'aɪ' ? 0.6 : 0.5) }];
+    });
   }
   /* The reading reports the end of a nasal late: its mouth opens into the vowel well before the time it gives. Left
      so, the swell of the vowel is laid over the hum, and designer ends in "luh". The opening is where the sound above
@@ -160,5 +173,5 @@ window.Formant = (() => {
   }
   /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
   const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
-  return { frames, parts, endings, settle, match, level, borrow, borrowed };
+  return { frames, parts, endings, apart, settle, match, level, borrow, borrowed };
 })();

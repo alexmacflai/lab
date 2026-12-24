@@ -33,7 +33,7 @@ window.Voice = (() => {
       return false;
     });
     if (!marks.length || !end) return null;
-    marks = window.Formant.settle(window.Formant.endings(marks, text), heard, engine.get_samplerate());
+    marks = window.Formant.apart(window.Formant.settle(window.Formant.endings(marks, text), heard, engine.get_samplerate()), end, text);
     /* Klatt's synthesiser makes the sound, with its plain pulse as the source */
     const wave = window.Formant.match(klatt.generateSound({ sampleRate: HZ, glottalSourceType: 0 }, window.Formant.frames(marks, end)), HZ, heard, engine.get_samplerate());
     /* a few sounds are taken from eSpeak's own reading, where the synthesiser's version is misheard */

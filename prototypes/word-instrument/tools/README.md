@@ -18,12 +18,14 @@ node build-lexicon.js --report
 | WordNet 3.1 | Word class, senses, examples, synonyms, antonyms, related forms | The `wordnet-db` package, read by `wordnet.js` |
 | Wiktionary | Entries WordNet lacks, extra antonyms, the pieces of a word, the senses of prefixes and suffixes | `sources/wiktionary.json`, made by `wiktionary.js` from Kaikki.org's file for each word; `sources/affixes.json`, made by `affixes.js` |
 | Datamuse | The words most often found beside a word | `sources/datamuse.json`: `rel_jjb` for a noun, `rel_jja` for an adjective |
-| TeX hyphenation patterns | Where the spelling breaks into syllables | The `hyphen` package, US English |
+| TeX hyphenation patterns | Where the spelling breaks into syllables, where they agree with the sounds | The `hyphen` package, US English |
 | eSpeak NG | The sounds of a word and their stress | `sources/espeak.json`, from `synthesize_ipa` in `../vendor/espeak-ng`, voice `en-gb` |
 
 `sources/hand-written.js` is the collection as it was written by hand before this build. Nothing reads it. It is kept to compare against and to fill gaps from.
 
 `sources/define-review.js` holds example sentences written by hand, for 347 words whose sources have none. The build uses one only while WordNet and Wiktionary give that word no example. For a few words it also replaces a broken example, names the word class to show, as *zany* is shown as an adjective, and names the meaning that comes first, as *neophyte* is a beginner before it is a plant.
+
+`align.js` lines the letters of a word up with its sounds. A break from the hyphenation patterns or Wiktionary is used only where each part holds the letters of its own vowel; otherwise the spelling breaks where the sounds do. eSpeak gives the two vowels of *dialect* or *audience* as one sound, and the build makes them two syllables.
 
 `sources/pronounce-review.js` holds syllable breaks set by hand, and a spelling for the voice to read where English rules get a borrowed word wrong: *umwelt* is read as *oomvelt*. About 9,900 words still have no example.
 

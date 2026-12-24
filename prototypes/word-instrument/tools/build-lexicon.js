@@ -21,7 +21,7 @@ const firstDef = (w, pos) => { const all = WN.lookup(w), s = all.find(x => x.pos
 
 /* ---- Define: the word class WordNet uses most, its senses, one example ---- */
 /* an example written by hand stands in where no source has one */
-const DEFINE = require('./sources/define-review.js'), PRON = require('./sources/pronounce-review.js');
+const DEFINE = require('./sources/define-review.js'), PRON = require('./sources/pronounce-review.js'), align = require('./align.js');
 const own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
 /* what sort of thing a noun names, from the WordNet file its first meaning is kept in: the ring of forms uses it
    to tell a word's nouns apart, as analyst, a person, from analysis, an act. Sorts too broad to help are left out */
@@ -392,37 +392,61 @@ function glosses(word, key, depth = 0, out = {}) {
 /* ---- Pronounce: eSpeak's sounds gathered into syllables, and the spelling broken to match ---- */
 const VOWEL = /[aeiouɑɒæɔəɛɜɪʊʌɐᵻ]/, ONSET = new Set(['pl', 'pr', 'bl', 'br', 'tr', 'dr', 'kl', 'kr', 'gl', 'gr', 'fl', 'fr', 'θr', 'ʃr', 'sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'tw', 'dw', 'kw', 'gw', 'spr', 'str', 'skr', 'spl', 'skw', 'pj', 'bj', 'tj', 'dj', 'kj', 'fj', 'vj', 'mj', 'nj', 'hj', 'lj', 'sj']);
 function sounds(word, said = SAID[word]) {
-  const raw = (said || '').trim().split('_').filter(Boolean).map(p => p.replace(/ɹ/g, 'r').replace(/ɡ/g, 'g').replace(/ᵻ/g, 'ɪ').replace(/^([ˈˌ]?)a$/, '$1æ').replace(/ɐ/g, 'ə'));
-  const ph = raw.map(p => ({ p: p.replace(/[ˈˌ]/g, ''), mark: (p.match(/[ˈˌ]/) || [''])[0] })), nuclei = ph.map((x, i) => (VOWEL.test(x.p) ? i : -1)).filter(i => i >= 0);
+  let ph = (said || '').trim().split('_').filter(Boolean).map(p => p.replace(/ɹ/g, 'r').replace(/ɡ/g, 'g').replace(/ᵻ/g, 'ɪ').replace(/^([ˈˌ]?)a$/, '$1æ').replace(/ɐ/g, 'ə'))
+    .map(p => ({ p: p.replace(/[ˈˌ]/g, ''), mark: (p.match(/[ˈˌ]/) || [''])[0] }));
+  /* eSpeak gives the two vowels of dialect or audience as one sound. Written as two they are two syllables, unlike the
+     one of fire and fear, or of million, where the i is only a glide */
+  const at = align(word, ph.map(x => x.p));
+  ph = ph.flatMap((x, i) => {
+    const near = word.slice(Math.max(0, at[i][0] - 1), at[i][1] + 2).toLowerCase(), two = x.p === 'aɪə' ? /[iy][aeou]/i.test(word) : x.p === 'iə' && !x.mark && /[iey][aeou]/.test(word.slice(at[i][0], at[i][1] + 1).toLowerCase()) && !/[ln]i(on|a|ou?r)|viou?r|eal/.test(near + word.slice(at[i][1] + 2, at[i][1] + 3));
+    return two ? [{ p: x.p.slice(0, -1), mark: x.mark }, { p: 'ə', mark: '' }] : [x];
+  });
+  const nuclei = ph.map((x, i) => (VOWEL.test(x.p) ? i : -1)).filter(i => i >= 0);
   if (!nuclei.length) throw new Error('No vowel in ' + word + ': ' + said);
   /* as many consonants as can begin a syllable go to the next one */
   const starts = [0];
   for (let k = 1; k < nuclei.length; k++) {
     const between = ph.slice(nuclei[k - 1] + 1, nuclei[k]).map(x => x.p); let take = Math.min(between.length, 3);
+    if (between[between.length - 1] === 'ŋ') take = 0;
     while (take > 1 && !ONSET.has(between.slice(between.length - take).join(''))) take--;
     starts.push(nuclei[k] - take);
   }
-  return starts.map((s, k) => { const part = ph.slice(s, starts[k + 1] ?? ph.length); return (part.find(x => x.mark) || { mark: '' }).mark + part.map(x => x.p).join(''); });
+  return {
+    said: starts.map((s, k) => { const part = ph.slice(s, starts[k + 1] ?? ph.length); return (part.find(x => x.mark) || { mark: '' }).mark + part.map(x => x.p).join(''); }),
+    syl: breaks(word, starts, nuclei, align(word, ph.map(x => x.p)))
+  };
 }
-function breaks(word, n) {
-  const tries = [(own(PRON.syl, word) || '').split('|'), hyphen.hyphenateSync(word, { hyphenChar: '|' }).split('|'), (WK[word] || {}).syl];
-  for (const t of tries) if (t && t.length === n && t.join('') === word) return t;
-  /* neither source agrees with the sounds: break before the last consonant ahead of each vowel group */
-  const groups = [...word.matchAll(/[aeiouy]+/g)].map(g => g.index), cuts = [];
-  for (let k = 1; k < groups.length && cuts.length < n - 1; k++) cuts.push(Math.max(groups[k] - 1, groups[k - 1] + 1));
-  /* fewer vowel groups than syllables, as in rhythm: the closing consonants stand alone */
-  while (cuts.length < n - 1) { const last = groups[groups.length - 1] ?? 0, end = last + word.slice(last).match(/^[aeiouy]*/)[0].length; cuts.push(Math.min(word.length - 1, Math.max(end, (cuts[cuts.length - 1] ?? 0) + 1))); }
-  const out = []; let a = 0; for (const c of [...cuts.sort((x, y) => x - y), word.length]) { out.push(word.slice(a, c)); a = c; }
-  return out;
+/* The spelling, broken where the sounds break. The sources know the customary places, as in be|come and hap|py, but
+   can agree on the number of syllables and not on which: a break is used only where each part holds the letters of
+   its own vowel. */
+const ENDING = /(less|ness|ment|let|ling|ship|ful|ly|like|hood|some|ward)(ness|ly|s)?$/;
+function breaks(word, starts, nuclei, at) {
+  const n = starts.length, by = own(PRON.syl, word);
+  if (by) return by.split('|');
+  const fits = t => { let a = 0; return t.every((part, k) => { const [x, y] = at[nuclei[k]], from = a; a += part.length; return /[aeiouy]/i.test(part) ? x === y || (x < a && y > from) : x === y; }); };
+  for (const t of [hyphen.hyphenateSync(word, { hyphenChar: '|' }).split('|'), (WK[word] || {}).syl]) if (t && t.length === n && t.join('') === word && fits(t)) return t;
+  /* neither does: break before the letters of the first sound of each syllable, and between two that are the same.
+     An s stays with the vowel before it, as in his|to|ry, but for a prefix, as in re|start, and an ending stays whole. */
+  const cuts = starts.slice(1).map((s, k) => {
+    const [a, b] = at[s], prev = at[s - 1], onset = s < nuclei[k + 1], before = word.slice(0, a);
+    const end = word.slice(a).search(ENDING), whole = end > 0 && a + end < at[nuclei[k + 1]][0] ? a + end : -1;
+    if (prev[0] === a && prev[1] === b && b > a) return b;
+    if (whole > 0) return whole;
+    if (!onset && /ll$/.test(before)) return a - 1;
+    if (onset && b - a > 1 && word[a] === word[a + 1]) return a + 1;
+    return onset && word[a] === 's' && b === a + 1 && s + 1 < nuclei[k + 1] && /[aeiouy]$/.test(before) && !/^(un)?(re|de|pre|pro)$/.test(before) ? b : a;
+  });
+  for (let k = cuts.length - 1, top = word.length; k >= 0; top = cuts[k--]) cuts[k] = Math.max(k + 1, Math.min(cuts[k], top - 1));
+  return [0, ...cuts].map((c, k) => word.slice(c, cuts[k] ?? word.length));
 }
 
 /* a word written in parts, such as credit card or X-ray, is broken part by part, each part keeping its space or hyphen */
 function pronounce(word) {
   const parts = word.match(/[^ -]+[ -]?/g), said = (SAID[word] || '').trim().split(' ');
-  if (parts.length < 2 || parts.length !== said.length) { const s = sounds(word); return { said: s, syl: breaks(word, s.length) }; }
+  if (parts.length < 2 || parts.length !== said.length) return sounds(word);
   const out = { said: [], syl: [] };
   parts.forEach((part, i) => {
-    const bare = part.replace(/[ -]$/, ''), s = sounds(bare, said[i]), b = breaks(bare, s.length);
+    const bare = part.replace(/[ -]$/, ''), { said: s, syl: b } = sounds(bare, said[i]);
     b[b.length - 1] += part.slice(bare.length); out.said.push(...s); out.syl.push(...b);
   });
   return out;
