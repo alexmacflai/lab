@@ -101,7 +101,7 @@
     const base = $('word').querySelector('.base');
     if (!base) return;
     const y = base.getBoundingClientRect().bottom;
-    $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 24) + 'px'; s.querySelector('.sm').style.top = (top + 56) + 'px'; });
+    $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 24) + 'px'; s.querySelector('.sm').style.top = (top + 55) + 'px'; });
   }
   /* The meanings of the pieces wrap inside their columns: the list under them starts below the tallest. A meaning may
      widen its column a little, to stay on fewer lines, where the word still fits. */

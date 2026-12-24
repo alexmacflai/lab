@@ -180,10 +180,8 @@ body[data-kb=words] .mk{display:none}
 .word .syl-w.rest{color:var(--foreground-hint)}
 .word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:var(--ipa);white-space:nowrap}
 .word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:var(--label-s);cursor:default}
-.word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
-.word .stt{display:none;position:absolute;left:1px;top:40px;height:30px;box-sizing:border-box;align-items:center;gap:4px;padding:0 8px;border-radius:2px;background:var(--interaction-active);color:var(--background-canvas);white-space:nowrap}
+.word .stt{display:none;position:absolute;left:1px;top:41px;height:30px;box-sizing:border-box;align-items:center;gap:4px;padding:0 8px;border-radius:2px;background:var(--interaction-active);color:var(--background-canvas);white-space:nowrap}
 .word .sm.open .stt,.word .sm:focus-visible .stt{display:flex}
-.word .stt svg{width:16px;height:16px;flex:none;stroke-width:1.5}
 @media(hover:hover){.word .sm:hover .stt{display:flex}}
 main[data-lens=pronounce] #lens{padding-top:0}
 .say{position:relative;height:250px}

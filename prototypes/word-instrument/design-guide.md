@@ -43,7 +43,7 @@ There are 24 text styles. Sizes are size / line height in px, letter spacing is 
 - Add a style only for a job none of these does.
 - Show a change of state with colour, not with another size or weight.
 - A headword too long for its room gets smaller and keeps its baseline. Nothing else on the page changes size with it.
-- The letters and question marks adrift when a word has no entry are an illustration, with sizes of their own.
+- The letters and question marks adrift when a word has no entry are an illustration, with sizes of their own. The letters are serif and the question marks sans.
 
 ## Colour
 
@@ -111,10 +111,12 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 - **Drag.** Four arrows mark where it began, in the colour of its direction. The line is solid to the last step reached and dashed from there to the pointer. Marks already passed turn white.
 - **Ring.** The needle points at the aimed form, which shows its word. The current form stays mint at the top.
 - **Lever.** It changes the speed and never starts or stops playback.
-- **Tooltip.** It opens beside its word, with the word class and a short definition. The row stays where it is. The stress legend is mint, the same for every level.
-- **Heart.** Three sizes: current, neighbour, distant. It is muted beside a headword.
-- **Face.** Fifteen poses in smooth lines, with no movement between them. Lips are Primary at rest and mint while they articulate. Jaw and tongue are Secondary, teeth Primary, mesh Border.
-- **Shortcuts.** The bar lists only what can be done now. Name keys in type (TAB, ESC, SPACE), and draw arrows, Shift and Return with [icons.js](icons.js). The empty start page has no bar until a word is saved.
+- **Tooltip.** It opens beside its word, with the word class and a short definition. The row stays where it is, and in Compare every bar keeps its colour. The stress legend is mint, the same for every level.
+- **Heart.** Three sizes: current, neighbour, distant. In the full index the current one is mint and the others muted. In the favourites they are all pink, dimmer with distance. Beside a headword it is muted.
+- **Face.** Fifteen poses in smooth lines, with no movement between them. Lips are Primary at rest and mint while they articulate. Jaw and tongue are Secondary, teeth Primary, mesh Border. The tongue is a patch of dots, so it cannot be taken for teeth.
+- **Icons.** One set for the whole prototype, in [icons.js](icons.js): the arrows, Shift, Return and the cross. They take the colour of the text around them. Never use a font's arrow instead.
+- **Stress arrows.** Primary points up and right, secondary right, unstressed down and right.
+- **Shortcuts.** The bar lists only what can be done now. Name keys in type (TAB, ESC, SPACE), and use the icons for arrows, Shift and Return. The empty start page has no bar until a word is saved.
 
 ## States
 
@@ -177,22 +179,8 @@ Use one of these eight before making another. They are in [sound.js](sound.js).
 
 ## Copy
 
-- British English, sentence case. Word classes are lower case in tooltips and lists, and capitalised in the ring.
+- British English, sentence case. Word classes are lower case in tooltips and lists, and capitalised in the ring. The drag's labels are lower case: *nearly the opposite*.
 - Name an action with a verb and its object: *Show examples*, *Focus words*, *Back to index*.
 - Messages in the page's text end with a full stop. Labels do not.
 - Use the same name everywhere: the modes are Find, Compare, Define, Transform, Dissect and Pronounce.
 - Say *listed* where the sources may simply lack something: *No other forms listed.*
-
-## Not settled
-
-The designs, the documentation and the build disagree here. Until Alex decides, the prototype does what the last column says.
-
-| Subject | Designs | Documentation | Prototype |
-|---|---|---|---|
-| Stress arrows: primary, secondary, unstressed | ↗ → ↘ | ↑ ↗ → | As the documentation |
-| Heart in the full index | Mint | Pink | Mint, and pink among the favourites alone |
-| Tooltip in Compare | Beside the word, every bar in colour | Below the word, only that row's bar in colour | As the designs |
-| Label of the drag | nearly the opposite | Nearly the opposite | As the designs |
-| Word on mint | White in Transform and Dissect, dark in Compare | Dark, from the colour rules | Dark everywhere |
-| Question marks when there is no match | Sans | Serif, from the type rules | Sans |
-| Tongue | Dots | Dots | Dots, although the face is no longer pixelated |
