@@ -90,7 +90,7 @@
     const base = $('word').querySelector('.base');
     if (!base) return;
     const y = base.getBoundingClientRect().bottom;
-    $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 26) + 'px'; s.querySelector('.sm').style.top = (top + 56) + 'px'; });
+    $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 24) + 'px'; s.querySelector('.sm').style.top = (top + 56) + 'px'; });
   }
   /* In the wheel of words every row is a whole word, so its letters keep their own spacing. Slide each row
      until the shared piece sits under its own column in the big word, where the piece that does not move

@@ -35,7 +35,7 @@ window.Gesture = (() => {
   /* sideways: the meanings */
   function across(dx, dy) {
     const dir = dx >= 0 ? 1 : -1, lean = Math.max(-LEAN, Math.min(LEAN, Math.atan2(dy, Math.abs(dx) || 1)));
-    const pos = Math.max(-LEVELS - 0.4, Math.min(LEVELS + 0.4, -dir * (Math.abs(dx) < FIRST ? Math.abs(dx) / FIRST : 1 + (Math.abs(dx) - FIRST) / STEP))), level = Math.trunc(pos), side = dx < 0 ? 'var(--syn)' : 'var(--ant)';
+    const pos = Math.max(-LEVELS - 0.4, Math.min(LEVELS + 0.4, -dir * (Math.abs(dx) < FIRST ? Math.abs(dx) / FIRST : 1 + (Math.abs(dx) - FIRST) / STEP))), level = Math.trunc(pos), side = dx < 0 ? 'var(--language-synonym)' : 'var(--language-antonym)';
     const turn = dir > 0 ? lean : Math.PI - lean, at = k => [g.x + dir * k, g.y + Math.tan(lean) * k];
     ln.style.width = (Math.abs(dx) / Math.cos(lean)) + 'px'; ln.style.transform = `rotate(${turn}rad)`; ln.style.color = side;
     if (level !== g.level) { g.level = level; S.detent(0.5 + level / 6); }
@@ -51,7 +51,7 @@ window.Gesture = (() => {
   /* upright: the levels, with a step for each lens above and below this one */
   function along(dx, dy) {
     const lo = -g.at, hi = A.order.length - 1 - g.at, pos = Math.max(lo - 0.3, Math.min(hi + 0.3, dy / RUNG)), level = Math.trunc(pos);
-    ln.style.width = Math.abs(pos * RUNG) + 'px'; ln.style.transform = `rotate(${pos >= 0 ? 90 : -90}deg)`; ln.style.color = 'var(--ink)';
+    ln.style.width = Math.abs(pos * RUNG) + 'px'; ln.style.transform = `rotate(${pos >= 0 ? 90 : -90}deg)`; ln.style.color = 'var(--foreground-primary)';
     if (level !== g.level) { g.level = level; S.detent(0.9 - (g.at + level) / 6); }
     tip.style.display = 'none';
     steps.innerHTML = A.order.map((l, i) => {

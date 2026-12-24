@@ -81,7 +81,9 @@ window.Mouth = (() => {
   /* The face is shown the way a small monochrome display on an instrument would show it: on a coarse grid,
      every dot fully on or off. One dot is PX screen pixels. */
   const PX = 1, W = 230, H = 210;
-  const ink = { me: '#2A2F30', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', mint: '#5DF6C1' };
+  const css = getComputedStyle(document.documentElement), ink = Object.fromEntries(Object.entries({
+    me: 'instrument-border', ed: 'foreground-secondary', th: 'foreground-primary', lr: 'foreground-primary', tg: 'foreground-secondary', li: 'foreground-primary', mint: 'interaction-active'
+  }).map(([k, t]) => [k, css.getPropertyValue('--' + t).trim()]));
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   function paint(cv, name, live) {
     const s = shape[name], g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;

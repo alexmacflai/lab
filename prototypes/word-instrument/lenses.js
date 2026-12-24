@@ -1,10 +1,10 @@
 /* What each lens shows: the word as that lens sees it, a line under it, and the lens's own content. */
 window.Lenses = (() => {
   const L = window.LEX;
-  const hue = { prefix: 'var(--pre)', root: 'var(--root)', suffix: 'var(--suf)' };
+  const hue = { prefix: 'var(--language-prefix)', root: 'var(--language-root)', suffix: 'var(--language-suffix)' };
   const cut = x => L.word.slice(x.a, x.b + 1);
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  const ROW = 68 / 48, FORM = 93; /* wheel steps: ems of the wheel's type, and px */
+  const ROW = 68 / 40, FORM = 93; /* wheel steps: ems of the wheel's type, and px */
 
   /* the plain word, split into its pieces so a pointer can find them, and again where the stem gives way
      to the ending, which need not be where a piece ends */

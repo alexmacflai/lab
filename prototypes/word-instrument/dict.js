@@ -7,10 +7,12 @@ window.Dict = (() => {
   const el = $('dict'), col = el.querySelector('.dcol'), wrap = el.querySelector('.dw'), input = $('dq'), mirror = el.querySelector('.dm');
   const rowsEl = el.querySelector('.drows'), heartsEl = el.querySelector('.dhs'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
-  const Y = [0, 104, 171, 226, 268], SIZE = [1, 0.5, 0.375, 0.292, 0.23], ALPHA = [1, 1, 1, 1, 0];
-  const INK = [[246, 246, 245], [163, 166, 167], [124, 132, 135], [77, 82, 84], [77, 82, 84]];
+  const Y = [0, 103.5, 168, 219.5, 260], SIZE = [1, 0.5, 0.375, 0.2917, 0.23], ALPHA = [1, 1, 1, 0.5, 0];
+  const css = getComputedStyle(document.documentElement), INK = ['primary', 'secondary', 'hint', 'hint', 'hint'].map(t => { const h = css.getPropertyValue('--foreground-' + t).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
+  /* the dial is an even ruler, a mark every PITCH. LONG: how many marks away the long mark of each entry is, by how many entries away the entry is */
+  const PITCH = 13, LONG = [0, 7, 12, 16, 19];
   /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens. MARKS: the question marks, in ems */
-  const SPREAD = 15, DIAL = 145, MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const DIAL = 160, MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const at = (t, a) => { const i = Math.min(t.length - 2, Math.floor(a)), f = Math.min(1, a - i); return t[i] + (t[i + 1] - t[i]) * f; };
   const hue = a => { const i = Math.min(INK.length - 2, Math.floor(a)), f = Math.min(1, a - i); return INK[i].map((v, k) => Math.round(v + (INK[i + 1][k] - v) * f)); };
 
@@ -149,11 +151,13 @@ window.Dict = (() => {
 
   /* what is seen in the reading position: the typed letters, the caret, the rest of the word on offer */
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const line = (cls, label, ...icons) => `<b class="${cls}"><span class="k">${icons.map(n => window.Icon(n, 16)).join('')}</span>${label}</b>`;
+  el.querySelector('.dnone kbd').innerHTML = window.Icon('shift', 16) + window.Icon('return', 16);
   function draw() {
     window.Keys?.render(); measure();
     const empty = el.classList.contains('empty'), a = input.selectionStart ?? st.raw.length, b = input.selectionEnd ?? a;
     el.classList.toggle('unknown', st.floating); el.classList.toggle('browsing', st.browsing);
-    if (empty) mirror.innerHTML = '<i class="caret" style="left:-8px"></i><span class="ph">Type a word</span>';
+    if (empty) mirror.innerHTML = '<i class="caret" style="left:-5px"></i><span class="ph">Type a word</span>';
     else if (st.floating) {
       /* Letters that cannot settle into a word. Each holds a pose, then jumps to the next, on its own clock:
          up or down by whole pixels, like a slow display, never a glide and never a tilt. They leave the line one after
@@ -188,15 +192,13 @@ window.Dict = (() => {
       if (box && a !== b && !st.browsing) { box.style.left = x(a) + 'px'; box.style.width = (x(b) - x(a)) + 'px'; box.style.display = 'block'; }
     }
     input.style.width = Math.max(620, mirror.offsetWidth + 60) + 'px';
-    const hints = empty ? '' : (st.unknown && st.floating ? '<b class="none"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>No entry</b>' :
-      '<b class="open"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 6v7H5M9 9l-4 4 4 4"/></svg>Open</b>') +
-      '<b class="br"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 19V6M4.5 9.5 8 6l3.5 3.5M16 5v13M12.5 14.5 16 18l3.5-3.5"/></svg>Browse</b>';
+    const hints = empty ? '' : (st.unknown && st.floating ? line('none', 'No entry', 'x') : line('open', 'Open', 'return')) + line('br', 'Browse', 'up', 'down');
     if (hint.innerHTML !== hints && hint.dataset.h !== hints) { hint.innerHTML = hints; hint.dataset.h = hints; }
     frame();
   }
 
   /* the index and its dial, placed for the current position. Only the entries near it exist on the page. */
-  const far = (a, g) => { const known = at(Y, a), open = a < 0.5 ? a / 0.5 * (at(Y, 1) + SPREAD) : at(Y, a + 0.5) + SPREAD; return known + (open - known) * g; };
+  const far = (t, a, g) => { const known = at(t, a), open = a < 0.5 ? a / 0.5 * t[1] : at(t, a + 0.5); return known + (open - known) * g; };
   /* an entry's size: from its own size at the reading position down to that of its neighbours */
   const size = (w, e) => { const f = fit(w); return e < 1 ? f + (Math.min(f, SIZE[1]) - f) * e : Math.min(f, at(SIZE, e)); };
   function frame() {
@@ -211,13 +213,13 @@ window.Dict = (() => {
       /* While the index is browsed, every entry is drawn and travels whole. While a word is typed, the entry in the
          reading position is the input itself and is never drawn twice; one that only passes through fades as it crosses. */
       const here = !still ? 1 : j === st.sel ? 0 : Math.min(1, e * 2);
-      r.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px) scale(${size(words[j], e)})`;
+      r.style.transform = `translateY(${Math.sign(k) * far(Y, a, gap) * u}px) scale(${size(words[j], e)})`;
       r.style.color = `rgb(${hue(e)})`; r.style.opacity = at(ALPHA, e) * here;
       r.style.pointerEvents = e < 0.5 ? 'none' : '';
     }
     pool.forEach((r, j) => { if (!seen.has(j)) { r.remove(); pool.delete(j); } });
     /* A heart stands beside each favourite, outside the column of words, so that no word moves to make room.
-       It is large and in colour at the reading position, middle-sized on the entry either side, and small
+       It is large and in colour at the reading position, middle-sized on the two entries either side, and small
        beyond. A word that is not kept is offered a faint heart while the pointer rests on it; a finger cannot
        rest, so the word being read always has one. */
     const kept = new Set(), offer = el.classList.contains('empty') ? -1 : F.hovers ? hover : st.sel;
@@ -228,14 +230,14 @@ window.Dict = (() => {
       if (e >= 4 || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
-      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
+      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 2.5 ? 2 : 1;
       if (!h) {
         h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h);
         /* it is drawn first in the colour of the list just left, whole, and then takes the new colour */
         if (j === same) { const was = view === 'fav' ? 'from-all' : 'from-fav'; h.el.classList.add(was); F.size(h.el, n, to < 0.5, 'step', !fav); void h.el.offsetWidth; h.el.classList.remove(was); }
         else void h.el.offsetWidth;
       }
-      clearTimeout(h.gone); h.gone = 0;
+      clearTimeout(h.gone); h.gone = 0; h.el.dataset.off = Math.round(to);
       F.size(h.el, n, to < 0.5, how, !fav);
     }
     hearts.forEach((h, j) => {
@@ -244,23 +246,21 @@ window.Dict = (() => {
         if (e >= 4) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
         if (!h.gone) { F.size(h.el, 0, false, how); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 400); }
       }
-      h.el.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
-      h.el.style.opacity = at([1, 1, 1, 0.6, 0], Math.min(3.99, e));
+      h.el.style.transform = `translateY(${Math.sign(k) * far(Y, a, gap) * u}px)`;
+      h.el.style.opacity = at(ALPHA, Math.min(3.99, e));
     });
-    /* the dial is a tape that moves with the entries: a long mark at each entry, short ones between. The stretch
-       either side of the reading position has seven short marks and the stretches beyond have three: the four
-       extra marks of a stretch show and go together, so the marks of any one stretch are always evenly spaced */
-    const live = new Set();
-    for (let m = Math.ceil((pos - 3.6) * 8); m <= Math.floor((pos + 3.6) * 8); m++) {
-      if (m < 0 || m > (words.length - 1) * 8) continue;
-      const k = m / 8 - pos, a = Math.abs(k), e = a + 0.5 * gap, major = m % 8 === 0;
-      let t = ticks.get(m);
-      if (!t) { t = document.createElement('i'); t.className = major ? 'M' : ''; tape.append(t); ticks.set(m, t); }
-      live.add(m);
-      t.style.transform = `translateY(${Math.sign(k) * far(a, gap) * u}px)`;
-      const mid = Math.abs(Math.floor(m / 8) + 0.5 - pos) + 0.5 * gap;
-      t.style.opacity = at([1, 1, 0.75, 0.45, 0], Math.min(3.99, e)) * (major || m % 2 === 0 ? 1 : Math.max(0, Math.min(1, (1 - mid) * 2 + 1)));
-    }
+    /* The dial is a ruler that rolls past the needle with the entries, one long mark to an entry. Its short marks are
+       always evenly spaced and move as one; at rest every long mark lies on one of them. It has no ends of its own. */
+    const live = new Set(), roll = (pos + 0.5 * gap) * LONG[1];
+    const tick = (key, d, long) => {
+      let t = ticks.get(key);
+      if (!t) { t = document.createElement('i'); t.className = long ? 'M' : ''; tape.append(t); ticks.set(key, t); }
+      live.add(key);
+      /* the needle is two pixels thick and a mark is one: above it a mark sits a pixel higher, to stand as far away as below */
+      t.style.transform = `translateY(${d * PITCH * u - (d < 0 ? 1 : 0)}px)`;
+    };
+    for (let m = Math.ceil(roll - 17); m <= roll + 17; m++) tick(m, m - roll, false);
+    for (let j = Math.ceil(pos - 3.6); j <= pos + 3.6; j++) { const k = j - pos; tick('M' + j, Math.sign(k) * far(LONG, Math.abs(k), gap), true); }
     ticks.forEach((t, m) => { if (!live.has(m)) { t.remove(); ticks.delete(m); } });
     mirror.style.opacity = st.glide ? 0 : 1;
   }
@@ -443,7 +443,7 @@ window.Dict = (() => {
   /* what the keyboard can do here, for the bar of shortcuts */
   const scene = () => {
     const none = el.classList.contains('nofav'), blank = el.classList.contains('empty'), entry = !none && !blank && st.sel >= 0 && !st.floating && !st.unknown;
-    return { tab: entry && !!st.sug, clear: !none && !!st.raw, keep: entry ? (F.has(words[st.sel]) ? 'Unfavourite' : 'Favourite') : '', list: view === 'fav' ? 'All words' : 'Favourites only' };
+    return { tab: entry && !!st.sug, clear: !none && !!st.raw, keep: entry ? (F.has(words[st.sel]) ? 'Unfavourite' : 'Favourite') : '', list: view === 'fav' ? 'All words' : blank && !F.all().length ? '' : 'Favourites only' };
   };
   return { enter, leave, clear, back, show, st, scene, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();

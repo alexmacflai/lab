@@ -152,7 +152,7 @@ window.Keys = (() => {
   }
 
   /* The bar. Each entry is the keys, then what they do. */
-  const ICON = n => `<img src="icons/${n}.svg" width="12" height="12" alt="">`;
+  const ICON = window.Icon;
   const KEYS = {
     tab: ['TAB', 'Tab'], esc: ['ESC', 'Escape'], e: ['E', 'E'], s: ['S', 'S'], space: ['SPACE', 'Space'],
     enter: [ICON('return'), 'Enter'], keep: [ICON('shift') + ICON('return'), 'Shift Enter'], list: [ICON('shift') + 'SPACE', 'Shift Space'],
@@ -161,7 +161,7 @@ window.Keys = (() => {
   function entries() {
     if (st.lens === 'dictionary') {
       const s = D.scene();
-      return [s.tab && ['tab', 'Complete word'], s.clear && ['esc', 'Clear'], s.keep && ['keep', s.keep], ['list', s.list]];
+      return [s.tab && ['tab', 'Complete word'], s.clear && ['esc', 'Clear'], s.keep && ['keep', s.keep], s.list && ['list', s.list]];
     }
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
     const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
@@ -179,6 +179,8 @@ window.Keys = (() => {
       due = false;
       const html = entries().filter(Boolean).map(([k, label]) => `<span><kbd aria-label="${KEYS[k][1]}">${KEYS[k][0]}</kbd>${label}</span>`).join('');
       if (html !== shown) bar.innerHTML = shown = html;
+      /* with nothing to offer, as on a first visit, there is no bar */
+      bar.hidden = !html;
     });
   }
   const prev = A.onLens;
