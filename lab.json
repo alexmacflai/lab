@@ -1,6 +1,20 @@
 {
   "prototypes": [
     {
+      "slug": "daisy-bell-choir",
+      "title": "Daisy Bell choir",
+      "description": "An exploration of voice synthesis and mouth articulation: fifteen wireframe mouths sing Daisy Bell in close harmony, each holding one position of the lips.",
+      "date": "2026-12-20",
+      "listed": true,
+      "tags": [
+        "Pointer",
+        "Sound",
+        "Motion"
+      ],
+      "url": "prototypes/daisy-bell-choir/index.html",
+      "preview": "prototypes/daisy-bell-choir/preview.jpg"
+    },
+    {
       "slug": "word-bench",
       "title": "Word bench",
       "description": "A dictionary entry for one word, explored like an instrument: pull down through its layers, measure its parts and sound out its meaning.",

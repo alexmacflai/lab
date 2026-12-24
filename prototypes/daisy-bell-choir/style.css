@@ -1,0 +1,3 @@
+/* The whole page is one canvas, drawn by app.js. */
+html,body{margin:0;height:100%;background:#112135;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;left:0;top:0;display:block;touch-action:manipulation}
