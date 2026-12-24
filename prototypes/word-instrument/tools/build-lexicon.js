@@ -576,7 +576,9 @@ fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
 const file = (name, call, data) => fs.writeFileSync(path.join(dir, name), `${call}${JSON.stringify(data)});\n`);
 const pad = n => String(n).padStart(3, '0');
 for (let i = 0; i * PER < order.length; i++) file(`words-${pad(i)}.js`, `LEX.take('w',${i},`, Object.fromEntries(order.slice(i * PER, (i + 1) * PER).map(w => [w, words[w]])));
-/* pieces in plain order, a file closing once it holds about 60 KB */
+/* pieces in plain order, a file closing once it holds about 60 KB; each word that shares a piece brings its meaning and
+   its class */
+for (const k in fam) fam[k] = fam[k].map(([w, gloss]) => [w, gloss, words[w].pos]);
 const pieceStarts = []; let batch = {}, size = 0;
 const flush = () => { if (size) file(`pieces-${pad(pieceStarts.length - 1)}.js`, `LEX.take('p',${pieceStarts.length - 1},`, batch); batch = {}; size = 0; };
 for (const k of Object.keys(fam).sort()) { if (!size) pieceStarts.push(k); batch[k] = fam[k]; size += JSON.stringify(fam[k]).length; if (size > 60000) flush(); }

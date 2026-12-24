@@ -54,18 +54,18 @@ main[data-lens=define] #word{position:relative}
 #word.stemlit .st{text-decoration:underline;text-decoration-thickness:.042em;text-underline-offset:.185em}
 #word.stemlit .en,.word .end{color:var(--language-transformation)}
 /* the readout belongs to the word: it wraps before the room kept for the lens dial */
-#sub{margin-top:6px;margin-right:176px}
-.sub{font:var(--body-l)}
+#sub{margin-top:9px;margin-right:176px}
+.sub{font:var(--body-m)}
 #sub:empty{display:none}
-.sub span{font:var(--mono-m);color:var(--language-transformation);margin-right:16px}
+.sub span{font:var(--mono-m);color:var(--language-transformation);margin-right:18px}
 #lens{padding-top:34px;transition:opacity .18s}
 #lens.out{opacity:0}
 
 /* The lens dial: a fixed mint needle reads the current lens off a ruler that fades towards its ends, as the index's does */
 #dial{flex:none;width:160px;height:76px;margin:calc(var(--w0)*.83 - 71px) 0 calc(var(--w0)*.17 - 5px);position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize;transition:opacity .18s;-webkit-mask:var(--fade);mask:var(--fade)}
 #dial::after{content:'';position:absolute;left:0;top:50%;width:32px;height:2px;margin-top:-1px;background:var(--interaction-active)}
-/* while the keyboard scrolls a definition, the mint is on the scrollbar */
-body[data-kb=scroll] #dial::after{background:var(--instrument-major-tick)}
+/* while the keyboard is on a list or a scrollbar, the mint is there and not on the dial */
+body:is([data-kb=words],[data-kb=scroll]) #dial::after{background:var(--instrument-major-tick)}
 @media(max-width:560px){#dial{width:129px}#row{gap:12px}#sub{margin-right:141px}}
 #dreel{position:absolute;left:0;right:0;top:50%;transition:transform .22s var(--ease)}
 #dreel span{position:absolute;left:44px;right:0;height:24px;transform:translateY(-50%);font:var(--label-m);color:var(--foreground-hint);opacity:0;transition:opacity .22s,color .22s}
@@ -113,55 +113,64 @@ main.moved .axis::after{background:var(--instrument-border)}
 .bar i:first-child s{margin-left:auto}
 .scale li.ant .bar s{background:var(--language-antonym)}
 /* a word's meaning floats beside it */
-.scale .g{display:none;position:absolute;left:calc(var(--x,234px) + 24px);top:14px;width:max-content;max-width:calc(100% - var(--x,234px) - 24px);z-index:2;gap:16px;padding:6px 12px;border-radius:2px;font:var(--body-m);background:var(--instrument-track);pointer-events:none}
-.scale .g b{flex:none;font:var(--mono-m);line-height:26px;color:var(--language-transformation)}
+.scale .g,.freel .g{display:none;position:absolute;left:calc(var(--x,234px) + var(--gap));top:14px;width:max-content;max-width:calc(100% - var(--x,234px) - var(--gap));z-index:2;gap:16px;padding:6px 12px;border-radius:2px;font:var(--body-m);background:var(--instrument-track);pointer-events:none}
+.scale{--gap:24px}
+.scale .g b,.freel .g b{flex:none;font:var(--mono-m);line-height:26px;color:var(--language-transformation)}
 .scale li.open .g{display:flex}
 /* one meaning at a time: the keyboard's, while it is on the words, even with the pointer resting on another */
 @media(hover:hover){body:not([data-kb=words]) .scale li:hover .g{display:flex}}
 /* on a phone the words are smaller, and a meaning opens under its word */
 @media(max-width:560px){.scale .w{font:var(--display-xs)}.scale .g{left:0;top:48px;max-width:100%}}
 
-/* Transform: a readout under the word, then a wheel of the forms turning under a fixed mint mark */
-main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
-.forms{position:relative;height:500px;border-top:1px solid var(--instrument-border);clip-path:inset(0 -60px -60px -60px)}
-.forms::before{content:'';position:absolute;left:-24px;top:162px;width:4px;height:31px;background:var(--interaction-active)}
-.freel{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0;transition:transform .24s var(--ease)}
-.freel li{position:absolute;left:0;padding-top:36px;font:var(--display-s);white-space:nowrap;cursor:pointer;transition:opacity .24s}
-.freel li span{display:block;font:var(--mono-m)}
-.freel li:not(.on){color:var(--foreground-hint)}
-.freel li em{font-style:normal;color:var(--language-transformation)}
-.freel .d1{opacity:.6}
-.freel .d2{opacity:.34}
-.freel .d3{opacity:.14}
+/* Transform and Dissect: a wheel of words under a fixed mint mark. It runs down to the end of the page, and what turns
+   past the top of it goes out of sight under a line. In Transform each word has its class above it. */
+main:is([data-lens=transform],[data-lens=dissect]){overflow:hidden}
+main:is([data-lens=transform],[data-lens=dissect]) #lens{padding-top:0;touch-action:none}
+main[data-lens=transform] #head{padding-bottom:16px}
+main[data-lens=dissect] #head{padding-bottom:82px}
+main:is([data-lens=transform],[data-lens=dissect]) .nil{padding-top:24px}
+.forms{position:relative;height:100vh;clip-path:inset(0 -60px 0 -60px);-webkit-user-select:none;user-select:none}
+.forms.past::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--instrument-border)}
+.mk{position:absolute;left:-15px;top:142px;width:3px;height:40px;background:var(--interaction-active);transition:transform .24s var(--ease)}
+.shared .mk{top:92px}
+/* the keyboard marks the word itself */
+body[data-kb=words] .mk{display:none}
+.freel{--gap:40px;list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0;transition:transform .24s var(--ease)}
+.freel li{position:absolute;left:0;width:100%;padding-top:23px;pointer-events:none}
+.freel .r{display:block;width:max-content;font:var(--mono-m);color:var(--foreground-hint);cursor:pointer;pointer-events:auto}
+.freel li>b{display:block;margin-top:-2px;width:max-content;font:var(--display-s);color:var(--foreground-hint);white-space:nowrap;cursor:pointer;pointer-events:auto}
+.shared .freel{--gap:20px}
+.shared li>b{margin-top:1px}
+.freel li.on>.r,.freel li.on>b{color:var(--foreground-primary)}
+.freel li em{font-style:normal;color:var(--c)}
+/* a word's meaning floats beside it, as in Compare; the keyboard's comes before the pointer's. A finger takes the word
+   with a tap, and in Dissect sees the meaning of the one it has turned to. */
+.freel .g{top:54px;color:var(--foreground-primary);white-space:normal}
+.shared .g{top:30px}
+@media(hover:hover){body[data-kb=words] .freel li.on .g,body:not([data-kb=words]) .freel li:hover .g{display:flex}}
+@media(hover:none){.shared li.on .g{display:flex}}
+@media(max-width:560px){.freel .g{left:0;top:96px;max-width:100%}.shared .g{top:70px}}
+@media(hover:hover){.freel li:not(.on):hover>.r,.freel li:not(.on):hover>b{color:var(--foreground-secondary)}}
 
 /* Dissect: the pieces stand apart, each underlined over its kind and meaning */
 /* a column is as wide as its piece, or as its kind's name when that is wider; the meaning wraps inside it */
 .word .col{display:inline-block;position:relative;margin-right:24px;vertical-align:baseline;min-width:60px}
 .word .col:last-child{margin-right:0}
-.word .col::after{content:'';position:absolute;left:0;right:0;top:calc(100% + 14px);height:1px;background:var(--instrument-border);transition:background .18s}
+.word .col::after{content:'';position:absolute;left:0;right:0;top:calc(100% + 11px);height:1px;background:var(--instrument-border);transition:background .18s}
 .word .col .pc{transition:color .18s}
 .word .col.on .pc{color:var(--c)}
 .word .col.on::after{height:2px;background:var(--c)}
-.word .note{position:absolute;left:0;right:0;top:calc(100% + 31px);font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-hint);white-space:normal;overflow-wrap:break-word;hyphens:auto}
-.word .note b{display:block;font:var(--mono-m)}
+.word .note{position:absolute;left:0;right:0;top:calc(100% + 27px);font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-secondary);white-space:normal;overflow-wrap:break-word;hyphens:auto}
+.word .note b{display:block;margin-bottom:1px;font:var(--mono-m);font-variant-ligatures:none;color:var(--foreground-hint)}
+/* a copy of the meaning, never seen, that lets it widen its column */
+.roomy .col::before{content:attr(data-gloss);display:block;height:0;overflow:hidden;visibility:hidden;width:max-content;max-width:126px;font:var(--body-xs);font-stretch:var(--condensed);white-space:normal}
 .word .col.on .note{color:var(--foreground-primary)}
 .word .col.on .note b{color:var(--c)}
 @media(hover:hover){.word .col:not(.on):hover .note b{color:var(--c)}}
-main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
-.wdial{position:relative;height:365px;margin-top:114px;font:var(--display-s);cursor:ns-resize;-webkit-user-select:none;user-select:none}
-.wreel{position:absolute;left:0;right:0;top:136px;transition:transform .24s var(--ease)}
-.wr{position:absolute;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .24s;cursor:pointer}
-.wr .k{visibility:hidden}
-.wr.after{margin-top:19px}
-.wr.d1{opacity:.34;pointer-events:auto}
-.wr.d2{opacity:.14;pointer-events:auto}
-.wr.on{opacity:1;pointer-events:auto}
-.wdial .fix{position:absolute;top:136px;color:var(--c);pointer-events:none}
-.fmean{position:absolute;top:186px;left:0;margin:0;max-width:100%;font:var(--body-m);color:var(--foreground-secondary)}
 
 /* Pronounce */
 #head.ipa{padding-bottom:79px}
-.word:is(.ipa,.ipa *) .g{width:calc(32px*var(--k,1))}
+.word:is(.ipa,.ipa *) .g{width:calc(16px*var(--k,1))}
 .word .syl-w{display:inline-block;position:relative;transition:color .08s}
 .word .base{display:inline-block;width:0;height:0}
 .word .syl-w.s0{color:var(--foreground-hint)}
@@ -172,26 +181,31 @@ main[data-lens=dissect] #lens{padding-top:0;touch-action:none}
 .word .syl-w sub{position:absolute;left:-20px;right:-20px;text-align:center;font:var(--ipa);white-space:nowrap}
 .word .sm{position:absolute;left:50%;width:20px;height:20px;min-height:0;margin-left:-10px;padding:0;border:0;color:inherit;font:var(--label-s);cursor:default}
 .word .sm svg{display:block;fill:none;stroke:currentColor;stroke-width:1.2}
-.word .stt{display:none;position:absolute;left:-4px;top:38px;align-items:center;gap:4px;padding:0 8px;background:var(--interaction-active);color:var(--background-canvas);white-space:nowrap}
+.word .stt{display:none;position:absolute;left:1px;top:40px;height:30px;box-sizing:border-box;align-items:center;gap:4px;padding:0 8px;border-radius:2px;background:var(--interaction-active);color:var(--background-canvas);white-space:nowrap}
 .word .sm.open .stt,.word .sm:focus-visible .stt{display:flex}
 .word .stt svg{width:16px;height:16px;flex:none;stroke-width:1.5}
 @media(hover:hover){.word .sm:hover .stt{display:flex}}
 main[data-lens=pronounce] #lens{padding-top:0}
-.say{position:relative;height:216px}
-.say .pl{position:absolute;left:0;top:98px;width:87px;height:47px;padding:0;border-color:var(--instrument-border);border-radius:2px}
+.say{position:relative;height:250px}
+.say .pl{position:absolute;left:0;top:94px;width:88px;height:50px;padding:0;border-color:var(--instrument-border);border-radius:2px}
 .say .pl.on{color:var(--interaction-active);border-color:var(--interaction-active)}
-.say .speed{touch-action:none;position:absolute;left:81px;top:91.5px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
-.say .speed svg{position:absolute;left:0;top:0;fill:none;stroke:var(--interaction-active);stroke-width:2;stroke-linecap:round}
-.say .speed .arc{stroke:var(--instrument-minor-tick);stroke-width:1;stroke-linecap:butt}
+.say .speed{touch-action:none;position:absolute;left:81.5px;top:89px;width:112px;height:60px;min-height:0;padding:0;border:0;text-align:left}
+.say .speed svg{position:absolute;left:0;top:0;fill:none;stroke:var(--interaction-active);stroke-width:2}
+.say .speed .arc{stroke:var(--instrument-track);stroke-width:1}
+/* a mark waits where the lever is not */
+.say .speed .tk{stroke:var(--instrument-minor-tick);transform:rotate(29deg)}
+.say .speed.slow .tk{transform:rotate(-29deg)}
 .say .speed circle{fill:var(--background-canvas);stroke-width:1.5}
 .say .speed .lv{transform:rotate(-29deg);transition:transform .12s var(--ease)}
 .say .speed.slow .lv{transform:rotate(29deg)}
-.say .speed span{position:absolute;left:55px;top:2px;font:var(--mono-m);color:var(--foreground-primary)}
-.say .speed span+span{top:38px;color:var(--foreground-hint)}
+.say .speed span{position:absolute;left:54.5px;top:.5px;font:var(--mono-m);color:var(--foreground-primary)}
+.say .speed span+span{top:36.5px;color:var(--foreground-hint)}
 .say .speed.slow span{color:var(--foreground-hint)}
 .say .speed.slow span+span{color:var(--foreground-primary)}
-#mouth{position:absolute;left:238px;top:6px;width:230px;height:210px}
-#mouth canvas{display:block;width:230px;height:210px;image-rendering:pixelated}
+#mouth{position:absolute;left:229px;top:12.5px;width:248px;height:238px}
+#mouth canvas{display:block;width:100%;height:100%}
+/* where there is no room beside the button, the face goes under it */
+@media(max-width:560px){.say{height:420px}#mouth{left:calc(50% - 124px);top:172px}}
 #play{position:absolute;width:2px;margin-left:-1px;background:var(--interaction-active);opacity:0;pointer-events:none}
 #play.on{opacity:1}
 
@@ -199,20 +213,30 @@ main[data-lens=pronounce] #lens{padding-top:0}
 /* while a control is in use the page steps back behind two veils: one darkest where the control was opened and
    clearing outwards, and over it an even one */
 #veil{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;background:color-mix(in srgb,var(--background-canvas) 80%,transparent)}
-#veil::before{content:'';position:absolute;inset:0;opacity:.8;background:radial-gradient(circle 320px at var(--vx,50%) var(--vy,50%),var(--background-canvas),transparent)}
+body.deep #veil::before{content:'';position:absolute;inset:0;opacity:.8;background:radial-gradient(circle 320px at var(--vx,50%) var(--vy,50%),var(--background-canvas),transparent)}
 body.ctl #veil{display:block}
 #gest{position:fixed;inset:0;pointer-events:none;display:none;z-index:6}
 #gest.on{display:block}
-#gest .o{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--foreground-primary);background:var(--background-canvas);z-index:1}
-#gest .ln{position:absolute;height:0;border-top:1px dashed currentColor;transform-origin:0 50%}
+/* the marker where the drag began: four small arrows, in the colour of the way it is going */
+#gest .o{position:absolute;margin:-12px 0 0 -12px;fill:none;stroke:currentColor;stroke-width:2}
+#gest .ln{position:absolute;height:2px;background:currentColor;transform-origin:0 0}
+#gest:is(.up,.none) .ln{height:1px}
+#gest .ln.dash{height:1px;background:repeating-linear-gradient(90deg,transparent 0 3.5px,currentColor 3.5px 8px)}
 #gest .steps i{position:absolute;width:2px;height:16px;margin:-8px 0 0 -1px}
-#gest .tip{position:absolute;transform:translate(-50%,calc(-100% - 22px));font:var(--display-xs);white-space:nowrap;text-align:center}
-#gest .tip small{display:block;font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-primary);min-height:20px}
-#gest .steps b{position:absolute;transform:translate(22px,-50%);font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-secondary);white-space:nowrap}
-#gest .steps b::before{content:'';position:absolute;left:-30px;top:50%;width:15px;margin-top:-1px;border-top:2px solid var(--foreground-primary)}
+#gest .steps .end{height:21px;margin-top:-10.5px}
+/* what the control writes hides the page behind it */
+#gest .tip{position:absolute;padding:0 6px;transform:translate(-50%,calc(-100% - 22px));background:var(--background-canvas);font:var(--display-xs);white-space:nowrap;text-align:center}
+#gest .tip small{display:block;font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-primary);min-height:20px;padding-bottom:2px}
+#gest .tip b{display:block;font:var(--label-s);color:var(--foreground-primary)}
+#gest .tip.l{padding:0;transform:translate(calc(-100% - 1px),calc(-100% - 54px))}
+#gest .tip.r{padding:0;transform:translate(0,calc(-100% - 54px))}
+#gest .steps b{position:absolute;transform:translate(17px,-50%);font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-secondary);white-space:nowrap}
+#gest .steps b span{display:block;padding:0 6px;background:var(--background-canvas)}
+#gest .steps b::before{content:'';position:absolute;left:-25px;top:50%;width:16px;height:2px;margin-top:-1px;background:var(--foreground-primary)}
 #gest .steps b.on{color:var(--foreground-primary)}
-#gest .steps b.cur{color:var(--background-canvas);background:var(--interaction-active);padding:0 6px;margin-left:-6px}
-#gest .steps b.cur::before{left:-24px;border-color:var(--interaction-active)}
+#gest .steps b.on::before{background:var(--interaction-active)}
+#gest .steps b.cur span{color:var(--background-canvas);background:var(--interaction-active)}
+#gest .steps b.cur::before{display:none}
 
 /* The ring of forms, on the word */
 #radial{position:fixed;inset:0;display:none;z-index:7;touch-action:none}
@@ -220,23 +244,26 @@ body.ctl #veil{display:block}
 #radial .ring{position:absolute;width:0;height:0}
 #radial svg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);overflow:visible}
 #radial .grad{stroke:var(--instrument-minor-tick)}
-#radial line{stroke:var(--foreground-primary);stroke-width:2}
+#radial line{stroke:var(--instrument-major-tick);stroke-width:2}
 #radial line.aim,#radial .needle,#radial .hub{stroke:var(--interaction-active)}
 #radial .hub{fill:none;stroke-width:2}
 /* every form shows its word class; the current form and the one pointed at show their word as well */
 #radial button{position:absolute;border:0;min-height:0;padding:0;font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-secondary);text-align:center;white-space:nowrap;transform:translate(-50%,-10px)}
 #radial button.r{text-align:left;transform:translate(0,-10px)}
 #radial button.l{text-align:right;transform:translate(-100%,-10px)}
+#radial button.r.aim{transform:translate(0,-39px)}
+#radial button.l.aim{transform:translate(-100%,-39px)}
 #radial button.m{transform:translate(-50%,-100%)}
 #radial button.b{transform:translate(-50%,0)}
-#radial button b{font-weight:400;padding:0 6px}
-#radial button span{display:none;padding:0 6px;font:var(--display-xs)}
-#radial button.aim{color:var(--foreground-primary)}
+#radial button b{display:inline-block;font-weight:400;padding:0 6px;background:var(--background-canvas)}
+#radial button span{display:none;padding:0 6px;font:var(--display-xs);background:var(--background-canvas)}
+#radial p{position:absolute;top:100px;margin:0;padding:0 6px;transform:translateX(-50%);font:var(--label-s);color:var(--foreground-secondary);background:var(--background-canvas);white-space:nowrap}
+#radial button.aim span{color:var(--foreground-primary)}
 #radial button.aim span,#radial button.cur span{display:block}
-#radial button.cur{color:var(--interaction-active)}
-#radial button.cur b{display:inline-block;color:var(--background-canvas);background:var(--interaction-active)}
+#radial button.cur span{color:var(--interaction-active)}
+#radial button.cur b{color:var(--background-canvas);background:var(--interaction-active)}
 
-@media(prefers-reduced-motion:reduce){#word,#lens,#dial,#dreel,#dreel span,.wreel,.wr,.freel,.freel li{transition:none}}
+@media(prefers-reduced-motion:reduce){#word,#lens,#dial,#dreel,#dreel span,.freel,.mk{transition:none}}
 
 
 /* Dictionary: the index above the lenses. One reading position, halfway down the room above the bar of keys, shared by
@@ -360,10 +387,8 @@ body.dict #fav{visibility:hidden}
 /* Where the keyboard is: the word the arrows are on, in a list, stands in a mint box */
 .kf{background:var(--interaction-active)!important;color:var(--background-canvas)!important;box-shadow:-4px 0 0 var(--interaction-active),4px 0 0 var(--interaction-active)}
 .kf *{color:var(--background-canvas)!important}
-.freel li b{font-weight:400}
-body[data-kb=words] .wdial .fix{color:var(--background-canvas)}
-body[data-kb=words] .forms::before{display:none}
-.freel li b.kf{display:inline-block;line-height:40px;margin:4px 0;vertical-align:top}
+.freel li>b{font-weight:400}
+.freel li>b.kf{line-height:32px;margin:6px 0 2px;padding-bottom:8px;border-radius:2px}
 /* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
 #rail{position:fixed;display:none;width:4px;background:var(--instrument-track);z-index:4}
 #rail::after{content:'';position:absolute;left:0;width:4px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--interaction-active)}

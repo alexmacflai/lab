@@ -12,8 +12,8 @@
     if (st.lens === 'dictionary') return;
     /* the piece being examined: the one already picked if this word has it, or else its root */
     if (!L.morphemes.some(x => x.id === st.piece)) st.piece = (L.morphemes.find(x => x.kind === 'root') || L.morphemes[0]).id;
+    st.reel = reelAt();
     const v = X[st.lens](st);
-    st.roleFrom = st.famFrom = undefined;
     const apply = () => {
       drawn.word = L.word; drawn.lens = st.lens;
       $('word').innerHTML = v.word; $('sub').innerHTML = v.sub;
@@ -72,22 +72,24 @@
   /* after a paint: fit a long word beside the dial, line things up, and let the dials roll to their place */
   function settle() {
     const word = $('word'), head = $('head');
-    head.style.setProperty('--k', 1);
+    head.style.setProperty('--k', 1); head.classList.add('roomy');
     const room = $('wbox').clientWidth, wide = () => word.getBoundingClientRect().width;
     const set = k => { head.style.setProperty('--k', k); return wide(); }, low = LEAST / parseFloat(getComputedStyle(word).fontSize);
     /* Dissect's columns do not shrink with the type, so one step may not be enough */
     let k = 1, w = wide();
+    if (w > room) { head.classList.remove('roomy'); w = wide(); }
     for (let i = 0; i < 12 && w > room && k > low; i++) { k = Math.max(low, Math.floor(k * room / w * 1000) / 1000); w = set(k); }
     /* where there are more columns than the room can hold, as on a phone, small type would gain nothing */
     if (w > room && st.lens === 'dissect') set(Math.max(low, .6));
-    alignIpa(); alignDial(); alignRows();
+    alignIpa(); alignNotes(); alignRows();
     const wr = word.getBoundingClientRect(), bd = document.body.getBoundingClientRect();
     heart.style.top = (wr.top + wr.height / 2 - bd.top) + 'px';
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
   }
   /* Compare's bars start after its longest word, and never nearer than they do beside a word of usual length.
-     Each meaning opens a fixed distance from its own word. */
+     Each meaning, there and in Transform, opens a fixed distance from its own word. */
   function alignRows() {
+    document.querySelectorAll('#lens .freel li').forEach(li => li.style.setProperty('--x', li.querySelector('b').offsetWidth + 'px'));
     const list = document.querySelector('#lens .scale');
     if (!list) return;
     const rows = [...list.children], wide = rows.map(li => li.querySelector('.w').offsetWidth - 12);
@@ -101,27 +103,12 @@
     const y = base.getBoundingClientRect().bottom;
     $('word').querySelectorAll('.syl-w').forEach(s => { const top = y - s.getBoundingClientRect().top; s.querySelector('sub').style.top = (top + 24) + 'px'; s.querySelector('.sm').style.top = (top + 56) + 'px'; });
   }
-  /* In the wheel of words every row is a whole word, so its letters keep their own spacing. Slide each row
-     until the shared piece sits under its own column in the big word, where the piece that does not move
-     is drawn once. The same pass makes room for the columns' notes and centres the meaning. */
-  function alignDial() {
-    const cols = [...$('word').querySelectorAll('.col')];
-    const d = document.querySelector('.wdial'), col = $('word').querySelector('.col.on');
-    if (!d || !col) return;
-    /* the meanings wrap inside their columns: the wheel starts below the tallest of them */
-    d.style.marginTop = (114 + Math.max(0, ...cols.map(c => c.querySelector('.note').offsetHeight - 45))) + 'px';
-    const box = d.getBoundingClientRect(), on = d.querySelector('.wr.on');
-    let x = col.getBoundingClientRect().left - box.left;
-    /* a word that starts before the picked piece, as disability does before abil, would leave the page on the
-       left: the wheel and its piece step right until the whole word shows */
-    if (on) x = Math.max(x, on.querySelector('.a').getBoundingClientRect().width);
-    const rows = [...d.querySelectorAll('.wr')], lead = rows.map(r => r.querySelector('.a').getBoundingClientRect().width);
-    rows.forEach((r, i) => { r.style.left = (x - lead[i]) + 'px'; });
-    d.querySelector('.fix').style.left = x + 'px';
-    const mean = d.querySelector('.fmean');
-    if (!on) return;
-    const w = on.getBoundingClientRect(), left = parseFloat(on.style.left), mw = mean.getBoundingClientRect().width;
-    mean.style.left = Math.max(0, Math.min(box.width - mw, left + w.width / 2 - mw / 2)) + 'px';
+  /* The meanings of the pieces wrap inside their columns: the list under them starts below the tallest. A meaning may
+     widen its column a little, to stay on fewer lines, where the word still fits. */
+  function alignNotes() {
+    const list = $('lens').firstElementChild;
+    if (st.lens !== 'dissect' || !list) return;
+    list.style.marginTop = Math.max(0, ...[...$('word').querySelectorAll('.note')].map(n => n.offsetHeight - 45)) + 'px';
   }
   addEventListener('resize', settle);
   document.fonts?.ready.then(settle);
@@ -150,7 +137,7 @@
     /* a word whose details have not arrived is shown as soon as they do */
     if (w && !L.loaded(w)) { L.ready(w, () => show(w, lens)); return; }
     hush(); window.Scrub?.end(); window.Radial?.close();
-    if (w) { L.open(w); st.role = L.role; } st.now = -1; st.open = st.hit = null;
+    if (w) { if (w !== L.word) st.more = false; L.open(w); st.role = L.role; } st.now = -1; st.open = st.hit = null;
     if (lens && order.includes(lens)) st.lens = lens;
     if (st.lens === 'dictionary') { D.enter(w); window.App?.onLens?.(st.lens); return; }
     if (D.st.on) D.leave();
@@ -167,7 +154,7 @@
   function fromDict(lens, w = D.word || L.word) {
     if (!L.loaded(w)) { L.ready(w, () => fromDict(lens, w)); return; }
     note(true);
-    L.open(w); st.role = L.role; st.now = -1; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
+    L.open(w); st.role = L.role; st.now = -1; st.more = false; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
     paint();
     S.lock((order.indexOf(lens) - 1) / 4);
     M.rise(...notes(), $('sub'), $('lens'));
@@ -190,24 +177,22 @@
     if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
     if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i)); return; }
-    hush(); st.roleFrom = st.pick ?? st.role; st.role = i; st.now = -1; st.open = st.hit = null;
-    L.open(L.roles[i].w);
+    hush(); st.role = i; st.now = -1; st.open = st.hit = null;
+    L.open(L.roles[i].w); st.more = false;
     S.detent(1 - i / 4);
     note(true);
     paint();
   }
-  /* where the wheel of words is right now, in rows: a turn made while it is still moving starts from there */
+  /* where the list of words is right now, in px, and its mark: a turn made while it is still moving goes on from there */
   function reelAt() {
-    const reel = document.querySelector('#lens .wreel');
-    if (!reel) return null;
-    const cs = getComputedStyle(reel);
-    return -new DOMMatrix(cs.transform).f / (parseFloat(cs.fontSize) * 68 / 48);
+    const reel = document.querySelector('#lens .freel'), y = el => new DOMMatrix(getComputedStyle(el).transform).f;
+    return reel && { key: reel.dataset.key, y: y(reel), mark: y(reel.parentNode.querySelector('.mk')) };
   }
   function setFam(i) {
     const f = X.family(st);
     i = Math.max(0, Math.min(f.list.length - 1, i));
     if (i === f.idx) { S.dull(); return; }
-    st.famFrom = reelAt() ?? f.idx; st.fam[f.key] = i;
+    st.fam[f.key] = i;
     S.detent(1 - i / f.list.length);
     paint();
   }
@@ -256,7 +241,7 @@
   let drag = null, dragged = false;
   $('lens').addEventListener('pointerdown', e => {
     dragged = false;
-    if (!dialled() || (e.pointerType === 'mouse' && !e.target.closest('.wdial'))) return;
+    if (!dialled() || (e.pointerType === 'mouse' && !e.target.closest('.forms'))) return;
     drag = { y: e.clientY, id: e.pointerId };
   });
   addEventListener('pointermove', e => {
@@ -274,7 +259,7 @@
     const say = e.target.closest('[data-say]');
     if (e.target.closest('[data-more]')) { st.more = !st.more; S.tick(0.5); paint(); }
     /* a pointer that can hover shows a row's meaning by hovering; a finger taps for it */
-    /* a click on a word opens it: in Compare any row's word, with a finger once its meaning is showing; in Dissect the word in the middle of the wheel */
+    /* a click on a word opens it: in Compare any row's word, with a finger once its meaning is showing; in Dissect the word at the mark */
     if (row && e.target.closest('.w') && (hovers || st.open === row.dataset.row)) openWord(row.dataset.w);
     else if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role) setRole(+role.dataset.role);

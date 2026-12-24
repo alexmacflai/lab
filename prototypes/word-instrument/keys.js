@@ -16,7 +16,7 @@ window.Keys = (() => {
   const long = () => st.lens === 'define' && main.scrollHeight > main.clientHeight + 41;
   /* what Tab reaches in this lens, if anything */
   const reach = () => st.lens === 'define' ? (long() ? 'scroll' : '')
-    : st.lens === 'transform' || st.lens === 'dissect' || (st.lens === 'compare' && rows().length) ? 'words' : '';
+    : (st.lens === 'transform' && L.roles.length > 1) || (st.lens === 'dissect' && X.family(st).list.length > 1) || (st.lens === 'compare' && rows().length) ? 'words' : '';
 
   const rows = () => [...document.querySelectorAll('.scale li')];
   const pieces = () => L.morphemes.map(x => x.id);
@@ -33,8 +33,7 @@ window.Keys = (() => {
       const list = rows(); row = Math.max(0, Math.min(list.length - 1, row));
       if (list[row]) { list[row].classList.add('open', 'kopen'); el = list[row].querySelector('.w'); }
     }
-    else if (st.lens === 'transform') el = document.querySelector('.freel li.on b');
-    else if (st.lens === 'dissect') el = document.querySelector('.wr.on');
+    else el = document.querySelector('.freel li.on b');
     el?.classList.add('kf');
   }
   /* a paint has just replaced the lens: a new word starts its groups afresh */
@@ -50,8 +49,8 @@ window.Keys = (() => {
   /* put back whatever the keyboard was only looking at; says whether the lens must be painted again */
   function restore() {
     let dirty = false;
-    if (group === 'words' && st.lens === 'transform') { dirty = st.pick !== undefined && st.pick !== st.role; st.roleFrom = st.pick; st.pick = undefined; }
-    if (group === 'words' && st.lens === 'dissect') { const f = X.family(st); if (st.fam[f.key] !== undefined && st.fam[f.key] !== was) { st.famFrom = f.idx; if (was == null) delete st.fam[f.key]; else st.fam[f.key] = was; dirty = true; } }
+    if (group === 'words' && st.lens === 'transform') { dirty = st.pick !== undefined && st.pick !== st.role; st.pick = undefined; }
+    if (group === 'words' && st.lens === 'dissect') { const f = X.family(st); if (st.fam[f.key] !== undefined && st.fam[f.key] !== was) { if (was == null) delete st.fam[f.key]; else st.fam[f.key] = was; dirty = true; } }
     st.pick = undefined; was = null;
     return dirty;
   }
@@ -126,7 +125,7 @@ window.Keys = (() => {
       }
       else if (st.lens === 'transform') {
         const n = Math.max(0, Math.min(L.roles.length - 1, st.pick + d));
-        if (n === st.pick) S.dull(); else { st.roleFrom = st.pick; st.pick = n; S.detent(1 - n / 4); A.paint(); }
+        if (n === st.pick) S.dull(); else { st.pick = n; S.detent(1 - n / 4); A.paint(); }
       }
       else if (st.lens === 'dissect') A.setFam(X.family(st).idx + d);
       return true;
@@ -177,11 +176,11 @@ window.Keys = (() => {
     }
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
     const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
-    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
+    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], ['enter', 'Open word'], ['esc', 'Cancel']];
     if (group === 'scroll') return [['tab', 'Focus navigation'], ['updown', 'Scroll'], index];
     if (st.lens === 'define') return [long() && ['tab', 'Focus scroll'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
     if (st.lens === 'pronounce') return [['space', st.playing ? 'Pause' : 'Play'], ['s', st.slow ? '1× speed' : '0.5× speed'], keep, index];
-    return [reach() && ['tab', 'Focus words'], part, keep, mode, index];
+    return [reach() && ['tab', 'Focus words'], keep, part, mode, index];
   }
   let due = false, shown = '';
   function render() {

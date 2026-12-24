@@ -7,7 +7,7 @@ window.Scrub = (() => {
     const syl = [...word.querySelectorAll('.syl-w')], box = document.getElementById('wbox').getBoundingClientRect(), wr = word.getBoundingClientRect();
     if (!syl.length) return;
     x = Math.max(wr.left, Math.min(wr.right - 1, x));
-    line.style.left = (x - box.left) + 'px'; line.style.top = (wr.top - box.top) + 'px'; line.style.height = wr.height + 'px'; line.classList.add('on');
+    line.style.left = (x - box.left) + 'px'; line.style.top = (wr.top - box.top + wr.height * .12) + 'px'; line.style.height = wr.height * .96 + 'px'; line.classList.add('on');
     /* the syllable under the pointer, then the sound within it, sharing its width evenly */
     let s = syl.findIndex(el => x < el.getBoundingClientRect().right);
     if (s < 0) s = syl.length - 1;
