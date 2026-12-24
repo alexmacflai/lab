@@ -2,7 +2,7 @@
    At rest nothing is marked: up and down change the lens, and left and right change the piece in Dissect, and
    each of those already shows itself. Tab puts the keyboard on the one thing that needs saying: the lens's list
    of words, marked with a mint box, or a definition too long for the page, marked with a bar to scroll by. There
-   the arrows act on it; Tab or Escape goes back to rest, and so does a click, a scroll or a drag. Moving the
+   the arrows act on it; Tab goes back to rest, Escape too from a list, and so does a click, a scroll or a drag. Moving the
    pointer does not. What the arrows pass over in a list is only looked at: Enter takes it, and leaving puts it back.
    The bar along the bottom lists the keys that do something where you are, and nothing else. */
 window.Keys = (() => {
@@ -64,9 +64,10 @@ window.Keys = (() => {
     /* the list may have been scrolled since: the word the keyboard lands on comes back into view */
     if (g === 'words' && st.lens === 'compare') reveal();
   }
-  /* Escape from a group: back to rest, with nothing taken */
+  /* Escape from a list: back to rest, with nothing taken. While scrolling there is nothing to take back, so it goes
+     to the index as it does at rest. */
   function cancel() {
-    if (st.lens === 'dictionary' || !group) return false;
+    if (st.lens === 'dictionary' || group !== 'words') return false;
     S.tick(0.35); enter('');
     return true;
   }
@@ -83,9 +84,9 @@ window.Keys = (() => {
   function place() {
     /* it stands inside the room the text has: against its right edge, from the edge under the word down to the
        bar of keys with a little air at each end, and it does not move with the text */
-    const box = document.getElementById('head').getBoundingClientRect(), top = box.bottom + 1 + 16;
-    const h = Math.max(0, bar.getBoundingClientRect().top - 16 - top), end = main.scrollHeight - main.clientHeight;
-    rail.style.left = box.right - 2 + 'px'; rail.style.top = top + 'px'; rail.style.height = h + 'px';
+    const box = document.getElementById('head').getBoundingClientRect(), top = box.bottom + 24;
+    const h = Math.max(0, bar.getBoundingClientRect().top - 24 - top), end = main.scrollHeight - main.clientHeight;
+    rail.style.left = box.right - 4 + 'px'; rail.style.top = top + 'px'; rail.style.height = h + 'px';
     rail.style.setProperty('--len', Math.max(24, h * h / (h + end)) + 'px');
     rail.style.setProperty('--at', (end > 0 ? Math.min(1, main.scrollTop / end) : 0).toFixed(4));
   }
@@ -177,8 +178,8 @@ window.Keys = (() => {
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
     const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
     if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
-    if (group === 'scroll') return [['tab', 'Leave definition'], ['updown', 'Scroll'], ['esc', 'Cancel']];
-    if (st.lens === 'define') return [long() && ['tab', 'Scroll definition'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
+    if (group === 'scroll') return [['tab', 'Focus navigation'], ['updown', 'Scroll'], index];
+    if (st.lens === 'define') return [long() && ['tab', 'Focus scroll'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
     if (st.lens === 'pronounce') return [['space', st.playing ? 'Pause' : 'Play'], ['s', st.slow ? '1× speed' : '0.5× speed'], keep, index];
     return [reach() && ['tab', 'Focus words'], part, keep, mode, index];
   }

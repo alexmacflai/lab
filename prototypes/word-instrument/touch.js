@@ -1,5 +1,5 @@
 /* The word is the control. A quick click goes to Pronounce. Resting on a piece in the middle of the word lights
-   it, and a click then opens Dissect on it. Resting low on the stem shows a stem line, and a click opens Transform.
+   it, and a click then opens Dissect on it. Resting on the top shows where its syllables part. Resting low on the stem shows a stem line, and a click opens Transform.
    From any other lens, a click on the word returns to Define. In Dissect, a click picks a piece; on the picked one, Define. */
 {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
@@ -25,7 +25,7 @@
     return { base, x: base - ink.measureText('x').actualBoundingBoxAscent };
   }
   /* what sits under the pointer. In Define the word has three bands inside its text box:
-     above the x-height is the sound (nothing to light), the x-height holds the pieces, and from the
+     above the x-height is the sound, the x-height holds the pieces, and from the
      baseline down is the stem. */
   function target(x, y) {
     const r = word.getBoundingClientRect();
@@ -36,19 +36,31 @@
     if (lens !== 'define' && lens !== 'dissect') return null;
     if (lens === 'define') {
       const l = lines();
-      if (y < l.x) return null;
+      if (y < l.x) return L.syllables.length > 1 ? 'sound' : null;
       if (y > l.base) return stemBox() ? 'stem' : null;
     }
     const all = parts(); if (!all.length) return null;
     const p = all.find(el => x <= el.getBoundingClientRect().right) || all[all.length - 1];
     return p.dataset.hp || p.dataset.p;
   }
+  /* where each syllable after the first begins, measured from the word's left edge */
+  function cuts() {
+    const texts = [], walk = document.createTreeWalker(word, NodeFilter.SHOW_TEXT), left = word.getBoundingClientRect().left;
+    for (let n, at = 0; (n = walk.nextNode()); at += n.length) texts.push([n, at]);
+    return L.syllables.slice(1).map(({ a }) => {
+      const [n, at] = texts.find(([n, at]) => a < at + n.length), r = document.createRange();
+      r.setStart(n, a - at); r.setEnd(n, a - at + 1);
+      return r.getBoundingClientRect().left - left;
+    });
+  }
   /* hovering a piece shows it in its own colour; hovering the stem underlines it and shows what is left
-     over, the ending, in the colour of transformation */
+     over, the ending, in the colour of transformation; hovering the top draws a line between each two syllables */
   function light(t) {
     g.lit = t;
     parts().forEach(el => el.classList.toggle('lit', !!t && (el.dataset.hp || el.dataset.p) === t && A.st.lens === 'define'));
     word.classList.toggle('stemlit', t === 'stem');
+    word.querySelectorAll('.cut').forEach(el => el.remove());
+    if (t === 'sound') cuts().forEach(x => { const i = document.createElement('i'); i.className = 'cut'; i.style.left = x + 'px'; word.append(i); });
   }
   function aim(x, y) {
     const t = A.st.lens === 'define' ? target(x, y) : null;
@@ -106,7 +118,7 @@
     if (lens === 'define') {
       g.reset();
       if (lit === 'stem') A.go('transform');
-      else if (lit) { A.st.piece = lit; A.go('dissect'); }
+      else if (lit && lit !== 'sound') { A.st.piece = lit; A.go('dissect'); }
       else A.go('pronounce');
       return;
     }

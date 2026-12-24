@@ -45,22 +45,27 @@ main{--w0:clamp(40px,13.7vw,96px);flex:1;overflow-y:auto;overscroll-behavior:con
 /* a word too long for its room is set smaller, by --k, and keeps its baseline */
 #word{flex:none;margin-bottom:calc((var(--w0) - var(--ws))*.17);font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
 #word.out{opacity:0}
+/* the lines between syllables, shown while the pointer rests on the top of the word: placed by touch.js */
+main[data-lens=define] #word{position:relative}
+#word .cut{position:absolute;top:.11em;width:2px;height:.96em;margin-left:-1px;background:var(--language-primary-stress);pointer-events:none}
 .word .g{display:inline-block;width:.18em}
 .word [data-hp]{transition:color .18s}
 .word [data-hp].lit{color:var(--c)}
-#word.stemlit .st{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+#word.stemlit .st{text-decoration:underline;text-decoration-thickness:.042em;text-underline-offset:.185em}
 #word.stemlit .en,.word .end{color:var(--language-transformation)}
 /* the readout belongs to the word: it wraps before the room kept for the lens dial */
 #sub{margin-top:6px;margin-right:176px}
 .sub{font:var(--body-l)}
 #sub:empty{display:none}
 .sub span{font:var(--mono-m);color:var(--language-transformation);margin-right:16px}
-#lens{padding-top:32px;transition:opacity .18s}
+#lens{padding-top:34px;transition:opacity .18s}
 #lens.out{opacity:0}
 
 /* The lens dial: a fixed mint needle reads the current lens off a ruler that fades towards its ends, as the index's does */
 #dial{flex:none;width:160px;height:76px;margin:calc(var(--w0)*.83 - 71px) 0 calc(var(--w0)*.17 - 5px);position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize;transition:opacity .18s;-webkit-mask:var(--fade);mask:var(--fade)}
 #dial::after{content:'';position:absolute;left:0;top:50%;width:32px;height:2px;margin-top:-1px;background:var(--interaction-active)}
+/* while the keyboard scrolls a definition, the mint is on the scrollbar */
+body[data-kb=scroll] #dial::after{background:var(--instrument-major-tick)}
 @media(max-width:560px){#dial{width:129px}#row{gap:12px}#sub{margin-right:141px}}
 #dreel{position:absolute;left:0;right:0;top:50%;transition:transform .22s var(--ease)}
 #dreel span{position:absolute;left:44px;right:0;height:24px;transform:translateY(-50%);font:var(--label-m);color:var(--foreground-hint);opacity:0;transition:opacity .22s,color .22s}
@@ -75,17 +80,18 @@ main{--w0:clamp(40px,13.7vw,96px);flex:1;overflow-y:auto;overscroll-behavior:con
 .sense{max-width:641px}
 .more{display:block;border:0;min-height:0;padding:0;margin-top:40px;font:var(--label-s);color:var(--foreground-hint)}
 .more:hover{color:var(--foreground-primary)}
-.more span{font-family:var(--mono);margin-right:8px}
+.more span{font:var(--mono-xs);margin-right:7px}
 .ex{font:var(--display-italic);margin:16px 0 0}
-.ex::before{content:'— '}
-.phr{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:16px}
+.ex::before{content:'—';margin-right:8px}
+.phr{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:16px}
 .phr span{font:var(--body-s);color:var(--foreground-secondary)}
 
 /* Compare: one axis, synonyms to the left of it and antonyms to the right. --words is the width kept for the words,
    as wide as the longest of them asks; --x is the width of a row's own word. Both are measured in app.js. */
 main[data-lens=compare] #lens{padding-top:0}
-/* what scrolls away goes under the word too, a floating meaning included */
-main[data-lens=compare] #head{z-index:4}
+/* what scrolls away goes under the word too, a floating meaning included. The mint box around a word stands out to
+   the left of the column, so the head covers a little more than the column on each side. */
+main[data-lens=compare] #head{z-index:4;box-shadow:-8px 0 0 var(--background-canvas),8px 0 0 var(--background-canvas)}
 /* the names of the two sides stay under the word while the rows scroll away beneath them */
 .axis{position:sticky;top:calc(var(--line) + var(--w0)*.17 + 5px);z-index:3;display:flex;justify-content:space-between;margin:0 -8px;padding:34px 8px 8px calc(var(--words,258px) + 8px);background:var(--background-canvas);font:var(--mono-xs)}
 .axis::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:1px}
@@ -359,13 +365,13 @@ body[data-kb=words] .wdial .fix{color:var(--background-canvas)}
 body[data-kb=words] .forms::before{display:none}
 .freel li b.kf{display:inline-block;line-height:40px;margin:4px 0;vertical-align:top}
 /* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
-#rail{position:fixed;display:none;width:2px;background:var(--instrument-track);z-index:4}
-#rail::after{content:'';position:absolute;left:0;width:2px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--interaction-active)}
+#rail{position:fixed;display:none;width:4px;background:var(--instrument-track);z-index:4}
+#rail::after{content:'';position:absolute;left:0;width:4px;height:var(--len);top:calc((100% - var(--len))*var(--at,0));background:var(--interaction-active)}
 body[data-kb=scroll] #rail{display:block}
 /* Define's text has a room of its own, from under the word to the bar of keys. The word's block reaches a little
    lower there, so text scrolling up leaves under a clean edge and not behind the tails of the letters; once the
    text has moved, a line marks that edge, as the bar of keys marks the bottom. */
-main[data-lens=define] #head{padding-bottom:28px;margin-bottom:-28px}
+main[data-lens=define] #head{padding-bottom:10px;margin-bottom:-10px}
 main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--instrument-border)}
 
 /* Motion between the levels (motion.js): copies of the letters on their way, and the lens being left */
