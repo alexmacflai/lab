@@ -27,7 +27,7 @@ window.Formant = (() => {
     't': [[-99, -99, -99, -12, -4, 0], -99], 'd': [[-99, -99, -99, -12, -4, 0], -99],
     'k': [[-99, -99, 0, -4, -12, -99], -99], 'g': [[-99, -99, 0, -4, -12, -99], -99]
   };
-  const alias = { 'ɹ': 'r', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ə', 'ɝ': 'ɜ', 'ɡ': 'g', 'ᵻ': 'ɪ', 'x': 'k', 'ʔ': 't' };
+  const alias = { 'ɹ': 'r', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ɜ', 'ɝ': 'ɜ', 'ɡ': 'g', 'ᵻ': 'ɪ', 'x': 'k', 'ʔ': 't' };
   /* a written sound as the one or two plain sounds it is made of: a long vowel is one, a glide or an affricate two */
   function parts(id) {
     const c = [...id.normalize('NFD')].filter(x => !/[ˈˌːˑ.\u0300-\u036f]/.test(x)).map(x => alias[x] || x).filter(x => T[x]);
@@ -93,6 +93,15 @@ window.Formant = (() => {
     }
     return out;
   }
+  /* The British reading ends designer on the same open vowel as banana, and that is what is heard: "na", not "ner".
+     A last vowel written with an r, as in designer, centre or cornered, takes the sound of nurse instead. */
+  const WITH_R = /[aeiouy]r(e|es|s|ed|ly)?$|[^aeiouy]res?$/;
+  function endings(marks, text) {
+    if (!WITH_R.test(text.toLowerCase())) return marks;
+    const vowel = m => T[parts(m.id)[0]][0] === 'v', ly = /ly$/i.test(text) ? marks.length - 1 : marks.length;
+    const last = marks.findLastIndex((m, i) => i < ly && vowel(m));
+    return marks.map((m, i) => i === last && m.id === 'ə' ? { ...m, id: 'ɚ' } : m);
+  }
   /* The reading reports the end of a nasal late: its mouth opens into the vowel well before the time it gives. Left
      so, the swell of the vowel is laid over the hum, and designer ends in "luh". The opening is where the sound above
      the hum rises most steeply, within the second part of the nasal; the vowel is moved to start there. */
@@ -151,5 +160,5 @@ window.Formant = (() => {
   }
   /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
   const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
-  return { frames, parts, settle, match, level, borrow, borrowed };
+  return { frames, parts, endings, settle, match, level, borrow, borrowed };
 })();
