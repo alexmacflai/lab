@@ -84,6 +84,8 @@ main{--w0:clamp(40px,13.7vw,96px);flex:1;overflow-y:auto;overscroll-behavior:con
 /* Compare: one axis, synonyms to the left of it and antonyms to the right. --words is the width kept for the words,
    as wide as the longest of them asks; --x is the width of a row's own word. Both are measured in app.js. */
 main[data-lens=compare] #lens{padding-top:0}
+/* what scrolls away goes under the word too, a floating meaning included */
+main[data-lens=compare] #head{z-index:4}
 /* the names of the two sides stay under the word while the rows scroll away beneath them */
 .axis{position:sticky;top:calc(var(--line) + var(--w0)*.17 + 5px);z-index:3;display:flex;justify-content:space-between;margin:0 -8px;padding:34px 8px 8px calc(var(--words,258px) + 8px);background:var(--background-canvas);font:var(--mono-xs)}
 .axis::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:1px}
@@ -108,7 +110,8 @@ main.moved .axis::after{background:var(--instrument-border)}
 .scale .g{display:none;position:absolute;left:calc(var(--x,234px) + 24px);top:14px;width:max-content;max-width:calc(100% - var(--x,234px) - 24px);z-index:2;gap:16px;padding:6px 12px;border-radius:2px;font:var(--body-m);background:var(--instrument-track);pointer-events:none}
 .scale .g b{flex:none;font:var(--mono-m);line-height:26px;color:var(--language-transformation)}
 .scale li.open .g{display:flex}
-@media(hover:hover){.scale li:hover .g{display:flex}}
+/* one meaning at a time: the keyboard's, while it is on the words, even with the pointer resting on another */
+@media(hover:hover){body:not([data-kb=words]) .scale li:hover .g{display:flex}}
 /* on a phone the words are smaller, and a meaning opens under its word */
 @media(max-width:560px){.scale .w{font:var(--display-xs)}.scale .g{left:0;top:48px;max-width:100%}}
 

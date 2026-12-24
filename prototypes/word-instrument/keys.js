@@ -61,6 +61,8 @@ window.Keys = (() => {
     if (g === 'words' && st.lens === 'transform') st.pick = st.role;
     if (g === 'words' && st.lens === 'dissect') was = st.fam[X.family(st).key] ?? null;
     if (dirty) A.paint(); else { mark(); render(); }
+    /* the list may have been scrolled since: the word the keyboard lands on comes back into view */
+    if (g === 'words' && st.lens === 'compare') reveal();
   }
   /* Escape from a group: back to rest, with nothing taken */
   function cancel() {
