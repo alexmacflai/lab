@@ -5,12 +5,14 @@
    follow it. Played through the page's Web Audio graph. */
 window.Voice = (() => {
   const VOICE = 'en-gb', RATE = 175, SLOW = 80, HZ = 16000;
+  /* the pitch, on eSpeak's own scale, at which its flat reading meets the synthesiser's, so a borrowed sound does not step out */
+  const LEVEL = 58;
   let klatt = null;
   let engine = null, cur = null;
   const made = {};
   Promise.all([import('./vendor/espeak-ng/espeak-ng.js'), import('./vendor/espeak-ng/espeak-ng-data.js'), import('./vendor/klatt-syn/Klatt.js')])
     .then(([m, d, k]) => { klatt = k; return m.default({ getPreloadedPackage: () => Uint8Array.from(atob(d.default), c => c.charCodeAt(0)).buffer }); })
-    .then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); })
+    .then(m => { engine = new m.eSpeakNGWorker(); engine.set_voice(VOICE); engine.set_pitch(LEVEL); engine.set_range(0); })
     .catch(e => console.error('The voice did not load', e));
 
   /* the word as sound, with the start of each of its sounds in seconds. slow is the same reading at about half speed */

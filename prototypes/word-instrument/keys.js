@@ -63,6 +63,14 @@ window.Keys = (() => {
     /* the list may have been scrolled since: the word the keyboard lands on comes back into view */
     if (g === 'words' && st.lens === 'compare') reveal();
   }
+  /* a word of Compare chosen with a control: the keyboard is on it, as if it had been moved there */
+  function land(id) {
+    if (st.lens !== 'compare') return;
+    const n = rows().findIndex(li => li.dataset.row === id);
+    if (n < 0) return;
+    restore(); group = 'words'; row = n;
+    mark(); render(); reveal();
+  }
   /* Escape from a list: back to rest, with nothing taken. While scrolling there is nothing to take back, so it goes
      to the index as it does at rest. */
   function cancel() {
@@ -176,7 +184,7 @@ window.Keys = (() => {
     }
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
     const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
-    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], ['enter', 'Open word'], ['esc', 'Cancel']];
+    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
     if (group === 'scroll') return [['tab', 'Focus navigation'], ['updown', 'Scroll'], index];
     if (st.lens === 'define') return [long() && ['tab', 'Focus scroll'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
     if (st.lens === 'pronounce') return [['space', st.playing ? 'Pause' : 'Play'], ['s', st.slow ? '1× speed' : '0.5× speed'], keep, index];
@@ -198,5 +206,5 @@ window.Keys = (() => {
   A.onLens = l => { prev?.(l); if (l === 'dictionary') { restore(); group = ''; } mark(); render(); };
   F.on(render);
   word = L.word; mark(); render();
-  return { key, cancel, painted, render };
+  return { key, cancel, land, painted, render };
 })();

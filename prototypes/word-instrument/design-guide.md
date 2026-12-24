@@ -92,7 +92,7 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 - The headword's baseline and the mode dial stay in the same place in every mode.
 - A long list scrolls away under a line below the headword. The line appears once the list has moved.
 - Whatever the keyboard is on stays in view: never above that line, and never under the shortcuts.
-- Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen.
+- Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen. Neither the mark nor the places of the words move when words turn out of sight.
 - On a phone, a tooltip opens under its word and the face goes under Play.
 
 ## Controls
@@ -108,8 +108,8 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 | Button | One action with no mark or gesture that could stand for it | Play, Show examples |
 
 - **Dial.** The scale moves, the needle does not. It fades towards its ends. A drag catches at each mode.
-- **Drag.** Four arrows mark where it began, in the colour of its direction. The line is solid to the last step reached and dashed from there to the pointer. Marks already passed turn white.
-- **Ring.** The needle points at the aimed form, which shows its word. The current form stays mint at the top.
+- **Drag.** Four arrows mark where it began, in the colour of its direction. Sideways, each step is one group: loosely, closely, nearly. A word belongs to one of them, and a group without words has no step. Letting go opens Compare with the keyboard on that word. The line is solid to the last step reached and dashed from there to the pointer. Marks already passed turn white.
+- **Ring.** The needle points at the aimed form, which shows its word. The current form stays mint and keeps its place wherever the needle points.
 - **Lever.** It changes the speed and never starts or stops playback.
 - **Tooltip.** It opens beside its word, with the word class and a short definition. The row stays where it is, and in Compare every bar keeps its colour. The stress legend is mint, the same for every level.
 - **Heart.** Three sizes: current, neighbour, distant. In the full index the current one is mint and the others muted. In the favourites they are all pink, dimmer with distance. Beside a headword it is muted.

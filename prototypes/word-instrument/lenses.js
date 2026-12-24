@@ -29,7 +29,7 @@ window.Lenses = (() => {
   function compare(st) {
     const row = ([w, c, g], side, i) => {
       const id = (side > 0 ? 's' : 'a') + i, fill = `<s style="width:${(c * 100).toFixed(1)}%"></s>`;
-      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><i>${side > 0 ? fill : ''}</i><i>${side < 0 ? fill : ''}</i></div><span class="g"><b>${SHORT[L.pos] || L.pos}</b><span>${g}</span></span></li>`;
+      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><i>${side > 0 ? fill : ''}</i><i>${side < 0 ? fill : ''}</i></div><span class="g"><b>${SHORT[L.pos] || L.pos}</b><span>${g}</span></span></li>`;
     };
     const syn = L.synonyms.slice(0, L.shown.syn), ant = L.antonyms.slice(0, L.shown.ant);
     if (!syn.length && !ant.length) return { word: plain(), sub: '', body: '<p class="nil">No synonyms or antonyms listed.</p>' };
@@ -42,17 +42,17 @@ window.Lenses = (() => {
   }
 
   /* The list of words under Transform and Dissect: a wheel that turns behind a fixed mint mark. The mark is at the
-     second place, so one word shows above it and as many below as the page has room for. Once words have gone out of
-     sight at the top a line marks where, and the wheel stands a little lower (peek), so the last of them shows, cut.
+     second place, so one word shows above it and as many below as the page has room for. Words that have turned past
+     the first place are out of sight, and a line marks where. Neither the mark nor the places move for it.
      rows: how many; at: the one marked; row(i): its inside and attributes; key: which list this is. st.reel is
      where the list on the page stands now: the same list, drawn again, moves on from there. */
-  function wheel(st, { rows, at, row, key, step, peek, kind, c }) {
-    const low = at > 1 ? peek : 0, y = (1 - at) * step + low, was = st.reel?.key === key ? st.reel : { y, mark: low };
+  function wheel(st, { rows, at, row, key, step, kind, c }) {
+    const y = (1 - at) * step, was = st.reel?.key === key ? st.reel : { y };
     /* only the rows that can be seen are drawn: where the wheel stands, and all it passes on its way there */
     const top = Math.min(y, was.y), end = Math.max(y, was.y), room = Math.max(innerHeight, screen.height);
     let html = '';
-    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : ''}" style="top:${i * step}px"${row(i)}</li>`;
-    return `<div class="forms ${kind}${at > 1 ? ' past' : ''}" style="--c:${c}"><i class="mk" data-to="${low}" data-unit="px" style="transform:translateY(${was.mark}px)"></i><ul class="freel" data-key="${key}" data-to="${y}" data-unit="px" style="transform:translateY(${was.y}px)">${html}</ul></div>`;
+    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : i < at - 1 ? 'gone' : ''}" style="top:${i * step}px"${row(i)}</li>`;
+    return `<div class="forms ${kind}${at > 1 ? ' past' : ''}" style="--c:${c}"><i class="mk"></i><ul class="freel" data-key="${key}" data-to="${y}" data-unit="px" style="transform:translateY(${was.y}px)">${html}</ul></div>`;
   }
   const tip = (pos, gloss) => `<span class="g"><b>${SHORT[pos] || pos}</b><span>${cap(gloss)}</span></span>`;
 
@@ -65,7 +65,7 @@ window.Lenses = (() => {
       sub: `<span>${r.role.toLowerCase()}</span>${cap(r.gloss)}`,
       /* a word with no other form says so */
       body: L.roles.length < 2 ? '<p class="nil">No other forms listed.</p>' : wheel(st, {
-        rows: L.roles.length, at, key: L.roles.map(x => x.w).join(), step: 93, peek: 13, kind: 'named', c: 'var(--language-transformation)',
+        rows: L.roles.length, at, key: L.roles.map(x => x.w).join(), step: 93, kind: 'named', c: 'var(--language-transformation)',
         row: i => {
           const x = L.roles[i], role = x.role.toLowerCase();
           return ` data-role="${i}"><span class="r">${role}</span><b>${x.w.slice(0, x.w.length - x.end.length)}<em>${x.end}</em></b>${tip(role.split(',')[0], x.gloss)}`;
@@ -95,7 +95,7 @@ window.Lenses = (() => {
     return {
       word, sub: '',
       /* a piece no other word shares says so, once its words have had the time to arrive */
-      body: f.list.length > 1 ? wheel(st, { rows: f.list.length, at: f.idx, row, key: f.key, step: 64, peek: 19, kind: 'shared', c: hue[m.kind] })
+      body: f.list.length > 1 ? wheel(st, { rows: f.list.length, at: f.idx, row, key: f.key, step: 64, kind: 'shared', c: hue[m.kind] })
         : L.pieced(m.id) ? `<p class="nil">No other words share this ${m.kind}.</p>` : ''
     };
   }

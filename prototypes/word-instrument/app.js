@@ -119,7 +119,7 @@
     if (st.lens === 'dictionary') { fromDict(lens); return; }
     /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
     if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
-    st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
+    st.lens = lens; if (lens !== 'compare') st.open = null;
     S.lock((order.indexOf(lens) - 1) / 4);
     note(true);
     paint(true);
@@ -137,7 +137,7 @@
     /* a word whose details have not arrived is shown as soon as they do */
     if (w && !L.loaded(w)) { L.ready(w, () => show(w, lens)); return; }
     hush(); window.Scrub?.end(); window.Radial?.close();
-    if (w) { if (w !== L.word) st.more = false; L.open(w); st.role = L.role; } st.now = -1; st.open = st.hit = null;
+    if (w) { if (w !== L.word) st.more = false; L.open(w); st.role = L.role; } st.now = -1; st.open = null;
     if (lens && order.includes(lens)) st.lens = lens;
     if (st.lens === 'dictionary') { D.enter(w); window.App?.onLens?.(st.lens); return; }
     if (D.st.on) D.leave();
@@ -154,7 +154,7 @@
   function fromDict(lens, w = D.word || L.word) {
     if (!L.loaded(w)) { L.ready(w, () => fromDict(lens, w)); return; }
     note(true);
-    L.open(w); st.role = L.role; st.now = -1; st.more = false; if (lens !== 'compare') st.open = st.hit = null; st.lens = lens;
+    L.open(w); st.role = L.role; st.now = -1; st.more = false; if (lens !== 'compare') st.open = null; st.lens = lens;
     paint();
     S.lock((order.indexOf(lens) - 1) / 4);
     M.rise(...notes(), $('sub'), $('lens'));
@@ -177,16 +177,16 @@
     if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
     if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i)); return; }
-    hush(); st.role = i; st.now = -1; st.open = st.hit = null;
+    hush(); st.role = i; st.now = -1; st.open = null;
     L.open(L.roles[i].w); st.more = false;
     S.detent(1 - i / 4);
     note(true);
     paint();
   }
-  /* where the list of words is right now, in px, and its mark: a turn made while it is still moving goes on from there */
+  /* where the list of words is right now, in px: a turn made while it is still moving goes on from there */
   function reelAt() {
-    const reel = document.querySelector('#lens .freel'), y = el => new DOMMatrix(getComputedStyle(el).transform).f;
-    return reel && { key: reel.dataset.key, y: y(reel), mark: y(reel.parentNode.querySelector('.mk')) };
+    const reel = document.querySelector('#lens .freel');
+    return reel && { key: reel.dataset.key, y: new DOMMatrix(getComputedStyle(reel).transform).f };
   }
   function setFam(i) {
     const f = X.family(st);

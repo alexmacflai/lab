@@ -127,7 +127,8 @@ window.Formant = (() => {
     }
     return wave;
   }
-  /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
-  const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
+  /* the sounds to borrow, where they open onto a vowel: a k, which the synthesiser makes as a held hiss that reads as ch,
+     and an n, whose hum it makes so close to its l that designer ends in "luh" */
+  const borrowed = (marks, i) => 'kn'.includes(parts(marks[i].id)[0]) && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
   return { frames, parts, match, level, borrow, borrowed };
 })();

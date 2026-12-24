@@ -105,8 +105,6 @@ main.moved .axis::after{background:var(--instrument-border)}
 .scale li{display:grid;grid-template-columns:var(--words,258px) minmax(0,1fr);height:56px;align-items:center;position:relative}
 .scale .w{font:var(--display-s);line-height:37px;margin:7px 0 0 -6px;padding:0 6px 6px;border-radius:2px;white-space:nowrap;justify-self:start;cursor:pointer}
 .scale .w.kf{box-shadow:none}
-.scale li.hit .w{color:var(--language-synonym)}
-.scale li.hit.ant .w{color:var(--language-antonym)}
 .bar{display:flex;gap:5px}
 .bar i{flex:1;height:8px;background:var(--instrument-track)}
 .bar s{display:block;height:8px;background:var(--language-synonym)}
@@ -131,8 +129,11 @@ main[data-lens=dissect] #head{padding-bottom:82px}
 main:is([data-lens=transform],[data-lens=dissect]) .nil{padding-top:24px}
 .forms{position:relative;height:100vh;clip-path:inset(0 -60px 0 -60px);-webkit-user-select:none;user-select:none}
 .forms.past::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--instrument-border)}
-.mk{position:absolute;left:-15px;top:142px;width:3px;height:40px;background:var(--interaction-active);transition:transform .24s var(--ease)}
+.mk{position:absolute;left:-15px;top:142px;width:3px;height:40px;background:var(--interaction-active)}
 .shared .mk{top:92px}
+/* a word that has turned past the top is gone once the wheel has stopped, tails of its letters included */
+.freel li.gone{animation:gone 0s .24s forwards}
+@keyframes gone{to{visibility:hidden}}
 /* the keyboard marks the word itself */
 body[data-kb=words] .mk{display:none}
 .freel{--gap:40px;list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0;transition:transform .24s var(--ease)}
@@ -245,12 +246,13 @@ body.ctl #veil{display:block}
 #radial line{stroke:var(--instrument-major-tick);stroke-width:2}
 #radial line.aim,#radial .needle,#radial .hub{stroke:var(--interaction-active)}
 #radial .hub{fill:none;stroke-width:2}
-/* every form shows its word class; the current form and the one pointed at show their word as well */
+/* every form shows its word class; the current form and the one pointed at show their word as well. The current one
+   keeps its place wherever the needle points. */
 #radial button{position:absolute;border:0;min-height:0;padding:0;font:var(--label-compact);font-stretch:var(--condensed);color:var(--foreground-secondary);text-align:center;white-space:nowrap;transform:translate(-50%,-10px)}
 #radial button.r{text-align:left;transform:translate(0,-10px)}
 #radial button.l{text-align:right;transform:translate(-100%,-10px)}
-#radial button.r.aim{transform:translate(0,-39px)}
-#radial button.l.aim{transform:translate(-100%,-39px)}
+#radial button.r:is(.aim,.cur){transform:translate(0,-39px)}
+#radial button.l:is(.aim,.cur){transform:translate(-100%,-39px)}
 #radial button.m{transform:translate(-50%,-100%)}
 #radial button.b{transform:translate(-50%,0)}
 #radial button b{display:inline-block;font-weight:400;padding:0 6px;background:var(--background-canvas)}
@@ -261,7 +263,7 @@ body.ctl #veil{display:block}
 #radial button.cur span{color:var(--interaction-active)}
 #radial button.cur b{color:var(--background-canvas);background:var(--interaction-active)}
 
-@media(prefers-reduced-motion:reduce){#word,#lens,#dial,#dreel,#dreel span,.freel,.mk{transition:none}}
+@media(prefers-reduced-motion:reduce){#word,#lens,#dial,#dreel,#dreel span,.freel{transition:none}}
 
 
 /* Dictionary: the index above the lenses. One reading position, halfway down the room above the bar of keys, shared by
