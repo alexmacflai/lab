@@ -93,6 +93,28 @@ window.Formant = (() => {
     }
     return out;
   }
+  /* The reading reports the end of a nasal late: its mouth opens into the vowel well before the time it gives. Left
+     so, the swell of the vowel is laid over the hum, and designer ends in "luh". The opening is where the sound above
+     the hum rises most steeply, within the second part of the nasal; the vowel is moved to start there. */
+  function settle(marks, ref, refHz) {
+    const HUM = 1000, RISE = 0.006, MS = 0.001;
+    /* what lies above the hum, by taking a slow average away twice */
+    let high = ref;
+    for (let n = 0; n < 2; n++) { let low = 0; const c = 1 - Math.exp(-2 * Math.PI * HUM / refHz); high = high.map(v => v - (low += c * (v - low))); }
+    /* over one beat of the reading's voice, so that the beats themselves do not count as rises */
+    const half = refHz * 0.0055, loud = t => {
+      let sum = 0;
+      for (let i = Math.max(0, Math.round(t * refHz - half)); i < Math.min(high.length, t * refHz + half); i++) sum += high[i] * high[i];
+      return Math.log(sum + 1e-7);
+    };
+    return marks.map((m, i) => {
+      const before = marks[i - 1];
+      if (!before || T[parts(m.id)[0]][0] !== 'v' || T[parts(before.id)[0]][0] !== 'n') return m;
+      let best = 0, at = m.t;
+      for (let t = before.t + (m.t - before.t) * 0.35; t < m.t; t += MS) { const up = loud(t + RISE) - loud(t - RISE); if (up > best) { best = up; at = t; } }
+      return { ...m, t: at };
+    });
+  }
   /* Gives the synthesiser's sound the loudness of a reference reading, moment by moment: where the reference is
      silent this goes silent, where it bursts this bursts. The tone stays the synthesiser's. Loudness is read over
      WIN seconds, a little more than one beat of the voice's pitch, so the buzz itself is left alone. */
@@ -127,8 +149,7 @@ window.Formant = (() => {
     }
     return wave;
   }
-  /* the sounds to borrow, where they open onto a vowel: a k, which the synthesiser makes as a held hiss that reads as ch,
-     and an n, whose hum it makes so close to its l that designer ends in "luh" */
-  const borrowed = (marks, i) => 'kn'.includes(parts(marks[i].id)[0]) && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
-  return { frames, parts, match, level, borrow, borrowed };
+  /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
+  const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
+  return { frames, parts, settle, match, level, borrow, borrowed };
 })();

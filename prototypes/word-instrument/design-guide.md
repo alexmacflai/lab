@@ -92,7 +92,7 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 - The headword's baseline and the mode dial stay in the same place in every mode.
 - A long list scrolls away under a line below the headword. The line appears once the list has moved.
 - Whatever the keyboard is on stays in view: never above that line, and never under the shortcuts.
-- Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen. Neither the mark nor the places of the words move when words turn out of sight.
+- Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen. Neither the mark nor the places of the words move when words turn out of sight. The tails of letters may show below the line, as a sign that there is more above.
 - On a phone, a tooltip opens under its word and the face goes under Play.
 
 ## Controls
@@ -131,7 +131,7 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 
 - Up and down change the mode while the keyboard is on the dial. In a list they preview, and Return opens.
 - The dial and the parts in Dissect have no focus box. The needle and the colour already show the place.
-- Moving the pointer does not take the keyboard off a list. A click, scroll or drag does.
+- A click, scroll or drag takes the keyboard off a list. In Compare, moving the mouse does too, because the mouse opens words there.
 
 ## Empty states
 

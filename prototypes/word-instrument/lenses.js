@@ -43,7 +43,7 @@ window.Lenses = (() => {
 
   /* The list of words under Transform and Dissect: a wheel that turns behind a fixed mint mark. The mark is at the
      second place, so one word shows above it and as many below as the page has room for. Words that have turned past
-     the first place are out of sight, and a line marks where. Neither the mark nor the places move for it.
+     the first place leave under a line, and the tails of their letters may still show below it: they say there is more above. Neither the mark nor the places move for it.
      rows: how many; at: the one marked; row(i): its inside and attributes; key: which list this is. st.reel is
      where the list on the page stands now: the same list, drawn again, moves on from there. */
   function wheel(st, { rows, at, row, key, step, kind, c }) {
@@ -51,7 +51,7 @@ window.Lenses = (() => {
     /* only the rows that can be seen are drawn: where the wheel stands, and all it passes on its way there */
     const top = Math.min(y, was.y), end = Math.max(y, was.y), room = Math.max(innerHeight, screen.height);
     let html = '';
-    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : i < at - 1 ? 'gone' : ''}" style="top:${i * step}px"${row(i)}</li>`;
+    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : ''}" style="top:${i * step}px"${row(i)}</li>`;
     return `<div class="forms ${kind}${at > 1 ? ' past' : ''}" style="--c:${c}"><i class="mk"></i><ul class="freel" data-key="${key}" data-to="${y}" data-unit="px" style="transform:translateY(${was.y}px)">${html}</ul></div>`;
   }
   const tip = (pos, gloss) => `<span class="g"><b>${SHORT[pos] || pos}</b><span>${cap(gloss)}</span></span>`;

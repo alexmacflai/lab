@@ -3,7 +3,7 @@
    each of those already shows itself. Tab puts the keyboard on the one thing that needs saying: the lens's list
    of words, marked with a mint box, or a definition too long for the page, marked with a bar to scroll by. There
    the arrows act on it; Tab goes back to rest, Escape too from a list, and so does a click, a scroll or a drag. Moving the
-   pointer does not. What the arrows pass over in a list is only looked at: Enter takes it, and leaving puts it back.
+   mouse does so in Compare only, where it opens the words it passes. What the arrows pass over in a list is only looked at: Enter takes it, and leaving puts it back.
    The bar along the bottom lists the keys that do something where you are, and nothing else. */
 window.Keys = (() => {
   const A = window.App, L = window.LEX, F = window.Fav, D = window.Dict, S = window.Sound, X = window.Lenses;
@@ -86,6 +86,15 @@ window.Keys = (() => {
     if (dirty) setTimeout(() => A.paint(), 0);
   }
   ['pointerdown', 'wheel'].forEach(t => addEventListener(t, rest, { capture: true, passive: true }));
+  /* Compare opens a word under the mouse as it does the one the keyboard is on, so the last one used has it. A few
+     pixels are let pass: a hand resting on the mouse, or letting go of it after a drag, is not using it. */
+  const STILL = 6;
+  let rested = null;
+  addEventListener('pointermove', e => {
+    if (group !== 'words' || st.lens !== 'compare' || e.pointerType !== 'mouse') { rested = null; return; }
+    rested ??= [e.clientX, e.clientY];
+    if (Math.hypot(e.clientX - rested[0], e.clientY - rested[1]) > STILL) { rested = null; rest(); }
+  }, { passive: true });
 
   /* the bar to scroll a long definition by: it stands beside the text, its handle as long as the share in view */
   function place() {

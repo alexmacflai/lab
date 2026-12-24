@@ -131,9 +131,6 @@ main:is([data-lens=transform],[data-lens=dissect]) .nil{padding-top:24px}
 .forms.past::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--instrument-border)}
 .mk{position:absolute;left:-15px;top:142px;width:3px;height:40px;background:var(--interaction-active)}
 .shared .mk{top:92px}
-/* a word that has turned past the top is gone once the wheel has stopped, tails of its letters included */
-.freel li.gone{animation:gone 0s .24s forwards}
-@keyframes gone{to{visibility:hidden}}
 /* the keyboard marks the word itself */
 body[data-kb=words] .mk{display:none}
 .freel{--gap:40px;list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:0;transition:transform .24s var(--ease)}
