@@ -19,26 +19,31 @@
   /* Body XS, Label Compact and the two dial styles are condensed: font-stretch goes after the style, which resets it */
   --condensed:90%;
 
+  /* both dials fade towards their ends */
+  --fade:linear-gradient(rgb(0 0 0/.2),#000 21%,#000 79%,rgb(0 0 0/.2));
   /* the bar of shortcuts, where there is one */
   --bar:40px;
+  /* the word's baseline, a third of the way down the page in every lens */
+  --line:33.4vh;
   --ease:cubic-bezier(.2,.8,.2,1)}
+@supports(height:1svh){:root{--line:33.4svh}}
 @media(hover:none){:root{--bar:0px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--background-canvas);color:var(--foreground-primary)}
-body{position:relative;font:var(--body-l);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:748px;margin:0 auto;overflow:hidden}
+body{position:relative;font:var(--body-l);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;max-width:768px;margin:0 auto;overflow:hidden}
 button{font:var(--label-l);color:var(--foreground-primary);background:none;border:1px solid var(--instrument-border);border-radius:0;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
 button:focus-visible{outline:1px solid var(--interaction-active);outline-offset:2px}
 [hidden]{display:none!important}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
+main{--w0:clamp(40px,13.7vw,96px);flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 *{scrollbar-width:none}
 *::-webkit-scrollbar{display:none}
 
-/* The word: its baseline sits 35.4% down the page in every lens */
-#head{--ws:calc(clamp(40px,13.7vw,96px)*var(--k,1));--w0:clamp(40px,13.7vw,96px);position:sticky;top:0;background:var(--background-canvas);padding-top:calc(35.4vh - var(--w0)*.787 - 5px);padding-top:calc(35.4svh - var(--w0)*.787 - 5px);z-index:1}
+/* The word: its baseline sits on --line */
+#head{display:flow-root;--ws:calc(var(--w0)*var(--k,1));position:sticky;top:0;background:var(--background-canvas);padding-top:calc(var(--line) - var(--w0)*.83);z-index:1}
 #row{display:flex;align-items:flex-end;gap:16px;margin-bottom:5px}
 #wbox{position:relative;flex:1;height:var(--w0);display:flex;align-items:flex-end}
 /* a word too long for its room is set smaller, by --k, and keeps its baseline */
-#word{flex:none;margin-bottom:calc((var(--w0) - var(--ws))*.213);font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
+#word{flex:none;margin-bottom:calc((var(--w0) - var(--ws))*.17);font:var(--ws)/1 var(--serif);white-space:nowrap;display:inline-block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:opacity .18s}
 #word.out{opacity:0}
 .word .g{display:inline-block;width:.18em}
 .word [data-hp]{transition:color .18s}
@@ -46,22 +51,23 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 #word.stemlit .st{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
 #word.stemlit .en,.word .end{color:var(--language-transformation)}
 /* the readout belongs to the word: it wraps before the room kept for the lens dial */
-#sub{margin-top:6px;margin-right:145px}
+#sub{margin-top:6px;margin-right:176px}
 .sub{font:var(--body-l)}
 #sub:empty{display:none}
 .sub span{font:var(--mono-m);color:var(--language-transformation);margin-right:16px}
 #lens{padding-top:32px;transition:opacity .18s}
 #lens.out{opacity:0}
 
-/* The lens dial: a fixed mint mark reads the current lens off a graduated tape */
-#dial{flex:none;width:140px;margin-right:-11px;height:70px;margin-bottom:calc(var(--w0)*.22 - 5px);position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize;transition:opacity .18s}
-#dial::before{content:'';position:absolute;left:0;top:0;bottom:0;width:29px;border-top:1px solid var(--instrument-major-tick);border-bottom:1px solid var(--instrument-major-tick)}
-#dial::after{content:'';position:absolute;left:0;top:50%;width:29px;height:2px;margin-top:-1px;background:var(--interaction-active)}
+/* The lens dial: a fixed mint needle reads the current lens off a ruler that fades towards its ends, as the index's does */
+#dial{flex:none;width:160px;height:76px;margin:calc(var(--w0)*.83 - 71px) 0 calc(var(--w0)*.17 - 5px);position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ns-resize;transition:opacity .18s;-webkit-mask:var(--fade);mask:var(--fade)}
+#dial::after{content:'';position:absolute;left:0;top:50%;width:32px;height:2px;margin-top:-1px;background:var(--interaction-active)}
+@media(max-width:560px){#dial{width:129px}#row{gap:12px}#sub{margin-right:141px}}
 #dreel{position:absolute;left:0;right:0;top:50%;transition:transform .22s var(--ease)}
-#dreel span{position:absolute;left:44px;right:0;height:24px;transform:translateY(-50%);font:var(--label-m);color:var(--foreground-secondary);opacity:0;transition:opacity .22s,color .22s}
+#dreel span{position:absolute;left:44px;right:0;height:24px;transform:translateY(-50%);font:var(--label-m);color:var(--foreground-hint);opacity:0;transition:opacity .22s,color .22s}
 #dreel span.near{opacity:1}
 #dreel span.on{opacity:1;color:var(--foreground-primary)}
-#dreel i{position:absolute;left:0;width:8px;height:1px;background:var(--instrument-minor-tick)}
+#dreel i{position:absolute;left:24px;width:8px;height:1px;margin-top:-.5px;background:var(--instrument-minor-tick)}
+#dreel i.M{left:12px;width:20px;background:var(--instrument-major-tick)}
 
 /* Define */
 .sense{display:grid;grid-template-columns:33px minmax(0,1fr);margin:0 0 18px}
@@ -75,24 +81,36 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 40px}
 .phr{display:flex;flex-wrap:wrap;gap:10px 21px;margin-top:16px}
 .phr span{font:var(--body-s);color:var(--foreground-secondary)}
 
-/* Compare: one axis, synonyms to the left of it and antonyms to the right */
-main[data-lens=compare] #lens{padding-top:8px}
-.axis{display:flex;justify-content:space-between;margin:-2px 0 4px 29%;font:var(--mono-m)}
-.axis span{color:var(--language-synonym)}
-.axis span+span{color:var(--language-antonym)}
-.scale{list-style:none;margin:0;padding:0;position:relative}
-.scale::before{content:'';position:absolute;left:64.5%;top:6px;bottom:7px;border-left:1px solid var(--instrument-major-tick)}
-.scale li{display:grid;grid-template-columns:29% minmax(0,1fr);height:39px;align-items:center;position:relative}
-.scale .w{font:var(--display-xs);white-space:nowrap;justify-self:start;cursor:pointer}
+/* Compare: one axis, synonyms to the left of it and antonyms to the right. --words is the width kept for the words,
+   as wide as the longest of them asks; --x is the width of a row's own word. Both are measured in app.js. */
+main[data-lens=compare] #lens{padding-top:0}
+/* the names of the two sides stay under the word while the rows scroll away beneath them */
+.axis{position:sticky;top:calc(var(--line) + var(--w0)*.17 + 5px);z-index:3;display:flex;justify-content:space-between;margin:0 -8px;padding:34px 8px 8px calc(var(--words,258px) + 8px);background:var(--background-canvas);font:var(--mono-xs)}
+.axis::after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:1px}
+main.moved .axis::after{background:var(--instrument-border)}
+.axis .syn{color:var(--language-synonym)}
+.axis .ant{color:var(--language-antonym)}
+.axis .none{color:var(--foreground-hint)}
+.nil{margin:0;padding-top:34px;font:var(--body-m);color:var(--foreground-secondary)}
+.scale{list-style:none;margin:-6px 0 0;padding:0;position:relative}
+.scale::before{content:'';position:absolute;left:calc(50% + var(--words,258px)/2 - .5px);top:15px;bottom:21px;width:1px;background:var(--instrument-minor-tick)}
+.scale li{display:grid;grid-template-columns:var(--words,258px) minmax(0,1fr);height:56px;align-items:center;position:relative}
+.scale .w{font:var(--display-s);line-height:37px;margin:7px 0 0 -6px;padding:0 6px 6px;border-radius:2px;white-space:nowrap;justify-self:start;cursor:pointer}
+.scale .w.kf{box-shadow:none}
 .scale li.hit .w{color:var(--language-synonym)}
 .scale li.hit.ant .w{color:var(--language-antonym)}
-.bar{position:relative;height:8px;background:var(--instrument-track)}
-.bar s{position:absolute;top:0;height:8px;background:var(--language-synonym)}
+.bar{display:flex;gap:5px}
+.bar i{flex:1;height:8px;background:var(--instrument-track)}
+.bar s{display:block;height:8px;background:var(--language-synonym)}
+.bar i:first-child s{margin-left:auto}
 .scale li.ant .bar s{background:var(--language-antonym)}
-.scale .g{display:none;position:absolute;left:29%;top:calc(100% - 12px);width:51.3%;min-height:66px;box-sizing:border-box;z-index:2;padding:9px 8px 7px 66px;font:var(--body-m);background:var(--background-canvas)}
-.scale .g b{position:absolute;left:1.5px;top:9px;font:var(--mono-m);color:var(--language-transformation)}
-.scale li.open .g{display:block}
-@media(hover:hover){.scale li:hover .g{display:block}}
+/* a word's meaning floats beside it */
+.scale .g{display:none;position:absolute;left:calc(var(--x,234px) + 24px);top:14px;width:max-content;max-width:calc(100% - var(--x,234px) - 24px);z-index:2;gap:16px;padding:6px 12px;border-radius:2px;font:var(--body-m);background:var(--instrument-track);pointer-events:none}
+.scale .g b{flex:none;font:var(--mono-m);line-height:26px;color:var(--language-transformation)}
+.scale li.open .g{display:flex}
+@media(hover:hover){.scale li:hover .g{display:flex}}
+/* on a phone the words are smaller, and a meaning opens under its word */
+@media(max-width:560px){.scale .w{font:var(--display-xs)}.scale .g{left:0;top:48px;max-width:100%}}
 
 /* Transform: a readout under the word, then a wheel of the forms turning under a fixed mint mark */
 main[data-lens=transform] #lens{padding-top:20px;touch-action:none}
@@ -250,7 +268,7 @@ body.trip #dict{background:none}
 #dict.empty .drows,#dict.empty .ddial,#dict.going .drows,#dict.going .dhint{opacity:0;pointer-events:none}
 .dr{position:absolute;left:0;top:calc(var(--w0)*-.5);height:var(--w0);font:var(--w0)/1 var(--serif);white-space:nowrap;transform-origin:0 50%;cursor:pointer}
 /* the dial: a tall ruler beside the index, read at a fixed mint needle and fading towards its ends */
-.ddial{position:absolute;left:calc(100% - 146px);top:calc(var(--w0)*-2.25);width:44px;height:calc(var(--w0)*4.5);overflow:hidden;cursor:ns-resize;touch-action:none;transition:opacity .2s;-webkit-mask:var(--fade);mask:var(--fade);--fade:linear-gradient(rgb(0 0 0/.2),#000 21%,#000 79%,rgb(0 0 0/.2))}
+.ddial{position:absolute;left:calc(100% - 146px);top:calc(var(--w0)*-2.25);width:44px;height:calc(var(--w0)*4.5);overflow:hidden;cursor:ns-resize;touch-action:none;transition:opacity .2s;-webkit-mask:var(--fade);mask:var(--fade)}
 .ddial::after{content:'';position:absolute;left:0;top:50%;width:32px;height:2px;margin-top:-1px;background:var(--interaction-active);z-index:2}
 .dtape{position:absolute;left:32px;top:50%}
 .dtape i{position:absolute;right:0;top:0;width:8px;height:1px;background:var(--instrument-minor-tick)}
@@ -336,8 +354,6 @@ body.dict #fav{visibility:hidden}
 .freel li b{font-weight:400}
 body[data-kb=words] .wdial .fix{color:var(--background-canvas)}
 body[data-kb=words] .forms::before{display:none}
-/* while the keyboard is on a group of the lens, the navigation's own mark stands back */
-body[data-kb=words] #dial::after,body[data-kb=scroll] #dial::after{background:var(--instrument-minor-tick)}
 .freel li b.kf{display:inline-block;line-height:40px;margin:4px 0;vertical-align:top}
 /* A definition longer than the page, reached with Tab: a bar to scroll it by, its handle in mint */
 #rail{position:fixed;display:none;width:2px;background:var(--instrument-track);z-index:4}

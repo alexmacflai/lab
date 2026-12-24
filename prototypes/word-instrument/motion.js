@@ -81,9 +81,12 @@ window.Motion = (() => {
     const pad = parseFloat(getComputedStyle(lens).paddingTop);
     /* text scrolled up behind the word stays behind it */
     const under = Math.max(0, head - lr.top - pad);
+    /* Compare's names of its sides have stayed in place while the rows scrolled: they are left where they stood */
+    const axis = lens.querySelector('.axis'), held = axis ? axis.getBoundingClientRect().top - lr.top - pad : 0;
     keep(word, 'word flying' + (ipa ? ' ipa' : ''), wr.left, wr.top, wr.width + 1, `font-size:${getComputedStyle(word).fontSize};--k:${getComputedStyle(word).getPropertyValue('--k')}`);
     keep(sub, 'sub', sr.left, sr.top, sr.width, '');
     const body = keep(lens, 'gone', lr.left, lr.top + pad, lr.width, '');
+    if (axis) { axis.style.position = 'relative'; axis.style.top = held + 'px'; }
     if (body && under) body.style.clipPath = `inset(${under}px -60px -100vh -60px)`;
     past.getAnimations().forEach(a => a.cancel());
     past.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'linear', fill: 'both' }).onfinish = () => past.replaceChildren();
@@ -114,7 +117,7 @@ window.Motion = (() => {
     const a = big.getBoundingClientRect(), b = small.getBoundingClientRect();
     const dx = b.left - a.left, dy = b.top + b.height / 2 - a.top - a.height / 2, open = 'inset(0px 0px 0px 0px)';
     /* closed, a window shows the needle and nothing else */
-    const shut = r => `inset(${r.height / 2 - 1}px ${Math.max(0, r.width - 29)}px ${r.height / 2 - 1}px 0px)`;
+    const shut = r => `inset(${r.height / 2 - 1}px ${Math.max(0, r.width - 32)}px ${r.height / 2 - 1}px 0px)`;
     /* each dial: how it stands in the index, and how it stands in a lens */
     const ends = [
       [{ translate: '0px 0px', clipPath: open }, { translate: `${dx}px ${dy}px`, clipPath: shut(a) }],

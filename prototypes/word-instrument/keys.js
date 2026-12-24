@@ -90,6 +90,15 @@ window.Keys = (() => {
   main.addEventListener('scroll', () => { main.classList.toggle('moved', main.scrollTop > 1); if (group === 'scroll') place(); }, { passive: true });
   addEventListener('resize', () => { if (group && reach() !== group) enter(''); else if (group === 'scroll') place(); render(); });
 
+  /* a list longer than the page follows the keyboard: the row it is on stays between the names of the two sides and
+     the bar of keys, with the start of the next one in sight */
+  function reveal() {
+    const li = rows()[row], axis = document.querySelector('.axis');
+    if (!li || !axis) return;
+    const r = li.getBoundingClientRect(), over = r.top - 28 - axis.getBoundingClientRect().bottom, under = r.bottom + 28 - bar.getBoundingClientRect().top;
+    const by = over < 0 ? (row ? over : -main.scrollTop) : under > 0 ? under : 0;
+    if (by) main.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
   function move(d, side) {
     if (side) {
       /* left and right are Dissect's alone: they move along the pieces of the word, wherever the keyboard is */
@@ -110,7 +119,7 @@ window.Keys = (() => {
     if (group === 'words') {
       if (st.lens === 'compare') {
         const n = Math.max(0, Math.min(rows().length - 1, row + d));
-        if (n === row) S.dull(); else { row = n; S.tick(0.6); mark(); }
+        if (n === row) S.dull(); else { row = n; S.tick(0.6); mark(); reveal(); }
       }
       else if (st.lens === 'transform') {
         const n = Math.max(0, Math.min(L.roles.length - 1, st.pick + d));
@@ -165,7 +174,7 @@ window.Keys = (() => {
     }
     const keep = ['keep', F.has(L.word) ? 'Unfavourite' : 'Favourite'], mode = ['updown', 'Change mode'], index = ['esc', 'Back to index'];
     const part = st.lens === 'dissect' && L.morphemes.length > 1 && ['sides', 'Select part'];
-    if (group === 'words') return [['tab', 'Leave words'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
+    if (group === 'words') return [['tab', 'Focus navigation'], ['updown', 'Select word'], part, ['enter', 'Open word'], ['esc', 'Cancel']];
     if (group === 'scroll') return [['tab', 'Leave definition'], ['updown', 'Scroll'], ['esc', 'Cancel']];
     if (st.lens === 'define') return [long() && ['tab', 'Scroll definition'], (L.example || L.collocations.length) && ['e', st.more ? 'Hide examples' : 'Show examples'], keep, mode, index];
     if (st.lens === 'pronounce') return [['space', st.playing ? 'Pause' : 'Play'], ['s', st.slow ? '1× speed' : '0.5× speed'], keep, index];

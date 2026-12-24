@@ -219,7 +219,7 @@ window.Dict = (() => {
     }
     pool.forEach((r, j) => { if (!seen.has(j)) { r.remove(); pool.delete(j); } });
     /* A heart stands beside each favourite, outside the column of words, so that no word moves to make room.
-       It is large and in colour at the reading position, middle-sized on the two entries either side, and small
+       It is large and in colour at the reading position, middle-sized on the entry either side, and small
        beyond. A word that is not kept is offered a faint heart while the pointer rests on it; a finger cannot
        rest, so the word being read always has one. */
     const kept = new Set(), offer = el.classList.contains('empty') ? -1 : F.hovers ? hover : st.sel;
@@ -230,7 +230,7 @@ window.Dict = (() => {
       if (e >= 4 || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
-      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 2.5 ? 2 : 1;
+      const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
       if (!h) {
         h = { el: F.heart(), gone: 0 }; h.el.dataset.j = j; heartsEl.append(h.el); hearts.set(j, h);
         /* it is drawn first in the colour of the list just left, whole, and then takes the new colour */

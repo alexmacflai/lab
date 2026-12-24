@@ -4,6 +4,7 @@ window.Lenses = (() => {
   const hue = { prefix: 'var(--language-prefix)', root: 'var(--language-root)', suffix: 'var(--language-suffix)' };
   const cut = x => L.word.slice(x.a, x.b + 1);
   const cap = s => s[0].toUpperCase() + s.slice(1);
+  const SHORT = { adjective: 'adj', adverb: 'adv' }; /* word classes in a tooltip */
   const ROW = 68 / 40, FORM = 93; /* wheel steps: ems of the wheel's type, and px */
 
   /* the plain word, split into its pieces so a pointer can find them, and again where the stem gives way
@@ -28,15 +29,16 @@ window.Lenses = (() => {
      meaning down to the most opposite */
   function compare(st) {
     const row = ([w, c, g], side, i) => {
-      const pct = (c * 50).toFixed(1), id = (side > 0 ? 's' : 'a') + i;
-      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g"><b>${L.pos}</b>${g}</span></li>`;
+      const id = (side > 0 ? 's' : 'a') + i, fill = `<s style="width:${(c * 100).toFixed(1)}%"></s>`;
+      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><i>${side > 0 ? fill : ''}</i><i>${side < 0 ? fill : ''}</i></div><span class="g"><b>${SHORT[L.pos] || L.pos}</b><span>${g}</span></span></li>`;
     };
+    const syn = L.synonyms.slice(0, L.shown.syn), ant = L.antonyms.slice(0, L.shown.ant);
+    if (!syn.length && !ant.length) return { word: plain(), sub: '', body: '<p class="nil">No synonyms or antonyms listed.</p>' };
     return {
       word: plain(), sub: '',
-      /* a side with no words has no label either */
-      body: `<div class="axis"><span>${L.synonyms.length ? 'Synonym' : ''}</span><span>${L.antonyms.length ? 'Antonym' : ''}</span></div><ul class="scale">` +
-        L.synonyms.slice(0, L.shown.syn).map((r, i) => row(r, 1, i)).join('') +
-        L.antonyms.slice(0, L.shown.ant).map((r, i) => row(r, -1, i)).reverse().join('') + '</ul>'
+      /* a side with no words says so */
+      body: `<div class="axis">${syn.length ? '<span class="syn">Synonym</span>' : '<span class="none">No synonyms</span>'}${ant.length ? '<span class="ant">Antonym</span>' : '<span class="none">No antonyms</span>'}</div><ul class="scale">` +
+        syn.map((r, i) => row(r, 1, i)).join('') + ant.map((r, i) => row(r, -1, i)).reverse().join('') + '</ul>'
     };
   }
 

@@ -80,10 +80,19 @@
     for (let i = 0; i < 12 && w > room && k > low; i++) { k = Math.max(low, Math.floor(k * room / w * 1000) / 1000); w = set(k); }
     /* where there are more columns than the room can hold, as on a phone, small type would gain nothing */
     if (w > room && st.lens === 'dissect') set(Math.max(low, .6));
-    alignIpa(); alignDial();
+    alignIpa(); alignDial(); alignRows();
     const wr = word.getBoundingClientRect(), bd = document.body.getBoundingClientRect();
     heart.style.top = (wr.top + wr.height / 2 - bd.top) + 'px';
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => { el.style.transform = `translateY(${el.dataset.to}${el.dataset.unit || 'em'})`; })));
+  }
+  /* Compare's bars start after its longest word, and never nearer than they do beside a word of usual length.
+     Each meaning opens a fixed distance from its own word. */
+  function alignRows() {
+    const list = document.querySelector('#lens .scale');
+    if (!list) return;
+    const rows = [...list.children], wide = rows.map(li => li.querySelector('.w').offsetWidth - 12);
+    rows.forEach((li, i) => li.style.setProperty('--x', wide[i] + 'px'));
+    $('lens').style.setProperty('--words', Math.max(Math.min(258, list.clientWidth * .36), Math.round(Math.max(...wide)) + 24) + 'px');
   }
   /* line the syllables' sounds up on one row, a fixed distance under the word's baseline */
   function alignIpa() {
@@ -125,9 +134,10 @@
     if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
     st.lens = lens; if (lens !== 'compare') { st.open = null; st.hit = null; }
     S.lock((order.indexOf(lens) - 1) / 4);
-    $('main').scrollTo({ top: 0 });
     note(true);
     paint(true);
+    /* only now, so that what is left behind fades where it stood */
+    $('main').scrollTo({ top: 0 });
   }
 
   /* Each word opened is a step in the browser's history, so Back returns to the word before, in the lens
