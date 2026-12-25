@@ -103,6 +103,22 @@
       "preview": "prototypes/word-strata/preview.jpg"
     },
     {
+      "slug": "word-map",
+      "title": "Word map",
+      "description": "A map of a hundred common words that come apart as you zoom into them, from stem to single letters.",
+      "date": "2026-12-14",
+      "listed": false,
+      "tags": [
+        "Pointer",
+        "Gesture",
+        "Typography",
+        "Motion",
+        "Sound"
+      ],
+      "url": "prototypes/word-map/index.html",
+      "preview": "prototypes/word-map/preview.jpg"
+    },
+    {
       "slug": "venetian-blinds",
       "title": "Venetian blinds",
       "description": "An empty wall lit through venetian blinds, following the time and weather where the visitor is.",
