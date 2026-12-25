@@ -192,8 +192,8 @@
       "title": "Keyhole",
       "description": "A black screen with a keyhole you approach by scrolling, until you are looking through it into a video with sound.",
       "date": "2026-11-04",
-      "status": "published",
-      "listed": true,
+      "status": "hidden",
+      "listed": false,
       "tags": [
         "Scroll",
         "Motion",
@@ -224,8 +224,8 @@
       "title": "Pen Pals",
       "description": "Autonomous pens draw on a small DOS-style canvas, and you can draw alongside them.",
       "date": "2026-11-03",
-      "status": "published",
-      "listed": true,
+      "status": "in progress",
+      "listed": false,
       "tags": [
         "Drawing",
         "Generative",
