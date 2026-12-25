@@ -11,9 +11,10 @@ python3 knowledge/tools/adf.py route            # regenerate folder routing tabl
 python3 knowledge/tools/adf.py route --check    # exit 1 if a routing table is out of date
 python3 knowledge/tools/adf.py check            # report problems; exit 1 on errors
 python3 knowledge/tools/adf.py check --strict   # also exit 1 on warnings
+python3 knowledge/tools/adf.py log-stub         # print the start of a development log entry
 ```
 
-Both commands cover only `AGENTS.md`, `knowledge/` and `.agents/skills/`; the rest of the project is never checked or changed. `route` rewrites only the lines between routing markers. `check` reports broken links, invalid front-matter, descriptions and skill headers, unknown tags, misplaced kinds, bad names, missing or malformed folder READMEs, stale routing tables, unreachable files and possible secrets as errors. It reports size budgets, long descriptions and unverified docs as warnings. It skips files git ignores.
+`route` and `check` cover only `AGENTS.md`, `knowledge/` and `.agents/skills/`; the rest of the project is never checked or changed. `route` rewrites only the lines between routing markers. `check` reports broken links, invalid front-matter, descriptions and skill headers, unknown tags, misplaced kinds, bad names, missing or malformed folder READMEs, stale routing tables, unreachable files and possible secrets as errors. It reports size budgets, long descriptions and unverified docs as warnings. It skips files git ignores. For the [development log](../development-log/README.md), it also reports entries without a known subproject and prototypes missing from the register as errors, and a branch without an entry as a warning.
 
 ## Pre-commit hook
 
