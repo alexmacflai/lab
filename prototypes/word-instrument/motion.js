@@ -111,6 +111,13 @@ window.Motion = (() => {
     const mid = all.some(el => mine(el).length), was = all.map(el => { const cs = getComputedStyle(el); return { translate: cs.translate, clipPath: cs.clipPath }; });
     all.forEach(el => mine(el).forEach(a => a.cancel()));
     if (calm.matches) return;
+    /* On a phone the lenses' dial is a bar along the bottom that never leaves: only the index's own scale opens
+       and closes, where it stands. */
+    if (matchMedia('(max-width: 560px)').matches) {
+      const r = big.getBoundingClientRect(), shut = `inset(${r.height / 2 - 1}px ${Math.max(0, r.width - 32)}px ${r.height / 2 - 1}px 0px)`, ends = [{ clipPath: 'inset(0px 0px 0px 0px)' }, { clipPath: shut }];
+      big.animate([mid ? { clipPath: was[0].clipPath } : ends[into ? 0 : 1], ends[into ? 1 : 0]], { id: 'dial', duration: TIME, easing: EASE, fill: 'both' });
+      return;
+    }
     /* the lenses' scale is already on its lens when its window opens */
     const reel = document.getElementById('dreel');
     if (into) { reel.style.transition = 'none'; void reel.offsetWidth; reel.style.transition = ''; }

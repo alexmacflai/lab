@@ -7,12 +7,28 @@ window.Dict = (() => {
   const el = $('dict'), col = el.querySelector('.dcol'), wrap = el.querySelector('.dw'), input = $('dq'), mirror = el.querySelector('.dm');
   const rowsEl = el.querySelector('.drows'), heartsEl = el.querySelector('.dhs'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
-  const Y = [0, 103.5, 168, 219.5, 260], SIZE = [1, 0.5, 0.375, 0.2917, 0.23], ALPHA = [1, 1, 1, 0.5, 0];
+  let Y = [0, 103.5, 168, 219.5, 260], SIZE = [1, 0.5, 0.375, 0.2917, 0.23], ALPHA = [1, 1, 1, 0.5, 0], REACH = 4;
+  /* On a phone the index has no dial beside it and no lines naming keys: the word has the whole width, and the
+     entries run from the top of the screen to the bottom, as many as fit. They step down in size three times and
+     then keep the smallest, a little larger than on a wide page, so that the far ones can still be read. */
+  const flat = matchMedia('(max-width: 560px)'), WIDE = { Y, SIZE, ALPHA, REACH }, NEAR = [0, 105, 173, 231], PITCH_FAR = 54;
+  function tables() {
+    if (!flat.matches) { ({ Y, SIZE, ALPHA, REACH } = WIDE); return; }
+    const half = el.clientHeight / 2 / (parseFloat(getComputedStyle(wrap).fontSize) / 96);
+    const n = Math.max(3, 3 + Math.floor((half - NEAR[3] - 20) / PITCH_FAR));
+    Y = [...NEAR]; SIZE = [1, 0.55, 0.45, 0.38]; ALPHA = [1, 1, 1, 1];
+    for (let i = 4; i <= n + 1; i++) { Y.push(Y[i - 1] + PITCH_FAR); SIZE.push(0.38); ALPHA.push(i < n ? 1 : i === n ? 0.5 : 0); }
+    REACH = n + 1;
+  }
   const css = getComputedStyle(document.documentElement), INK = ['primary', 'secondary', 'hint', 'hint', 'hint'].map(t => { const h = css.getPropertyValue('--foreground-' + t).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
   /* the dial is an even ruler, a mark every PITCH. LONG: how many marks away the long mark of each entry is, by how many entries away the entry is */
   const PITCH = 13, LONG = [0, 7, 12, 16, 19];
-  /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens. MARKS: the question marks, in ems */
-  const DIAL = 160, MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens; none on a phone. MARKS: the question marks, in ems */
+  const MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* A screen that is only touched. The index is then moved by the list itself, and the words that name a key
+     beside the dial are things to tap. Its keyboard covers half the page, so it comes up for typing only:
+     a tap on the line or on the empty page brings it, and moving the index sends it away. */
+  const finger = !F.hovers;
   const at = (t, a) => { const i = Math.min(t.length - 2, Math.floor(a)), f = Math.min(1, a - i); return t[i] + (t[i + 1] - t[i]) * f; };
   const hue = a => { const i = Math.min(INK.length - 2, Math.floor(a)), f = Math.min(1, a - i); return INK[i].map((v, k) => Math.round(v + (INK[i + 1][k] - v) * f)); };
 
@@ -21,7 +37,7 @@ window.Dict = (() => {
   const pen = document.createElement('canvas').getContext('2d'), ems = new Map();
   const wide = w => { if (!ems.has(w)) { pen.font = `96px ${getComputedStyle(wrap).fontFamily}`; ems.set(w, pen.measureText(w).width / 96); } return ems.get(w); };
   let room = 0;
-  const measure = () => { room = (col.clientWidth - DIAL) / parseFloat(getComputedStyle(wrap).fontSize); };
+  const measure = () => { tables(); room = (col.clientWidth - (flat.matches ? 0 : 160)) / parseFloat(getComputedStyle(wrap).fontSize); };
   const fit = w => Math.min(1, room / wide(w));
   document.fonts?.ready.then(() => { ems.clear(); if (st.on) draw(); });
 
@@ -58,6 +74,9 @@ window.Dict = (() => {
     });
     was.forEach(n => { n.style.setProperty('--wd', wait(n)); n.classList.add('wout'); setTimeout(() => n.remove(), 500); });
   }
+  /* the entry stands selected whole in the input; under a finger only while the keyboard is up, since selecting
+     may bring it */
+  const mark = () => { if (!finger || document.activeElement === input) input.select(); };
   /* stand at an entry, selected, or at the bare line when there is none */
   function place(i) {
     clearTimeout(timer);
@@ -65,7 +84,8 @@ window.Dict = (() => {
     input.value = st.raw;
     el.classList.toggle('empty', i < 0);
     if (i >= 0) { pos = target = i; gap = gapTo = 0; ahead(); }
-    input.focus({ preventScroll: true }); if (i >= 0) input.select();
+    if (!finger || (i < 0 && !el.classList.contains('nofav'))) input.focus({ preventScroll: true });
+    if (i >= 0) mark();
     draw();
   }
   /* Go to the favourites, or back to the whole index. The word selected stays selected where the other list
@@ -95,7 +115,7 @@ window.Dict = (() => {
   /* A word let go while the favourites are showing leaves the list once its heart has gone. */
   F.on(() => {
     if (!st.on) return;
-    how = 'keep'; frame(); how = 'size';
+    how = 'keep'; if (finger) draw(); else frame(); how = 'size';
     if (view !== 'fav') return;
     clearTimeout(swap);
     swap = setTimeout(() => {
@@ -139,7 +159,7 @@ window.Dict = (() => {
     if (i === st.sel && !st.sug) { S.dull(); return; }
     clearTimeout(timer);
     Object.assign(st, { raw: words[i], sug: '', sel: i, unknown: false, floating: false, browsing: true, glide: true });
-    input.value = st.raw; input.select();
+    input.value = st.raw; mark();
     target = i; gapTo = 0; ahead();
     S.detent(0.5);
     draw(); run();
@@ -151,6 +171,8 @@ window.Dict = (() => {
 
   /* what is seen in the reading position: the typed letters, the caret, the rest of the word on offer */
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* under a finger a line beside the dial is the control itself: Open, and the way to the favourites and back */
+  const tap = (cls, label, act, icon) => `<b class="${cls}" data-act="${act}"><span class="k">${icon}</span>${label}</b>`;
   const line = (cls, label, ...icons) => `<b class="${cls}"><span class="k">${icons.map(n => window.Icon(n, 16)).join('')}</span>${label}</b>`;
   el.querySelector('.dnone kbd').innerHTML = window.Icon('shift', 16) + window.Icon('return', 16);
   function draw() {
@@ -192,8 +214,13 @@ window.Dict = (() => {
       if (box && a !== b && !st.browsing) { box.style.left = x(a) + 'px'; box.style.width = (x(b) - x(a)) + 'px'; box.style.display = 'block'; }
     }
     input.style.width = Math.max(620, mirror.offsetWidth + 60) + 'px';
-    const hints = empty ? '' : (st.unknown && st.floating ? line('none', 'No entry', 'x') : line('open', 'Open', 'return')) + line('br', 'Browse', 'up', 'down');
-    if (hint.innerHTML !== hints && hint.dataset.h !== hints) { hint.innerHTML = hints; hint.dataset.h = hints; }
+    const list = finger ? scene().list : '';
+    const hints = finger ? (empty ? '' : st.unknown && st.floating ? line('none', 'No entry', 'x') : tap('open', 'Open', 'open', window.Icon('right', 16))) + (list ? tap('ls', list, 'list', view === 'fav' ? '' : '<i class="hk"></i>') : '')
+      : empty ? '' : (st.unknown && st.floating ? line('none', 'No entry', 'x') : line('open', 'Open', 'return')) + line('br', 'Browse', 'up', 'down');
+    if (hint.innerHTML !== hints && hint.dataset.h !== hints) {
+      hint.innerHTML = hints; hint.dataset.h = hints;
+      hint.querySelectorAll('.hk').forEach(k => { const h = F.heart(); F.size(h, 1, true); k.replaceWith(h); });
+    }
     frame();
   }
 
@@ -202,11 +229,11 @@ window.Dict = (() => {
   /* an entry's size: from its own size at the reading position down to that of its neighbours */
   const size = (w, e) => { const f = fit(w); return e < 1 ? f + (Math.min(f, SIZE[1]) - f) * e : Math.min(f, at(SIZE, e)); };
   function frame() {
-    const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - 4.5), hi = Math.ceil(pos + 4.5), seen = new Set();
+    const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - REACH - 0.5), hi = Math.ceil(pos + REACH + 0.5), seen = new Set();
     const still = !st.glide;
     for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
-      if (e >= 4) continue;
+      if (e >= REACH) continue;
       let r = pool.get(j);
       if (!r) { r = document.createElement('div'); r.className = 'dr'; r.textContent = words[j]; r.dataset.j = j; rowsEl.append(r); pool.set(j, r); }
       seen.add(j);
@@ -227,7 +254,7 @@ window.Dict = (() => {
       /* its place follows the index as it moves; its size and colour are those of where the index is going,
          taken up as the move begins, so that nothing switches halfway */
       const e = Math.abs(j - pos) + 0.5 * gap, to = Math.abs(j - target) + 0.5 * gapTo, fav = F.has(words[j]);
-      if (e >= 4 || !(fav || j === offer)) continue;
+      if (e >= REACH || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
       const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
@@ -243,11 +270,11 @@ window.Dict = (() => {
     hearts.forEach((h, j) => {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
       if (!kept.has(j)) {
-        if (e >= 4) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
+        if (e >= REACH) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
         if (!h.gone) { F.size(h.el, 0, false, how); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 400); }
       }
       h.el.style.transform = `translateY(${Math.sign(k) * far(Y, a, gap) * u}px)`;
-      h.el.style.opacity = at(ALPHA, Math.min(3.99, e));
+      h.el.style.opacity = at(ALPHA, Math.min(REACH - 0.01, e));
     });
     /* The dial is a ruler that rolls past the needle with the entries, one long mark to an entry. Its short marks are
        always evenly spaced and move as one; at rest every long mark lies on one of them. It has no ends of its own. */
@@ -317,22 +344,24 @@ window.Dict = (() => {
     draw();
   });
   /* a plain click on the word opens it; a drag across it selects text, as in any input */
-  let down = null;
+  let down = null, since = 0;
   /* A word that stands selected, with no caret, takes the same controls as the main word of a lens: a drag
      sideways compares, a drag up or down changes level, and a right-click opens the ring of its forms. */
   const held = () => st.browsing && st.sel >= 0;
   input.addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     down = { x: e.clientX, y: e.clientY };
-    if (held()) { e.preventDefault(); input.focus({ preventScroll: true }); input.setPointerCapture(e.pointerId); }
+    /* under a finger only the word itself is the control: the rest of its line is where a tap asks to type */
+    if (finger && e.clientX > mirror.getBoundingClientRect().right) { down.off = true; return; }
+    if (held()) { e.preventDefault(); if (!finger) input.focus({ preventScroll: true }); input.setPointerCapture(e.pointerId); }
   });
   input.addEventListener('pointermove', e => {
-    if (!down || down.drag || e.buttons !== 1 || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
+    if (!down || down.drag || down.off || e.buttons !== 1 || !held() || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 10) return;
     if (onHold?.(words[st.sel]) === false) return;
     down.drag = true; window.Gesture.start(down.x, down.y, e);
   });
   /* a press that ends without a click, as a drag across text does, must not be remembered as still held */
-  input.addEventListener('pointerup', e => { if (down?.drag) { down.done = true; window.Gesture.end(e); } else { const d = down; setTimeout(() => { if (down === d) down = null; }, 0); } });
+  input.addEventListener('pointerup', e => { if (down?.drag) { down.done = true; window.Gesture.end(e); } else { const d = down; setTimeout(() => { if (down === d) down = null; }, e.pointerType === 'mouse' ? 0 : 400); } });
   input.addEventListener('pointercancel', () => { if (down?.drag) window.Gesture.cancel(); down = null; });
   input.addEventListener('contextmenu', e => {
     if (!held()) return;
@@ -363,8 +392,50 @@ window.Dict = (() => {
     const w = words[+b.dataset.j];
     F.press(b, e, () => F.toggle(w), () => show(view === 'fav' ? 'all' : 'fav'));
   });
-  rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r && !busy()) { browse(0, +r.dataset.j); input.focus(); } });
-  el.addEventListener('pointerdown', e => { if (e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
+  rowsEl.addEventListener('click', e => { const r = e.target.closest('.dr'); if (r && !busy()) { browse(0, +r.dataset.j); if (!finger) input.focus(); } });
+  el.addEventListener('pointerdown', e => { if (!finger && e.target !== input && !e.target.closest('.dr, .ddial')) { e.preventDefault(); input.focus(); } });
+  /* A finger drags the list: an entry for every STEP it travels, and when it is flicked the index runs on a little,
+     each entry slower than the last. A tap on the empty page asks to type. */
+  if (finger) {
+    const STEP = 36, own = '.hbox, .ddial, .dhint b, .dnone';
+    let pan = null, coast = 0, swiped = false;
+    const edge = d => (d < 0 ? st.sel <= 0 : st.sel >= words.length - 1) && !st.unknown;
+    el.addEventListener('pointerdown', e => {
+      clearTimeout(coast); swiped = false;
+      if (e.pointerType === 'mouse' || busy() || e.target.closest(own) || (e.target === input && held() && e.clientX <= mirror.getBoundingClientRect().right)) return;
+      pan = { id: e.pointerId, y: e.clientY, from: e.clientY, last: e.clientY, t: performance.now(), v: 0, moved: false };
+    });
+    el.addEventListener('pointermove', e => {
+      if (!pan || e.pointerId !== pan.id || busy()) return;
+      if (!pan.moved) { if (Math.abs(e.clientY - pan.from) < 10) return; pan.moved = swiped = true; pan.y = e.clientY; input.blur(); }
+      const now = performance.now();
+      if (now > pan.t) { pan.v = pan.v * 0.6 + (pan.last - e.clientY) / (now - pan.t) * 0.4; pan.t = now; pan.last = e.clientY; }
+      while (Math.abs(pan.y - e.clientY) >= STEP) { const d = Math.sign(pan.y - e.clientY); pan.y -= d * STEP; if (!edge(d)) browse(d); }
+    });
+    const lift = e => {
+      if (!pan || e.pointerId !== pan.id) return;
+      const { v, moved, t } = pan; pan = null;
+      if (!moved || e.type === 'pointercancel' || performance.now() - t > 80 || Math.abs(v) < 0.5) return;
+      const d = Math.sign(v);
+      let wait = STEP / Math.abs(v);
+      const on = () => { if (!st.on || busy() || edge(d)) return; browse(d); wait *= 1.22; if (wait < 240) coast = setTimeout(on, wait); };
+      coast = setTimeout(on, wait);
+    };
+    el.addEventListener('pointerup', lift); el.addEventListener('pointercancel', lift);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      /* the lift of the press that brought the index here is not a tap on it */
+      if (busy() || performance.now() - since < 600) return;
+      if (b) { if (b.dataset.act === 'open') open(); else show(view === 'fav' ? 'all' : 'fav'); return; }
+      if (!swiped && e.target !== input && !e.target.closest(own + ', .dr') && !el.classList.contains('nofav')) input.focus();
+    });
+    /* the favourites with nothing in them: how a finger keeps a word, and the way back */
+    el.querySelector('.dnone span').textContent = 'Tap the heart beside a word to save it here.';
+    el.querySelector('.dnone').insertAdjacentHTML('beforeend', '<button type="button" data-act="list">All words</button>');
+    /* the keyboard takes its room from the bottom of the screen: the index keeps to what is left */
+    const vv = window.visualViewport, room = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px');
+    if (vv) [ 'resize', 'scroll' ].forEach(t => vv.addEventListener(t, () => { room(); if (st.on) draw(); }));
+  }
   let acc = 0, last = 0;
   el.addEventListener('wheel', e => {
     e.preventDefault();
@@ -381,7 +452,7 @@ window.Dict = (() => {
   let drag = null;
   dial.addEventListener('pointerdown', e => { e.preventDefault(); dial.setPointerCapture(e.pointerId); drag = e.clientY; });
   dial.addEventListener('pointermove', e => { if (drag != null && Math.abs(drag - e.clientY) >= 36) { browse(Math.sign(drag - e.clientY)); drag = e.clientY; } });
-  ['pointerup', 'pointercancel'].forEach(t => dial.addEventListener(t, () => { drag = null; input.focus(); }));
+  ['pointerup', 'pointercancel'].forEach(t => dial.addEventListener(t, () => { drag = null; if (!finger) input.focus(); }));
   addEventListener('resize', () => { if (st.on) draw(); });
 
   /* Show the dictionary. With a word, it stands at that word, selected; without one, it waits for typing.
@@ -392,7 +463,7 @@ window.Dict = (() => {
     if (view === 'fav' && !(word && F.has(word))) view = 'all';
     reload();
     const i = word ? words.indexOf(word) : -1;
-    st.on = true; el.classList.add('on'); document.body.classList.add('dict');
+    st.on = true; since = performance.now(); el.classList.add('on'); document.body.classList.add('dict');
     place(i);
     if (from && i >= 0) travel(from.rect, from.letters, mirror);
   }
@@ -443,7 +514,7 @@ window.Dict = (() => {
   /* what the keyboard can do here, for the bar of shortcuts */
   const scene = () => {
     const none = el.classList.contains('nofav'), blank = el.classList.contains('empty'), entry = !none && !blank && st.sel >= 0 && !st.floating && !st.unknown;
-    return { tab: entry && !!st.sug, clear: !none && !!st.raw, keep: entry ? (F.has(words[st.sel]) ? 'Unfavourite' : 'Favourite') : '', list: view === 'fav' ? 'All words' : blank && !F.all().length ? '' : 'Favourites only' };
+    return { tab: entry && !!st.sug, clear: !none && !!st.raw, keep: entry ? (F.has(words[st.sel]) ? 'Unfavourite' : 'Favourite') : '', list: view === 'fav' ? 'All words' : blank && !F.all().length ? '' : finger ? 'Favourites' : 'Favourites only' };
   };
   return { enter, leave, clear, back, show, st, scene, set view(v) { view = v; }, set onOpen(f) { onOpen = f; }, set onHold(f) { onHold = f; }, get box() { return mirror.getBoundingClientRect(); }, get word() { return st.sel >= 0 ? words[st.sel] : null; } };
 })();

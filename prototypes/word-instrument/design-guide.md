@@ -93,7 +93,12 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 - A long list scrolls away under a line below the headword. The line appears once the list has moved.
 - Whatever the keyboard is on stays in view: never above that line, and never under the shortcuts.
 - Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen. Neither the mark nor the places of the words move when words turn out of sight. The tails of letters may show below the line, as a sign that there is more above.
-- On a phone, a tooltip opens under its word and the face goes under Play.
+- A phone, up to 560 px wide, has a layout of its own. A tablet keeps the desktop one.
+- On a phone the index is the list alone: no dial or hints beside it, and as many entries as the height holds, the far ones at one size.
+- On a phone the mode dial lies along the bottom, the same ruler on its side, and the headword has the whole width. Its baseline is a little higher.
+- On a phone, a tooltip opens under its word, the face goes under Play, each word in Compare stands above its bar, and only the selected part in Dissect shows its name and meaning.
+- By touch, anything hover shows is reached with a tap, and the next tap acts. What the shortcuts do has a control on the page.
+- Whatever a control writes stays inside the page: near an edge it moves in.
 
 ## Controls
 

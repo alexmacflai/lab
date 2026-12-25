@@ -59,6 +59,7 @@ window.Gesture = (() => {
       steps.innerHTML = mark(END, 'var(--foreground-hint)', 'end');
       tip.className = 'tip ' + (dir > 0 ? 'l' : 'r'); tip.style.left = tx + 'px'; tip.style.top = ty + 'px'; tip.style.display = 'block';
       tip.innerHTML = `<b>${dx < 0 ? 'No synonyms' : 'No antonyms'}</b>`;
+      inside();
       return;
     }
     const pos = Math.min(list.length + 0.999, run < FIRST ? run / FIRST : 1 + (run - FIRST) / STEP), n = Math.trunc(pos), level = -dir * n;
@@ -74,7 +75,12 @@ window.Gesture = (() => {
     const [tx, ty] = at(reached);
     tip.className = 'tip'; tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
     tip.style.display = near ? 'block' : 'none';
-    if (near) tip.innerHTML = `<span style="color:${side}">${near.w}</span><small>${group.name} ${dx < 0 ? 'the same' : 'the opposite'}</small>`;
+    if (near) { tip.innerHTML = `<span style="color:${side}">${near.w}</span><small>${group.name} ${dx < 0 ? 'the same' : 'the opposite'}</small>`; inside(); }
+  }
+  /* what the control writes stays on the page: near an edge, as on a phone, it moves in from it */
+  function inside() {
+    const r = tip.getBoundingClientRect(), d = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0;
+    if (d) tip.style.left = parseFloat(tip.style.left) + d + 'px';
   }
   /* upright: the levels, with a step for each lens above and below this one */
   function along(dx, dy) {

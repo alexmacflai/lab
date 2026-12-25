@@ -2,7 +2,7 @@
   const L = window.LEX, S = window.Sound, X = window.Lenses, F = window.Fav, M = window.Motion, $ = id => document.getElementById(id);
   /* the levels, from the whole dictionary down to the sounds of one word */
   const order = ['dictionary', 'compare', 'define', 'transform', 'dissect', 'pronounce'], D = window.Dict;
-  const st = { lens: 'define', role: L.role, piece: '', open: null, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
+  const st = { lens: 'define', role: L.role, piece: '', open: null, tip: false, now: -1, fam: {}, more: false, slow: false, playing: false, resume: 0, ph: -1 };
 
   /* what the page shows now, and a change of word that is still waiting for the old one to fade */
   const drawn = { word: '', lens: '' };
@@ -43,7 +43,7 @@
   }
   /* The heart of a favourite word stands to the left of the word, outside its column. It is not inside the
      scrolling page, which would cut it off, so it is placed by hand at the middle of the word's line. */
-  const heart = F.heart(), narrow = matchMedia('(max-width: 820px)');
+  const heart = F.heart(), narrow = matchMedia('(max-width: 820px)'), phone = matchMedia('(max-width: 560px)');
   heart.id = 'fav'; $('main').after(heart);
   let offer = !F.hovers, offerOff = 0;
   const mark = how => {
@@ -108,7 +108,12 @@
   function alignNotes() {
     const list = $('lens').firstElementChild;
     if (st.lens !== 'dissect' || !list) return;
-    list.style.marginTop = Math.max(0, ...[...$('word').querySelectorAll('.note')].map(n => n.offsetHeight - 45)) + 'px';
+    /* on a phone only the picked piece shows its kind and meaning, on a line as wide as the page: every piece's line
+       starts at the word's left edge, and the list keeps clear of the tallest, so that picking another moves nothing */
+    const flat = phone.matches, left = $('wbox').getBoundingClientRect().left;
+    $('word').querySelectorAll('.col').forEach(c => { c.style.setProperty('--cx', (flat ? c.getBoundingClientRect().left - left : 0) + 'px'); });
+    $('word').style.setProperty('--room', $('wbox').clientWidth + 'px');
+    list.style.marginTop = Math.max(0, ...[...$('word').querySelectorAll('.note')].map(n => n.offsetHeight - (flat ? 24 : 45))) + 'px';
   }
   addEventListener('resize', settle);
   document.fonts?.ready.then(settle);
@@ -120,6 +125,7 @@
     /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
     if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
     st.lens = lens; if (lens !== 'compare') st.open = null;
+    st.tip = false;
     S.lock((order.indexOf(lens) - 1) / 4);
     note(true);
     paint(true);
@@ -137,7 +143,7 @@
     /* a word whose details have not arrived is shown as soon as they do */
     if (w && !L.loaded(w)) { L.ready(w, () => show(w, lens)); return; }
     hush(); window.Scrub?.end(); window.Radial?.close();
-    if (w) { if (w !== L.word) st.more = false; L.open(w); st.role = L.role; } st.now = -1; st.open = null;
+    if (w) { if (w !== L.word) st.more = false; L.open(w); st.role = L.role; } st.now = -1; st.open = null; st.tip = false;
     if (lens && order.includes(lens)) st.lens = lens;
     if (st.lens === 'dictionary') { D.enter(w); window.App?.onLens?.(st.lens); return; }
     if (D.st.on) D.leave();
@@ -188,11 +194,12 @@
     const reel = document.querySelector('#lens .freel');
     return reel && { key: reel.dataset.key, y: new DOMMatrix(getComputedStyle(reel).transform).f };
   }
-  function setFam(i) {
+  /* tip: the word was tapped by a finger, which asks for its meaning as well */
+  function setFam(i, tip = false) {
     const f = X.family(st);
     i = Math.max(0, Math.min(f.list.length - 1, i));
     if (i === f.idx) { S.dull(); return; }
-    st.fam[f.key] = i;
+    st.fam[f.key] = i; st.tip = tip;
     S.detent(1 - i / f.list.length);
     paint();
   }
@@ -263,8 +270,11 @@
     if (row && e.target.closest('.w') && (hovers || st.open === row.dataset.row)) openWord(row.dataset.w);
     else if (row && !hovers) { st.open = st.open === row.dataset.row ? null : row.dataset.row; S.tick(0.6); paint(); }
     if (role) setRole(+role.dataset.role);
-    if (fam && fam.classList.contains('on') && fam.dataset.w !== L.word) openWord(fam.dataset.w);
-    else if (fam) setFam(+fam.dataset.fam);
+    /* in Dissect a finger sees the meaning of the word at the mark with one tap, and opens the word with the next */
+    if (fam && fam.classList.contains('on') && !hovers && !st.tip) { st.tip = true; S.tick(0.6); paint(); }
+    else if (fam && fam.classList.contains('on') && fam.dataset.w !== L.word) openWord(fam.dataset.w);
+    else if (fam && fam.classList.contains('on') && !hovers) { st.tip = false; paint(); }
+    else if (fam) setFam(+fam.dataset.fam, !hovers);
     if (say) speak();
     const speed = e.target.closest('[data-speed]'), mark = e.target.closest('.sm');
     if (speed) { if (lever.moved) lever.moved = false; else setSlow(!st.slow); }
@@ -309,6 +319,18 @@
     }, () => { st.playing = false; st.resume = 0; st.ph = -1; st.now = -1; window.Mouth.set(null); word(); button(); });
     button();
   }
+  /* one syllable alone, as a tap on it asks: it is said at the speed the lever stands at */
+  function hear(s) {
+    const mine = L.phones.map((p, i) => (p[1] === s ? i : -1)).filter(i => i >= 0);
+    if (!mine.length) return;
+    hush(); window.Voice.stop();
+    const over = () => { st.playing = false; st.resume = 0; st.ph = -1; st.now = -1; window.Mouth.set(null); word(); button(); };
+    st.playing = window.Voice.say(L.say || L.word, L.phones.length, mine[0], st.slow, (n, ms) => {
+      st.ph = n; window.Mouth.set(L.phones[n][0], true, ms);
+      if (st.now !== s) { st.now = s; word(); }
+    }, over, mine[mine.length - 1] + 1);
+    if (!st.playing) over(); else button();
+  }
   /* leaving the lens, or changing the word, ends whatever was being said */
   function hush() {
     if (!st.playing && !st.resume) return;
@@ -318,7 +340,7 @@
   /* the words that share a piece have arrived: the wheel of words fills in */
   L.onPieces = () => { if (st.lens === 'dissect') paint(); };
 
-  window.App = { st, order, go, paint, speak, setRole, setFam, setSlow, openWord };
+  window.App = { st, order, go, paint, speak, hear, setRole, setFam, setSlow, openWord };
   /* the page opens on the empty dictionary, unless its address names a word */
   if (!location.hash.slice(1) || !L.find(decodeURIComponent(location.hash.slice(1)))) { st.lens = 'dictionary'; D.enter(null); }
   note(true);
