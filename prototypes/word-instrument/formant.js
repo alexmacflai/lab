@@ -27,7 +27,7 @@ window.Formant = (() => {
     't': [[-99, -99, -99, -12, -4, 0], -99], 'd': [[-99, -99, -99, -12, -4, 0], -99],
     'k': [[-99, -99, 0, -4, -12, -99], -99], 'g': [[-99, -99, 0, -4, -12, -99], -99]
   };
-  const alias = { 'ɹ': 'r', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ə', 'ɝ': 'ɜ', 'ɡ': 'g', 'ᵻ': 'ɪ', 'x': 'k', 'ʔ': 't' };
+  const alias = { 'ɹ': 'r', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ɜ', 'ɝ': 'ɜ', 'ɡ': 'g', 'ᵻ': 'ɪ', 'x': 'k', 'ʔ': 't' };
   /* a written sound as the one or two plain sounds it is made of: a long vowel is one, a glide or an affricate two */
   function parts(id) {
     const c = [...id.normalize('NFD')].filter(x => !/[ˈˌːˑ.\u0300-\u036f]/.test(x)).map(x => alias[x] || x).filter(x => T[x]);
@@ -93,6 +93,50 @@ window.Formant = (() => {
     }
     return out;
   }
+  /* The British reading ends designer on the same open vowel as banana, and that is what is heard: "na", not "ner".
+     A last vowel written with an r, as in designer, centre or cornered, takes the sound of nurse instead. */
+  const WITH_R = /[aeiouy]r(e|es|s|ed|ly)?$|[^aeiouy]res?$/;
+  function endings(marks, text) {
+    /* the two vowels at the end of drier and copier, but not the one of fire and beer */
+    const er = m => m.id === 'ə' || m.id === 'iə' || (/aɪə$/.test(m.id) && /[iy]ers?$/i.test(text));
+    if (!WITH_R.test(text.toLowerCase())) return marks;
+    const vowel = m => T[parts(m.id)[0]][0] === 'v', ly = /ly$/i.test(text) ? marks.length - 1 : marks.length;
+    const last = marks.findLastIndex((m, i) => i < ly && vowel(m));
+    return marks.map((m, i) => i === last && er(m) ? { ...m, id: m.id.replace('ə', 'ɚ') } : m);
+  }
+  /* The reading gives the two vowels of dialect or audience as one sound, and so do fire and fear. They are told apart
+     here, each with its share of the time, so the first is not all that is heard. Where they are two syllables, as in
+     dialect, the stress is on the first alone. */
+  function apart(marks, end, text) {
+    return marks.flatMap((m, i) => {
+      const x = m.id.match(/^([ˈˌ]?)(aɪ|i)([əɚ])$/);
+      if (!x) return [m];
+      const stop = i + 1 < marks.length ? marks[i + 1].t : end, two = x[2] === 'aɪ' && /[iy][aeou]/i.test(text);
+      return [{ ...m, id: x[1] + x[2] }, { ...m, id: (two ? '' : x[1]) + x[3], t: m.t + (stop - m.t) * (x[2] === 'aɪ' ? 0.6 : 0.5) }];
+    });
+  }
+  /* The reading reports the end of a nasal late: its mouth opens into the vowel well before the time it gives. Left
+     so, the swell of the vowel is laid over the hum, and designer ends in "luh". The opening is where the sound above
+     the hum rises most steeply, within the second part of the nasal; the vowel is moved to start there. */
+  function settle(marks, ref, refHz) {
+    const HUM = 1000, RISE = 0.006, MS = 0.001;
+    /* what lies above the hum, by taking a slow average away twice */
+    let high = ref;
+    for (let n = 0; n < 2; n++) { let low = 0; const c = 1 - Math.exp(-2 * Math.PI * HUM / refHz); high = high.map(v => v - (low += c * (v - low))); }
+    /* over one beat of the reading's voice, so that the beats themselves do not count as rises */
+    const half = refHz * 0.0055, loud = t => {
+      let sum = 0;
+      for (let i = Math.max(0, Math.round(t * refHz - half)); i < Math.min(high.length, t * refHz + half); i++) sum += high[i] * high[i];
+      return Math.log(sum + 1e-7);
+    };
+    return marks.map((m, i) => {
+      const before = marks[i - 1];
+      if (!before || T[parts(m.id)[0]][0] !== 'v' || T[parts(before.id)[0]][0] !== 'n') return m;
+      let best = 0, at = m.t;
+      for (let t = before.t + (m.t - before.t) * 0.35; t < m.t; t += MS) { const up = loud(t + RISE) - loud(t - RISE); if (up > best) { best = up; at = t; } }
+      return { ...m, t: at };
+    });
+  }
   /* Gives the synthesiser's sound the loudness of a reference reading, moment by moment: where the reference is
      silent this goes silent, where it bursts this bursts. The tone stays the synthesiser's. Loudness is read over
      WIN seconds, a little more than one beat of the voice's pitch, so the buzz itself is left alone. */
@@ -129,5 +173,5 @@ window.Formant = (() => {
   }
   /* the sounds to borrow: a k that opens onto a vowel. Made by the synthesiser it is a held hiss, and reads as ch */
   const borrowed = (marks, i) => parts(marks[i].id)[0] === 'k' && i + 1 < marks.length && T[parts(marks[i + 1].id)[0]][0] === 'v';
-  return { frames, parts, match, level, borrow, borrowed };
+  return { frames, parts, endings, apart, settle, match, level, borrow, borrowed };
 })();

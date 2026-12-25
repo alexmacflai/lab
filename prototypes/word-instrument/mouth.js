@@ -78,32 +78,30 @@ window.Mouth = (() => {
     if (s.tip === 'out') tongue = poly([[-17, BITE + 1], [-17, BITE + 6], [-11, BITE + 10], [11, BITE + 10], [17, BITE + 6], [17, BITE + 1]]) + 'Z';
     return { hole, teeth, tongue, floor };
   }
-  /* The face is shown the way a small monochrome display on an instrument would show it: on a coarse grid,
-     every dot fully on or off. One dot is PX screen pixels. */
-  const PX = 1, W = 230, H = 210;
-  const ink = { me: '#2A2F30', ed: '#97A4A3', th: '#C9CECD', lr: '#C9CECD', tg: '#F6F6F5', li: '#F6F6F5', mint: '#5DF6C1' };
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  /* The face is drawn in thin even lines, as sharp as the screen allows, SCALE times the size its points are given in. */
+  const SCALE = 1.078, W = 248, H = 238, sharp = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
+  const css = getComputedStyle(document.documentElement), ink = Object.fromEntries(Object.entries({
+    mesh: 'instrument-border', edge: 'foreground-secondary', teeth: 'foreground-primary', tongue: 'foreground-secondary', lips: 'foreground-primary', live: 'interaction-active'
+  }).map(([k, t]) => [k, css.getPropertyValue('--' + t).trim()]));
   function paint(cv, name, live) {
-    const s = shape[name], g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
-    const tmp = paint.tmp || (paint.tmp = document.createElement('canvas')), t = tmp.getContext('2d', { willReadFrequently: true });
-    tmp.width = w; tmp.height = h;
-    const out = g.createImageData(w, h), mouth = inside(s);
-    /* each layer is stroked on its own, then every dot it covers enough is switched fully on in its colour */
-    const layer = (d, colour, clip, fill) => {
-      t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, w, h); t.save();
-      t.setTransform(1 / PX, 0, 0, 1 / PX, W / 2 / PX, 0);
-      if (clip) t.clip(new Path2D(clip));
-      t.lineWidth = PX; t.strokeStyle = t.fillStyle = '#fff'; t.lineCap = 'square'; fill ? t.fill(new Path2D(d)) : t.stroke(new Path2D(d)); t.restore();
-      const a = t.getImageData(0, 0, w, h).data, c = rgb(colour);
-      for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 105 && (fill !== 'dots' || ((i / 4) % w % 2 === 0 && Math.floor(i / 4 / w) % 2 === 0))) { out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255; }
-    };
-    layer(lines(mesh, s), ink.me); layer(lines(edge, s), ink.ed);
-    if (mouth.teeth) layer(mouth.teeth, ink.th, mouth.hole, 'solid');
-    if (mouth.tongue) layer(mouth.tongue, ink.tg, mouth.hole, 'dots');
-    layer(lines(ribs, s), live ? ink.mint : ink.lr); layer(lines(lips, s), live ? ink.mint : ink.li);
-    g.putImageData(out, 0, 0);
+    const s = shape[name], g = cv.getContext('2d'), k = cv.width / W * SCALE, mouth = inside(s);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(k, 0, 0, k, cv.width / 2, 0);
+    g.lineCap = g.lineJoin = 'round';
+    const line = (d, colour, w) => { g.lineWidth = w / SCALE; g.strokeStyle = colour; g.stroke(new Path2D(d)); };
+    line(lines(mesh, s), ink.mesh, 1); line(lines(edge, s), ink.edge, 1);
+    /* what is inside the mouth stays inside the opening between the lips */
+    g.save(); g.clip(new Path2D(mouth.hole));
+    if (mouth.teeth) { g.fillStyle = ink.teeth; g.fill(new Path2D(mouth.teeth)); }
+    if (mouth.tongue) {
+      g.clip(new Path2D(mouth.tongue)); g.fillStyle = ink.tongue;
+      for (let y = BITE; y < BITE + 40; y += 2) for (let x = -18; x <= 18; x += 2) g.fillRect(x - .5, y - .5, 1, 1);
+    }
+    g.restore();
+    const lip = live ? ink.live : ink.lips;
+    line(lines(ribs, s), lip, 1.5); line(lines(lips, s), lip, 1.5);
   }
-  const svg = () => `<div id="mouth" aria-hidden="true"><canvas width="${W / PX}" height="${H / PX}"></canvas></div>`;
+  const svg = () => `<div id="mouth" aria-hidden="true"><canvas width="${W * sharp}" height="${H * sharp}"></canvas></div>`;
   /* phone: the sound being made, or null for the mouth at rest; live marks it as the current reading.
      ms: how long the sound lasts, so that one made of two positions can change halfway. Nothing is tweened. */
   function show(name, live) {

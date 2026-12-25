@@ -1,10 +1,10 @@
 /* What each lens shows: the word as that lens sees it, a line under it, and the lens's own content. */
 window.Lenses = (() => {
   const L = window.LEX;
-  const hue = { prefix: 'var(--pre)', root: 'var(--root)', suffix: 'var(--suf)' };
+  const hue = { prefix: 'var(--language-prefix)', root: 'var(--language-root)', suffix: 'var(--language-suffix)' };
   const cut = x => L.word.slice(x.a, x.b + 1);
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  const ROW = 68 / 48, FORM = 93; /* wheel steps: ems of the wheel's type, and px */
+  const SHORT = { adjective: 'adj', adverb: 'adv' }; /* word classes in a tooltip */
 
   /* the plain word, split into its pieces so a pointer can find them, and again where the stem gives way
      to the ending, which need not be where a piece ends */
@@ -28,29 +28,49 @@ window.Lenses = (() => {
      meaning down to the most opposite */
   function compare(st) {
     const row = ([w, c, g], side, i) => {
-      const pct = (c * 50).toFixed(1), id = (side > 0 ? 's' : 'a') + i;
-      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${st.hit === id ? ' hit' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><s style="${side > 0 ? 'right' : 'left'}:50%;width:${pct}%"></s></div><span class="g"><b>${L.pos}</b>${g}</span></li>`;
+      const id = (side > 0 ? 's' : 'a') + i, fill = `<s style="width:${(c * 100).toFixed(1)}%"></s>`;
+      return `<li data-row="${id}" data-w="${w}" class="${st.open === id ? 'open' : ''}${side < 0 ? ' ant' : ''}"><span class="w">${w}</span><div class="bar"><i>${side > 0 ? fill : ''}</i><i>${side < 0 ? fill : ''}</i></div><span class="g"><b>${SHORT[L.pos] || L.pos}</b><span>${g}</span></span></li>`;
     };
+    const syn = L.synonyms.slice(0, L.shown.syn), ant = L.antonyms.slice(0, L.shown.ant);
+    if (!syn.length && !ant.length) return { word: plain(), sub: '', body: '<p class="nil">No synonyms or antonyms listed.</p>' };
     return {
       word: plain(), sub: '',
-      /* a side with no words has no label either */
-      body: `<div class="axis"><span>${L.synonyms.length ? 'Synonym' : ''}</span><span>${L.antonyms.length ? 'Antonym' : ''}</span></div><ul class="scale">` +
-        L.synonyms.slice(0, L.shown.syn).map((r, i) => row(r, 1, i)).join('') +
-        L.antonyms.slice(0, L.shown.ant).map((r, i) => row(r, -1, i)).reverse().join('') + '</ul>'
+      /* a side with no words says so */
+      body: `<div class="axis">${syn.length ? '<span class="syn">Synonym</span>' : '<span class="none">No synonyms</span>'}${ant.length ? '<span class="ant">Antonym</span>' : '<span class="none">No antonyms</span>'}</div><ul class="scale">` +
+        syn.map((r, i) => row(r, 1, i)).join('') + ant.map((r, i) => row(r, -1, i)).reverse().join('') + '</ul>'
     };
   }
 
-  /* the stem keeps its place and the ending changes; below, a wheel of the forms turns under a fixed mark */
+  /* The list of words under Transform and Dissect: a wheel that turns behind a fixed mint mark. The mark is at the
+     second place, so one word shows above it and as many below as the page has room for. Words that have turned past
+     the first place leave under a line, and the tails of their letters may still show below it: they say there is more above. Neither the mark nor the places move for it.
+     rows: how many; at: the one marked; row(i): its inside and attributes; key: which list this is. st.reel is
+     where the list on the page stands now: the same list, drawn again, moves on from there. */
+  function wheel(st, { rows, at, row, key, step, kind, c }) {
+    const y = (1 - at) * step, was = st.reel?.key === key ? st.reel : { y };
+    /* only the rows that can be seen are drawn: where the wheel stands, and all it passes on its way there */
+    const top = Math.min(y, was.y), end = Math.max(y, was.y), room = Math.max(innerHeight, screen.height);
+    let html = '';
+    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : ''}" style="top:${i * step}px"${row(i)}</li>`;
+    return `<div class="forms ${kind}${at > 1 ? ' past' : ''}" style="--c:${c}"><i class="mk"></i><ul class="freel" data-key="${key}" data-to="${y}" data-unit="px" style="transform:translateY(${was.y}px)">${html}</ul></div>`;
+  }
+  const tip = (pos, gloss) => `<span class="g"><b>${SHORT[pos] || pos}</b><span>${cap(gloss)}</span></span>`;
+
+  /* the stem keeps its place and the ending changes; below, the wheel of the forms */
   function transform(st) {
     /* the wheel may stand on another form than the word's own while the keyboard looks along it */
-    const r = L.roles[st.role], stem = r.w.slice(0, r.w.length - r.end.length), at = st.pick ?? st.role, from = st.roleFrom ?? at;
+    const r = L.roles[st.role], stem = r.w.slice(0, r.w.length - r.end.length), at = st.pick ?? st.role;
     return {
       word: `<span class="stemw">${stem}</span><span class="end">${r.end}</span>`,
       sub: `<span>${r.role.toLowerCase()}</span>${cap(r.gloss)}`,
-      body: `<div class="forms"><ul class="freel" data-to="${(1 - at) * FORM}" data-unit="px" style="transform:translateY(${(1 - from) * FORM}px)">` + L.roles.map((x, i) => {
-        const s = x.w.slice(0, x.w.length - x.end.length), d = Math.abs(i - at);
-        return `<li data-role="${i}" class="${d === 0 ? 'on' : 'd' + Math.min(d, 3)}" style="top:${i * FORM}px"><span>${x.role.toLowerCase()}</span><b>${s}<em>${x.end}</em></b></li>`;
-      }).join('') + '</ul></div>'
+      /* a word with no other form says so */
+      body: L.roles.length < 2 ? '<p class="nil">No other forms listed.</p>' : wheel(st, {
+        rows: L.roles.length, at, key: L.roles.map(x => x.w).join(), step: 93, kind: 'named', c: 'var(--language-transformation)',
+        row: i => {
+          const x = L.roles[i], role = x.role.toLowerCase();
+          return ` data-role="${i}"><span class="r">${role}</span><b>${x.w.slice(0, x.w.length - x.end.length)}<em>${x.end}</em></b>${tip(role.split(',')[0], x.gloss)}`;
+        }
+      })
     };
   }
 
@@ -58,35 +78,36 @@ window.Lenses = (() => {
   function family(st) {
     const m = L.morphemes.find(x => x.id === st.piece) || L.morphemes[0], txt = cut(m);
     const at = w => (m.kind === 'suffix' ? w.lastIndexOf(txt) : w.indexOf(txt));
-    const list = [...(L.families[m.id] || []).filter(([w]) => w !== L.word), [L.word, L.senses[0]]].filter(([w]) => at(w) >= 0).sort((a, b) => a[0].localeCompare(b[0]));
+    const list = [...(L.families[m.id] || []).filter(([w]) => w !== L.word), [L.word, L.short, L.pos]].filter(([w]) => at(w) >= 0).sort((a, b) => a[0].localeCompare(b[0]));
     const key = L.word + ':' + m.id, home = list.findIndex(([w]) => w === L.word);
     return { m, txt, at, list, key, idx: st.fam[key] ?? home };
   }
 
-  /* the pieces stand apart, each over its kind and meaning. Under them, a wheel of the words that share
-     the picked piece: the piece stays in its column and the rest of each word turns past it. */
+  /* the pieces stand apart, each over its kind and meaning. Under them, the wheel of the words that share the picked
+     piece, which keeps its colour in each of them. */
   function dissect(st) {
-    const f = family(st), m = f.m, from = st.famFrom ?? f.idx;
-    const word = L.morphemes.map(x => `<span data-p="${x.id}" class="col${x.id === m.id ? ' on' : ''}" style="--c:${hue[x.kind]}"><span class="pc">${cut(x)}</span><span class="note"><b>${cap(x.kind)}</b>${x.gloss}</span></span>`).join('');
+    const f = family(st), m = f.m;
+    const word = L.morphemes.map(x => `<span data-p="${x.id}" data-gloss="${x.gloss.replace(/"/g, '&quot;')}" class="col${x.id === m.id ? ' on' : ''}" style="--c:${hue[x.kind]}"><span class="pc">${cut(x)}</span><span class="note"><b>${cap(x.kind)}</b>${x.gloss}</span></span>`).join('');
+    const row = i => {
+      const [w, gloss, pos] = f.list[i], a = f.at(w);
+      return ` data-fam="${i}" data-w="${w}"><b>${w.slice(0, a)}<em>${f.txt}</em>${w.slice(a + f.txt.length)}</b>${tip(pos, gloss)}`;
+    };
     return {
       word, sub: '',
-      body: `<div class="wdial" style="--c:${hue[m.kind]}"><div class="wreel" data-to="${-f.idx * ROW}" style="transform:translateY(${-from * ROW}em)">` + f.list.map(([w], i) => {
-        /* only the rows that can be seen are drawn: where the wheel stands, and where it is coming from */
-        if (Math.abs(i - f.idx) > 3 && Math.abs(i - from) > 4) return '';
-        const a = f.at(w), d = Math.abs(i - f.idx);
-        return `<div class="wr${d === 0 ? ' on' : d < 3 ? ' d' + d : ''}${i > f.idx ? ' after' : ''}" data-fam="${i}" data-w="${w}" style="top:${i * ROW}em"><span class="a">${w.slice(0, a)}</span><span class="k">${f.txt}</span><span class="z">${w.slice(a + f.txt.length)}</span></div>`;
-      }).join('') + `</div><span class="fix">${f.txt}</span><p class="fmean">${f.list[f.idx][1]}</p></div>`
+      /* a piece no other word shares says so, once its words have had the time to arrive */
+      body: f.list.length > 1 ? wheel(st, { rows: f.list.length, at: f.idx, row, key: f.key, step: 64, kind: 'shared', c: hue[m.kind] })
+        : L.pieced(m.id) ? `<p class="nil">No other words share this ${m.kind}.</p>` : ''
     };
   }
 
   function pronounce(st) {
     const S = L.syllables, size = [2 / 3, 1, 1], name = ['Unstressed', 'Primary stress', 'Secondary stress'];
-    const arrow = ['M2 8h12M9 3l5 5-5 5', 'M8 14V2M3 7l5-5 5 5', 'M3.5 12.5l9-9M5 3.5h7.5V11'].map(d => `<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="${d}"/></svg>`);
+    const arrow = ['down-right', 'up-right', 'right'], icon = (s, size) => window.Icon(arrow[s.stress], size);
     return {
-      word: S.map((s, i) => `<span class="syl-w s${s.stress}${st.now === i ? (st.playing ? ' now spk' : ' now') : ''}${st.now >= 0 && st.now !== i ? ' rest' : ''}" style="font-size:${size[s.stress]}em">${cut(s)}<sub>${s.ipa}</sub><button type="button" class="sm" aria-label="${name[s.stress]}">${arrow[s.stress]}<span class="stt">${arrow[s.stress]}${name[s.stress]}</span></button></span>`).join('<span class="g"></span>') + '<i class="base"></i>',
+      word: S.map((s, i) => `<span class="syl-w s${s.stress}${st.now === i ? (st.playing ? ' now spk' : ' now') : ''}${st.now >= 0 && st.now !== i ? ' rest' : ''}" style="font-size:${size[s.stress]}em">${cut(s)}<sub>${s.ipa}</sub><button type="button" class="sm" aria-label="${name[s.stress]}">${icon(s, 20)}<span class="stt">${icon(s, 16)}${name[s.stress]}</span></button></span>`).join('<span class="g"></span>') + '<i class="base"></i>',
       sub: '',
       body: `<div class="say"><button type="button" class="pl${st.playing ? ' on' : ''}" data-say>${st.playing ? 'Pause' : 'Play'}</button>` +
-        `<button type="button" class="speed${st.slow ? ' slow' : ''}" data-speed role="switch" aria-checked="${!!st.slow}" aria-label="Half speed"><svg viewBox="-6 -30 60 60" width="60" height="60" aria-hidden="true"><path class="arc" d="M35.3-16.5A39 39 0 0 1 34.4 18.3l-4.5-2.2"/><g class="lv"><path d="M0 0h41"/></g><circle r="3.5"/></svg><span>1×</span><span>0.5×</span></button>` +
+        `<button type="button" class="speed${st.slow ? ' slow' : ''}" data-speed role="switch" aria-checked="${!!st.slow}" aria-label="Half speed"><svg viewBox="-6 -30 60 60" width="60" height="60" aria-hidden="true"><path class="arc" d="M32.4-17.9A37 37 0 0 1 32.4 17.9"/><path class="tk" d="M32.7 0h8.6"/><path class="lv" d="M0 0h41.3"/><circle r="3.25"/></svg><span>1×</span><span>0.5×</span></button>` +
         window.Mouth.svg() + '</div>'
     };
   }

@@ -21,7 +21,8 @@ window.Voice = (() => {
     if (!engine || !g) return null;
     /* eSpeak reads the word. Its list of sounds and their times is kept, and its own audio only as a measure of how loud each moment should be */
     engine.set_rate(slow ? SLOW : RATE);
-    const marks = [], heard = [];
+    let marks = [];
+    const heard = [];
     let end = 0;
     engine.synthesize(text, (audio, events) => {
       for (const x of audio) heard.push(x / 32768);
@@ -32,6 +33,7 @@ window.Voice = (() => {
       return false;
     });
     if (!marks.length || !end) return null;
+    marks = window.Formant.apart(window.Formant.settle(window.Formant.endings(marks, text), heard, engine.get_samplerate()), end, text);
     /* Klatt's synthesiser makes the sound, with its plain pulse as the source */
     const wave = window.Formant.match(klatt.generateSound({ sampleRate: HZ, glottalSourceType: 0 }, window.Formant.frames(marks, end)), HZ, heard, engine.get_samplerate());
     /* a few sounds are taken from eSpeak's own reading, where the synthesiser's version is misheard */

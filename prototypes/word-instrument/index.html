@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A small dictionary you find a word in by typing into a continuous alphabetical index, and then read through five lenses: Compare (nearest and opposite words), Define (meaning, examples, common phrases), Transform (the word as verb, adjective and adverb), Dissect (prefix, root and suffix, with their families) and Pronounce (syllables sized by stress, spoken by a robotic 1970s-style voice). The word itself is the control: tap it, hover or hold its pieces, drag it sideways to compare or up and down to change level, and right-click it for a ring of its forms. Transform and Dissect each have a dial of words that turns as you scroll. Dark, austere and instrument-like, with colour for each piece of the word and tiny ticking sounds.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Instrument+Sans:wdth,wght@75..100,400..500&family=Instrument+Serif:ital@0;1&family=Noto+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,13 +26,14 @@
   <div class="dw"><input id="dq" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type a word"><div class="dm" aria-hidden="true"></div></div>
   <div class="ddial" aria-hidden="true"><div class="dtape"></div></div>
   <div class="dhint" aria-live="polite"></div>
-  <div class="dnone"><p>No favourites yet</p><span>Press <kbd>Shift</kbd> <kbd>Enter</kbd> on a word in the index to save it here.</span></div>
+  <div class="dnone"><p>No favourites yet</p><span>Press <kbd role="img" aria-label="Shift Enter"></kbd> on a word in the index to save it here.</span></div>
 </div></div>
 <div id="rail" aria-hidden="true"></div>
 <footer id="keys" aria-label="Keyboard shortcuts"></footer>
 <div id="veil" aria-hidden="true"></div>
-<div id="gest" aria-hidden="true"><i class="o"></i><i class="ln"></i><div class="steps"></div><span class="tip"></span></div>
+<div id="gest" aria-hidden="true"><svg class="o" viewBox="-12 -12 24 24" width="24" height="24"><path d="M-3-6.8 0-9.8l3 3M-3 6.8 0 9.8l3-3M-6.8-3-9.8 0l3 3M6.8-3 9.8 0l-3 3"/></svg><i class="ln"></i><i class="ln dash"></i><div class="steps"></div><span class="tip"></span></div>
 <div id="radial"></div>
+<script src="icons.js"></script>
 <script src="sound.js"></script>
 <script src="lexicon-index.js"></script>
 <script src="lexicon.js"></script>

@@ -78,6 +78,8 @@
     all: () => ALL.slice(),
     /* whether a word's details have arrived */
     loaded: w => !!W[w],
+    /* whether the words that share a piece have arrived */
+    pieced: id => !!got['p' + piecesFile(id)],
     /* ask for a word's details ahead of need, with the sections before and after its own, where the reader
        is likeliest to go next */
     fetch(w) {

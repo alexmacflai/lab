@@ -5,10 +5,10 @@
    index is reached by a pull of its own. */
 {
   const A = window.App, S = window.Sound, $ = id => document.getElementById(id);
-  const O = A.order, names = ['Find', 'Compare', 'Define', 'Transform', 'Dissect', 'Pronounce'], ROW = 29, PULL = 46, CATCH = 240;
+  const O = A.order, names = ['Find', 'Compare', 'Define', 'Transform', 'Dissect', 'Pronounce'], ROW = 30, MARKS = 5, PULL = 46, CATCH = 240;
   const dial = $('dial'), reel = $('dreel');
   reel.innerHTML = O.map((l, i) => `<span data-l="${l}" style="top:${i * ROW}px">${names[i]}</span>`).join('') +
-    [...Array((O.length + 3) * 4 + 1)].map((_, i) => `<i style="top:${(i - 8) * ROW / 4}px"></i>`).join('');
+    [...Array((O.length + 3) * MARKS + 1)].map((_, i) => `<i${i % MARKS ? '' : ' class="M"'} style="top:${(i / MARKS - 2) * ROW}px"></i>`).join('');
   const items = [...reel.querySelectorAll('span')];
 
   function show() {
@@ -23,7 +23,7 @@
     const n = Math.max(0, Math.min(O.length - 1, O.indexOf(A.st.lens) + d));
     if (O[n] === A.st.lens) { S.dull(); return; }
     /* the tape's small marks tick past the index line on the way to the next lens */
-    for (let i = 0; i < 4; i++) setTimeout(() => S.tick(0.9 - n / 8), i * 38);
+    for (let i = 0; i < MARKS; i++) setTimeout(() => S.tick(0.9 - n / 8), i * 38);
     A.go(O[n]);
   }
 
