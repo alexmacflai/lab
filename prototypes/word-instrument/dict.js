@@ -7,12 +7,24 @@ window.Dict = (() => {
   const el = $('dict'), col = el.querySelector('.dcol'), wrap = el.querySelector('.dw'), input = $('dq'), mirror = el.querySelector('.dm');
   const rowsEl = el.querySelector('.drows'), heartsEl = el.querySelector('.dhs'), tape = el.querySelector('.dtape'), hint = el.querySelector('.dhint');
   /* a neighbour's distance from the reading position, its size and its colour, by how many entries away it is */
-  const Y = [0, 103.5, 168, 219.5, 260], SIZE = [1, 0.5, 0.375, 0.2917, 0.23], ALPHA = [1, 1, 1, 0.5, 0];
+  let Y = [0, 103.5, 168, 219.5, 260], SIZE = [1, 0.5, 0.375, 0.2917, 0.23], ALPHA = [1, 1, 1, 0.5, 0], REACH = 4;
+  /* On a phone the index has no dial beside it and no lines naming keys: the word has the whole width, and the
+     entries run from the top of the screen to the bottom, as many as fit. They step down in size three times and
+     then keep the smallest, a little larger than on a wide page, so that the far ones can still be read. */
+  const flat = matchMedia('(max-width: 560px)'), WIDE = { Y, SIZE, ALPHA, REACH }, NEAR = [0, 105, 173, 231], PITCH_FAR = 54;
+  function tables() {
+    if (!flat.matches) { ({ Y, SIZE, ALPHA, REACH } = WIDE); return; }
+    const half = el.clientHeight / 2 / (parseFloat(getComputedStyle(wrap).fontSize) / 96);
+    const n = Math.max(3, 3 + Math.floor((half - NEAR[3] - 20) / PITCH_FAR));
+    Y = [...NEAR]; SIZE = [1, 0.55, 0.45, 0.38]; ALPHA = [1, 1, 1, 1];
+    for (let i = 4; i <= n + 1; i++) { Y.push(Y[i - 1] + PITCH_FAR); SIZE.push(0.38); ALPHA.push(i < n ? 1 : i === n ? 0.5 : 0); }
+    REACH = n + 1;
+  }
   const css = getComputedStyle(document.documentElement), INK = ['primary', 'secondary', 'hint', 'hint', 'hint'].map(t => { const h = css.getPropertyValue('--foreground-' + t).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); });
   /* the dial is an even ruler, a mark every PITCH. LONG: how many marks away the long mark of each entry is, by how many entries away the entry is */
   const PITCH = 13, LONG = [0, 7, 12, 16, 19];
-  /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens. MARKS: the question marks, in ems */
-  const DIAL = 160, MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* DIAL: the width the dial and the gap before it take, the same as beside the word in a lens; none on a phone. MARKS: the question marks, in ems */
+  const MARKS = 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* A screen that is only touched. The index is then moved by the list itself, and the words that name a key
      beside the dial are things to tap. Its keyboard covers half the page, so it comes up for typing only:
      a tap on the line or on the empty page brings it, and moving the index sends it away. */
@@ -25,7 +37,7 @@ window.Dict = (() => {
   const pen = document.createElement('canvas').getContext('2d'), ems = new Map();
   const wide = w => { if (!ems.has(w)) { pen.font = `96px ${getComputedStyle(wrap).fontFamily}`; ems.set(w, pen.measureText(w).width / 96); } return ems.get(w); };
   let room = 0;
-  const measure = () => { room = (col.clientWidth - DIAL) / parseFloat(getComputedStyle(wrap).fontSize); };
+  const measure = () => { tables(); room = (col.clientWidth - (flat.matches ? 0 : 160)) / parseFloat(getComputedStyle(wrap).fontSize); };
   const fit = w => Math.min(1, room / wide(w));
   document.fonts?.ready.then(() => { ems.clear(); if (st.on) draw(); });
 
@@ -217,11 +229,11 @@ window.Dict = (() => {
   /* an entry's size: from its own size at the reading position down to that of its neighbours */
   const size = (w, e) => { const f = fit(w); return e < 1 ? f + (Math.min(f, SIZE[1]) - f) * e : Math.min(f, at(SIZE, e)); };
   function frame() {
-    const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - 4.5), hi = Math.ceil(pos + 4.5), seen = new Set();
+    const u = parseFloat(getComputedStyle(wrap).fontSize) / 96, lo = Math.floor(pos - REACH - 0.5), hi = Math.ceil(pos + REACH + 0.5), seen = new Set();
     const still = !st.glide;
     for (let j = Math.max(0, lo); j <= Math.min(words.length - 1, hi); j++) {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
-      if (e >= 4) continue;
+      if (e >= REACH) continue;
       let r = pool.get(j);
       if (!r) { r = document.createElement('div'); r.className = 'dr'; r.textContent = words[j]; r.dataset.j = j; rowsEl.append(r); pool.set(j, r); }
       seen.add(j);
@@ -242,7 +254,7 @@ window.Dict = (() => {
       /* its place follows the index as it moves; its size and colour are those of where the index is going,
          taken up as the move begins, so that nothing switches halfway */
       const e = Math.abs(j - pos) + 0.5 * gap, to = Math.abs(j - target) + 0.5 * gapTo, fav = F.has(words[j]);
-      if (e >= 4 || !(fav || j === offer)) continue;
+      if (e >= REACH || !(fav || j === offer)) continue;
       kept.add(j);
       let h = hearts.get(j);
       const n = narrow.matches ? 1 : to < 0.5 ? 3 : to < 1.5 ? 2 : 1;
@@ -258,11 +270,11 @@ window.Dict = (() => {
     hearts.forEach((h, j) => {
       const k = j - pos, a = Math.abs(k), e = a + 0.5 * gap;
       if (!kept.has(j)) {
-        if (e >= 4) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
+        if (e >= REACH) { clearTimeout(h.gone); h.el.remove(); hearts.delete(j); return; }
         if (!h.gone) { F.size(h.el, 0, false, how); h.gone = setTimeout(() => { h.el.remove(); if (hearts.get(j) === h) hearts.delete(j); }, 400); }
       }
       h.el.style.transform = `translateY(${Math.sign(k) * far(Y, a, gap) * u}px)`;
-      h.el.style.opacity = at(ALPHA, Math.min(3.99, e));
+      h.el.style.opacity = at(ALPHA, Math.min(REACH - 0.01, e));
     });
     /* The dial is a ruler that rolls past the needle with the entries, one long mark to an entry. Its short marks are
        always evenly spaced and move as one; at rest every long mark lies on one of them. It has no ends of its own. */
@@ -422,7 +434,7 @@ window.Dict = (() => {
     el.querySelector('.dnone').insertAdjacentHTML('beforeend', '<button type="button" data-act="list">All words</button>');
     /* the keyboard takes its room from the bottom of the screen: the index keeps to what is left */
     const vv = window.visualViewport, room = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px');
-    if (vv) { vv.addEventListener('resize', room); vv.addEventListener('scroll', room); }
+    if (vv) [ 'resize', 'scroll' ].forEach(t => vv.addEventListener(t, () => { room(); if (st.on) draw(); }));
   }
   let acc = 0, last = 0;
   el.addEventListener('wheel', e => {

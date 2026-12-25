@@ -82,7 +82,7 @@ body:is([data-kb=words],[data-kb=scroll]) #dial::after{background:var(--instrume
   :root{--foot:calc(76px + env(safe-area-inset-bottom,0px));--line:30vh}
   @supports(height:1svh){:root{--line:30svh}}
   #sub{margin-right:0}
-  #dial{position:fixed;left:0;right:0;bottom:0;z-index:5;width:auto;height:var(--foot);margin:0;background:var(--background-canvas);border-top:1px solid var(--instrument-border);cursor:ew-resize;-webkit-mask:none;mask:none}
+  #dial{position:fixed;left:0;right:0;bottom:var(--bar);z-index:5;width:auto;height:var(--foot);margin:0;background:var(--background-canvas);border-top:1px solid var(--instrument-border);cursor:ew-resize;-webkit-mask:none;mask:none}
   #dial::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgb(13 15 16/.8),rgb(13 15 16/0) 21%,rgb(13 15 16/0) 79%,rgb(13 15 16/.8))}
   #dial::after{left:50%;top:0;width:2px;height:32px;margin:0 0 0 -1px}
   #dreel{left:50%;right:auto;top:0;transform:translateX(calc(var(--n,0)*-112px))}
@@ -309,7 +309,7 @@ body.ctl #veil{display:block}
 
 /* Dictionary: the index above the lenses. One reading position, halfway down the room above the bar of keys, shared by
    the input and the selected entry. */
-#dict{position:fixed;inset:0 0 max(var(--foot),var(--kb,0px));display:none;z-index:4;background:var(--background-canvas);touch-action:none}
+#dict{position:fixed;inset:0 0 max(var(--foot) + var(--bar),var(--kb,0px));display:none;z-index:4;background:var(--background-canvas);touch-action:none}
 #dict.on{display:block}
 body.dict main{visibility:hidden}
 /* on the way between the index and a lens, both are there: the page shows through the index */
@@ -365,6 +365,8 @@ body.trip #dict{background:none}
 .dhint .hbox::after{content:none}
 .dhint .hrt{transform:none;justify-content:center;color:var(--interaction-favourite)!important}
 .dnone button{margin-top:24px;font:var(--label-s)}
+/* on a phone the index is the list alone, from the top of the screen to the bottom: no dial, no lines beside it */
+@media(max-width:560px){.ddial,.dhint{display:none}.dcol{top:50%}}
 @media(prefers-reduced-motion:reduce){.dm .fl,.dm .qm,.dm .caret{animation:none}}
 
 /* Favourites. The heart is made of squares. Its three sizes share a right edge, which stands a fixed
