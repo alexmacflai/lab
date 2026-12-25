@@ -1,3 +1,9 @@
 /* The whole page is one canvas, drawn by app.js. */
 html,body{margin:0;height:100%;background:#112135;overflow:hidden;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;left:0;top:0;display:block;touch-action:manipulation}
+/* what the visitor sees first: a veil over the mouths, with how to use them. A click on it also lets the page make sound. */
+#intro{position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:24px;border:0;background:rgba(17,33,53,.7);color:#F5F5F4;font:400 13px/1.7 'IBM Plex Mono',ui-monospace,monospace;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#intro:focus-visible{outline:1px solid #B8FF28;outline-offset:-8px}
+#intro span{max-width:min(52ch,100%)}
+#intro .touch{display:none}
+@media (hover:none){#intro .hover{display:none}#intro .touch{display:inline;max-width:30ch}}
