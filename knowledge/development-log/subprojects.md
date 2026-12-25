@@ -10,8 +10,8 @@ A subproject is one line of work that leads to a prototype, from its first sketc
 | ID | Name now | Folders | Names and stages so far | Related |
 |---|---|---|---|---|
 | `badcopy` | Badcopy | `prototypes/badcopy` | Badcopy since 7 December 2026. | |
-| `daisy-bell` | Daisy Bell choir | `prototypes/daisy-bell-choir` | Daisy Bell mouth, one mouth in an artifact outside the repository, 24 December 2026. Daisy Bell choir from the same day. | Grew from `dictionary`, which made the mouth and voice. |
-| `dictionary` | Word instrument | `prototypes/word-instrument`, `prototypes/word-caliper`, `prototypes/word-sonar`, `prototypes/word-strata`, `prototypes/word-dial`, `prototypes/word-bench` | Four explorations, Word caliper, Word sonar, Word strata and Word dial, 15 December 2026. Word bench, which combined them, 16 December. Word instrument from 16 December. Alex often calls it "the dictionary". | Led to `word-map` and `daisy-bell`. |
+| `daisy-bell` | Daisy Bell choir | `prototypes/daisy-bell-choir` | Alphabet mouth, 19 December 2026, and Daisy Bell mouth, 24 December, both kept outside the repository. Daisy Bell choir from the same day. | Grew from `dictionary`, which made the mouth and voice. |
+| `dictionary` | Word instrument | `prototypes/word-instrument`, `prototypes/word-caliper`, `prototypes/word-sonar`, `prototypes/word-strata`, `prototypes/word-dial`, `prototypes/word-bench` | Four explorations, Word caliper, Word sonar, Word strata and Word dial, then Word bench, which combined them, in the night of 16 December 2026. Word instrument from later that day. Alex often calls it "the dictionary". | Led to `word-map` and `daisy-bell`. |
 | `keyhole` | Keyhole | `prototypes/keyhole` | Keyhole since 4 November 2026. | |
 | `micro-thoughts` | Micro-thoughts | `prototypes/micro-thoughts` | poem-grid, 3 November 2026. Micro-thoughts from 4 November; the folder followed the same day. | |
 | `pen-pals` | Pen Pals | `prototypes/pen-pals` | Pen Pals since 3 November 2026. | |

@@ -16,6 +16,7 @@ How to write an entry: [how-to-log.md](how-to-log.md).
 |---|---|
 | [how-to-log.md](how-to-log.md) | How to write a development log entry, name its subproject, quote Alex, and keep the subprojects and stories current. |
 | [subprojects.md](subprojects.md) | Every subproject of the lab under a permanent ID, with the names it has had, its folders and what it grew from. |
+| [talking-points.md](talking-points.md) | Ideas that recur across the lab's prototypes and could carry an article, talk or case study. |
 | [captures/](captures/README.md) | How the prototypes looked as they changed: one screenshot for each task that changes what is seen. |
 | [entries/](entries/README.md) | One dated entry per task, oldest first, each naming the subproject it belongs to. |
 | [story/](story/README.md) | One file per subproject, named after its ID, telling its story in chapters. |
