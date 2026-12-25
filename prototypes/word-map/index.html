@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word map</title>
+<meta name="claude:search" content="A dark map of a hundred common English words, a few huge and most small, set like a type specimen in one condensed sans. Drag to move around. Zoom into a word and it comes apart in steps, from stem to morphemes, syllables and letters, growing to fill the screen while the rest goes dark. Point at a word for lines to similar and opposite words, and at a part of a word taken apart for the meaning of that morpheme or the sound of that syllable. The map has no edges and repeats. Words float, and give way to the pointer. Two very short sounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="map" role="img" aria-label="A map of a hundred common English words. It needs a pointer or a touch screen: drag to move, zoom into a word to take it apart, point at it for its meaning, sound and related words."></canvas>
+<button id="intro" type="button" autofocus>
+<span class="hover">Drag to move around the map.<br>Scroll up on a word to take it apart, down to close it.<br>Point at a word to see similar and opposite words.<br><br>Click to start</span>
+<span class="touch">Drag to move around the map.<br>Pinch a word open to take it apart.<br>Tap a word to see similar and opposite words.<br><br>Tap to start</span>
+</button>
+<pre id="debug" hidden></pre>
+<script type="module" src="main.js"></script>
+</body>
+</html>
