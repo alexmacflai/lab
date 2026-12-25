@@ -23,7 +23,7 @@ window.Formant = (() => {
     'θ': [[-99, -99, -99, -14, -6, 0], -99], 'ð': [[-99, -99, -99, -14, -6, 0], -99],
     's': [[-99, -99, -99, -99, -12, 0], -99], 'z': [[-99, -99, -99, -99, -12, 0], -99],
     'ʃ': [[-99, -99, -8, 0, 0, -8], -99], 'ʒ': [[-99, -99, -8, 0, 0, -8], -99],
-    'p': [[-99, -99, -99, -99, -99, -99], -4], 'b': [[-99, -99, -99, -99, -99, -99], -4],
+    'p': [[-99, -99, -99, -99, -99, -99], -4],
     't': [[-99, -99, -99, -12, -4, 0], -99], 'd': [[-99, -99, -99, -12, -4, 0], -99],
     'k': [[-99, -99, 0, -4, -12, -99], -99], 'g': [[-99, -99, 0, -4, -12, -99], -99]
   };
@@ -37,11 +37,14 @@ window.Formant = (() => {
      The vowel beside it slides towards where the tongue shuts the mouth, not towards the hum itself. Without
      this an n glides like an l. */
   const SHUT = { 'm': [300, 1000, 2200], 'n': [300, 1700, 2600], 'ŋ': [300, 2000, 2500] };
+  /* A b is a low hum behind shut lips, with no hiss in it, and then the lips opening: the sound after it starts from
+     where shut lips leave the resonances, all of them low, and slides up into place. With hiss in it, it is heard as an f. */
+  const LIPS = [220, 850, 2000];
   const STEP = 0.005, PITCH = 96, GLIDE = 0.025, LONG_L = 0.09;
   /* Stress is a step up in pitch, held flat for the whole syllable: none, secondary, primary (Hz) */
   const TONE = [PITCH, 104, 116];
   const frame = (dur, f, o) => ({
-    duration: dur, f0: o.tone || PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : 0, gainDb: 0, agcRmsLevel: 0,
+    duration: dur, f0: o.tone || PITCH, flutterLevel: 0, openPhaseRatio: 0.7, breathinessDb: -30, tiltDb: o.nasal ? 18 : o.tilt || 0, gainDb: 0, agcRmsLevel: 0,
     nasalFormantFreq: o.nasal ? 270 : NaN, nasalFormantBw: 100, nasalAntiformantFreq: o.nasal ? 450 : NaN, nasalAntiformantBw: 100,
     oralFormantFreq: [f[0], f[1], f[2], 3300, 4500, 6000], oralFormantBw: o.nasal ? [100, 300, 300, 400, 400, 500] : [60, 90, 150, 250, 250, 500],
     cascadeEnabled: true, cascadeVoicingDb: o.voice ?? -99, cascadeAspirationDb: o.breath ?? -99, cascadeAspirationMod: 0,
@@ -57,7 +60,7 @@ window.Formant = (() => {
     for (let i = marks.length - 1; i > 0; i--) if (tone[i] && !vowel(marks[i - 1])) tone[i - 1] = tone[i];
     marks.forEach((m, i) => {
       const stop = i + 1 < marks.length ? marks[i + 1].t : end, p = parts(m.id), each = (stop - m.t) / p.length;
-      p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1), tone: TONE[tone[i]] }));
+      p.forEach((x, k) => seg.push({ p: x, a: m.t + each * k, b: m.t + each * (k + 1), tone: TONE[tone[i]], open: m.open }));
     });
     /* An l that closes a syllable, as in belt or fall, is given only a few hundredths of a second by the reading,
        less than the slide into it, so it is not heard. It takes time from the vowel before it, up to half of it. */
@@ -73,7 +76,7 @@ window.Formant = (() => {
       /* near a boundary the resonances slide towards the neighbour's, in a straight line */
       let form = f;
       const nb = t - s.a < GLIDE ? seg[i - 1] : s.b - t < GLIDE ? seg[i + 1] : null;
-      if (nb && kind !== 'n') {
+      if (nb && kind !== 'n' && !(nb.open && nb === seg[i - 1])) {
         const g = SHUT[nb.p] || T[nb.p].slice(1), near = t - s.a < GLIDE ? (t - s.a) / GLIDE : (s.b - t) / GLIDE, w = 0.5 + near / 2;
         form = f.map((v, k) => v * w + g[k] * (1 - w));
       }
@@ -82,12 +85,17 @@ window.Formant = (() => {
       if (kind === 'v') o = { voice: 0 };
       else if (kind === 'g') o = { voice: -4 };
       else if (kind === 'n') o = { voice: -6, nasal: true };
+      else if (s.p === 'b') {
+        const after = T[seg[i + 1] ? seg[i + 1].p : 'ə'], w = s.open && t >= s.open ? (t - s.open) / (s.b - s.open) : -1;
+        if (w < 0) o = { voice: 0, tilt: 30 };
+        else { form = LIPS.map((v, k) => v + (after[k + 1] - v) * w); o = { voice: 0 }; }
+      }
       else if (kind === 'h') o = { breath: -23 };
       else if (kind === 'f') o = { hiss: { 's': 22, 'ʃ': 15, 'f': 12, 'θ': 12 }[s.p], bands, around };
       /* a v is mostly the buzz of the voice with a little hiss on top: with more hiss than buzz it is heard as an f */
       else if (kind === 'z') o = { voice: s.p === 'v' ? -3 : -8, hiss: { 'z': 14, 'ʒ': 8, 'v': -4, 'ð': 4 }[s.p], bands, around };
       /* a stop is its burst from start to end; match() below carves the silence before it and the burst itself */
-      else o = { hiss: 'pb'.includes(s.p) ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
+      else o = { hiss: s.p === 'p' ? -10 : 'td'.includes(s.p) ? 18 : 12, bands, around, voice: kind === 'b' ? -12 : undefined };
       o.tone = s.tone;
       out.push(frame(STEP, form, o));
     }
@@ -117,7 +125,8 @@ window.Formant = (() => {
   }
   /* The reading reports the end of a nasal late: its mouth opens into the vowel well before the time it gives. Left
      so, the swell of the vowel is laid over the hum, and designer ends in "luh". The opening is where the sound above
-     the hum rises most steeply, within the second part of the nasal; the vowel is moved to start there. */
+     the hum rises most steeply, within the second part of the nasal; the vowel is moved to start there.
+     A b opens before its time is up in the same way. Its place is kept, and the moment it opens is noted. */
   function settle(marks, ref, refHz) {
     const HUM = 1000, RISE = 0.006, MS = 0.001;
     /* what lies above the hum, by taking a slow average away twice */
@@ -129,12 +138,16 @@ window.Formant = (() => {
       for (let i = Math.max(0, Math.round(t * refHz - half)); i < Math.min(high.length, t * refHz + half); i++) sum += high[i] * high[i];
       return Math.log(sum + 1e-7);
     };
+    const steepest = (a, b) => {
+      let best = 0, at = b;
+      for (let t = a + (b - a) * 0.35; t < b; t += MS) { const up = loud(t + RISE) - loud(t - RISE); if (up > best) { best = up; at = t; } }
+      return at;
+    };
     return marks.map((m, i) => {
       const before = marks[i - 1];
+      if (parts(m.id)[0] === 'b') return { ...m, open: steepest(m.t, i + 1 < marks.length ? marks[i + 1].t : ref.length / refHz) };
       if (!before || T[parts(m.id)[0]][0] !== 'v' || T[parts(before.id)[0]][0] !== 'n') return m;
-      let best = 0, at = m.t;
-      for (let t = before.t + (m.t - before.t) * 0.35; t < m.t; t += MS) { const up = loud(t + RISE) - loud(t - RISE); if (up > best) { best = up; at = t; } }
-      return { ...m, t: at };
+      return { ...m, t: steepest(before.t, m.t) };
     });
   }
   /* Gives the synthesiser's sound the loudness of a reference reading, moment by moment: where the reference is
