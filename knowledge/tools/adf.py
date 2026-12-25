@@ -414,8 +414,9 @@ def expected_kind(path):
 
 
 class Checker:
-    def __init__(self, root, today):
+    def __init__(self, root, today, nothing_to_log=False):
         self.root = root
+        self.nothing_to_log = nothing_to_log
         self.today = today
         self.findings = []
         self.files = [p for p in list_files(root) if in_scope(p)]
@@ -518,8 +519,9 @@ class Checker:
                        "subproject that was renamed".format(folder))
         changes = branch_changes(self.root)
         others = [p for p in changes if not p.startswith(LOG)]
-        if others and not any(is_log_entry(p) for p in changes):
-            self.warning(others[0], 1, "this branch has no development log entry; write one as {} sets".format(LOG_GUIDE))
+        if others and not self.nothing_to_log and not any(is_log_entry(p) for p in changes):
+            self.error(others[0], 1, "this branch has no development log entry; write one as {} sets, or pass "
+                       "--nothing-to-log for a fix with nothing to tell".format(LOG_GUIDE))
 
     def check_unused_tags(self):
         for tag, (path, line) in sorted((self.registry or {}).items()):
@@ -737,8 +739,8 @@ project: {}
     return 0
 
 
-def run_check(root, strict, today=None):
-    findings = Checker(root, today or datetime.date.today()).run()
+def run_check(root, strict, today=None, nothing_to_log=False):
+    findings = Checker(root, today or datetime.date.today(), nothing_to_log).run()
     for f in findings:
         print("{}:{}: {}: {}".format(f.path, f.line, f.level, f.message))
     errors = sum(f.level == "error" for f in findings)
@@ -754,6 +756,7 @@ def main(argv=None):
     route.add_argument("--check", action="store_true", help="report out-of-date routing tables without changing them")
     route.add_argument("--root", default=".", help="repository root (default: current directory)")
     check = commands.add_parser("check", help="report files that break the framework's conventions")
+    check.add_argument("--nothing-to-log", action="store_true", help="accept a branch without a development log entry")
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
     check.add_argument("--root", default=".", help="repository root (default: current directory)")
     stub = commands.add_parser("log-stub", help="print the start of a development log entry")
@@ -762,7 +765,7 @@ def main(argv=None):
     if args.command == "route":
         return run_route(args.root, args.check)
     if args.command == "check":
-        return run_check(args.root, args.strict)
+        return run_check(args.root, args.strict, nothing_to_log=args.nothing_to_log)
     if args.command == "log-stub":
         return run_log_stub(args.root)
     return 2

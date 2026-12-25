@@ -5,7 +5,10 @@ description: How to write a development log entry, name its subproject, quote Al
 
 # How to log
 
-Write one entry per task in `entries/`, in the same pull request as the work. A pull request says what changed; an entry says why, how and what it meant. Skip fixes with nothing to tell.
+Write one entry per task in `entries/`, in the same pull request as the work. A pull request says what changed; an entry says why, how and what it meant. Skip only fixes with nothing to tell, and check those with `--nothing-to-log`.
+
+- Write it before opening the pull request. Update it with each round of Alex's feedback until the merge.
+- Log side pieces, sketches and rejected explorations too, even when nothing is merged, in the next pull request of their subproject.
 
 ## Entry
 

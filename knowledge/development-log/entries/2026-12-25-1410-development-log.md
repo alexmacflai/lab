@@ -20,10 +20,12 @@ Claude read Project Finder's log and proposed an adaptation. That log follows on
 - **Subprojects have permanent IDs.** A rename changes one row in a register, and old entries keep the name used at the time. The checker reports a prototype folder the register doesn't know, so a rename can't slip through.
 - **The log is public, in the lab's own repository.** Claude recommended a separate private one because the entries quote Alex. Alex chose public.
 - **Stories are kept per subproject**, not as one line of chapters.
+- **A missing entry stops the check.** At first it only gave a warning. Alex asked whether agents would really log by themselves, and a warning was too easy to pass over. A fix with nothing to tell needs an explicit flag.
 
 ## Alex
 - "It's made so that later I can, if a project is interesting, find stories to write about (portfolio, article, etc)."
 - "The difference with project finder is that here each log has to specify which subproject it belongs to (unless the changes are repo wide), and it also needs keep track of subprojects where the name might change along development before it's published"
+- "Check if AIs will automatically log entries, per our instructions and skills and docs"
 
 ## Sources
 - Thread: [Log the lab's development stories](https://claude.ai/code/project/chan_015rXb8xiGYhtBro26jqF33g?thread=cmsg_015rXb8xiGYhtBro26jqF33gQnvUZQW54vxdmCQa5XBSip)
