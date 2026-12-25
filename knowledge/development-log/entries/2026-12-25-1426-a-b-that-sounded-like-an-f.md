@@ -28,6 +28,7 @@ Claude cannot hear, so a speech recogniser listened to 22 words at two speeds. I
 
 ## Alex
 - "let's do words and voice, all at once"
+- "Sounds good. Merge", after being asked to listen to the "b"
 
 ## Output
 - Words left in one piece: 5,652 before, 3,240 after.
@@ -37,7 +38,7 @@ Claude cannot hear, so a speech recogniser listened to 22 words at two speeds. I
 ![Dissect showing decision split into de, cis and ion](../captures/2026-12-25-1426-dictionary-dissect-decision.png)
 
 ## Learned
-- A machine that listens can show that a sound is wrong. It cannot say that it sounds good: nobody had heard the new "b" when this was written.
+- A machine that listens can show that a sound is wrong. It cannot say that it sounds good: that was left to Alex.
 - The new meanings came from Claude's own knowledge and were not each checked against a dictionary, the same doubt Alex raised [four days earlier](2026-12-21-2357-did-you-come-up-with-it.md).
 
 ## Sources
