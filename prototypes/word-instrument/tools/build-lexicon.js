@@ -5,7 +5,10 @@
    Run: npm install, then node build-lexicon.js. See README.md for where each source file comes from. */
 const fs = require('fs'), path = require('path');
 const WN = require('./wordnet.js'), hyphen = require('hyphen/en-us');
-const REVIEW = require('./sources/dissect-review.js');
+const REVIEW = require('./sources/dissect-review.js'), FORMS = require('./sources/forms-review.js');
+/* the pieces written out for words the rules leave whole; an entry in the review wins over one here */
+REVIEW.split = { ...require('./sources/dissect-pieces.js').split, ...REVIEW.split };
+REVIEW.fix = { ...require('./sources/dissect-roots.js').fix, ...REVIEW.fix };
 /* objects without a prototype, so that words such as constructor are looked up like any other */
 const src = f => Object.assign(Object.create(null), JSON.parse(fs.readFileSync(path.join(__dirname, 'sources', f), 'utf8')));
 const WK = src('wiktionary.json'), DM = src('datamuse.json'), SAID = src('espeak.json');
@@ -458,7 +461,8 @@ function families(entries) {
      form. Endings that are also words, such as less and ship, do not count, nor does a doubled letter, as in mapping */
   const ENDS = new Set('able ally ance ation less like ness ship hood ward wards ways wise some fold most ling ette ology'.split(' '));
   const compound = (a, b) => { if (a.length > b.length) [a, b] = [b, a]; const rest = b.slice(a.length).replace(/^-/, ''); return a.length >= 3 && b.startsWith(a) && rest.length >= 4 && rest[0] !== a[a.length - 1] && !ENDS.has(rest) && (IN.has(rest) || WN.lookup(rest).length > 0); };
-  const link = Object.create(null), join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b) && !compound(a, b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
+  const link = Object.create(null), tied = new Map(), setOf = w => { if (!tied.has(w)) tied.set(w, FORMS.setOf(w)); return tied.get(w); };
+  const join = (a, b) => { if (a !== b && IN.has(a) && IN.has(b) && setOf(a) === setOf(b) && !compound(a, b)) { (link[a] ||= new Set()).add(b); (link[b] ||= new Set()).add(a); } };
   const shared = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   /* forms share at least four letters and all but the last two of the shorter word, as happy and happiness do;
      a word shorter than that is whole inside the other, as run in runner. A common start alone, as in introspect
@@ -511,18 +515,40 @@ function families(entries) {
     };
     return roots.flatMap(w => cut(w)).filter(p => p[0].length > 1);
   }
-  const done = new Set(), groups = [];
+  /* No ring holds more than eight words. A part that is still longer gives up words one at a time: first those the
+     review names, then the -ize spelling of a word it also has in -ise, then the longest. A word given up keeps a
+     ring of its own: itself, and the shortest seven of the others. */
+  const eight = ([part, whose]) => {
+    if (part.length <= 8) return [[part, whose]];
+    const twin = w => /iz(e|er|ing|ation)$/.test(w) && part.includes(w.replace(/iz(e|er|ing|ation)$/, 'is$1'));
+    const rank = w => FORMS.last.has(w) ? 0 : twin(w) ? 1 : 2;
+    const order = [...part].sort((a, b) => rank(a) - rank(b) || b.length - a.length || a.localeCompare(b));
+    const out = order.slice(0, part.length - 8), kept = order.slice(part.length - 8);
+    const near = kept.slice().sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 7);
+    return [[kept, whose.filter(w => kept.includes(w))], ...out.filter(w => whose.includes(w)).map(w => [[...near, w], [w]])];
+  };
+  const done = new Set(), parts = [];
   for (const w of WORDS) if (link[w] && !done.has(w)) {
     const g = [], todo = [w]; while (todo.length) { const x = todo.pop(); if (done.has(x)) continue; done.add(x); g.push(x); todo.push(...link[x]); }
     g.sort((a, b) => a.length - b.length || a.localeCompare(b));
-    for (const [part, whose] of g.length > 8 ? split(g) : [[g, g]]) {
-      part.sort((a, b) => a.length - b.length || a.localeCompare(b));
-      const stem = part.reduce((s, x) => s.slice(0, shared(s, x)), part[0]), list = part.map(x => [x, x.slice(stem.length)]);
-      list.whose = whose;
-      groups.push(list);
-    }
+    parts.push(...(g.length > 8 ? split(g) : [[g, g]]).flatMap(eight).map(([part, whose]) => [[...part], [...whose]]));
   }
-  return groups;
+  /* The forms tied by hand come last, so that they never push out a form the sources give: each joins the ring of
+     its word, or, where that is full, has a ring of its own with the word and its shortest forms. */
+  for (const [word, form] of FORMS.together) {
+    if (!IN.has(word) || !IN.has(form)) throw new Error('Not in the dictionary: ' + word + ' or ' + form);
+    if (parts.some(p => p[1].includes(form))) continue;
+    const ring = parts.find(p => p[1].includes(word));
+    if (!ring) parts.push([[word, form], [word, form]]);
+    else if (ring[0].length < 8) ring.forEach(list => list.push(form));
+    else parts.push([[word, ...ring[0].filter(x => x !== word).sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 6), form], [form]]);
+  }
+  return parts.map(([part, whose]) => {
+    part.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    const stem = part.reduce((s, x) => s.slice(0, shared(s, x)), part[0]), list = part.map(x => [x, x.slice(stem.length)]);
+    list.whose = whose;
+    return list;
+  });
 }
 
 /* ---- put it together ---- */
