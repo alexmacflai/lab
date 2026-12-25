@@ -12,6 +12,7 @@ tags: [structure]
 - Serve it as it is: no build step or framework. To stay within the [size limits](../engineering/code-rules.md), split code into native JavaScript modules.
 - If a prototype truly needs a bundled dependency, ask the user first. It then gets its own build, with the output committed in its folder.
 - Use relative paths for a prototype's own files, so its folder can move.
+- When you rename a prototype or its folder, update [subprojects.md](../development-log/subprojects.md) in the same change.
 - Do not import from another prototype or change one as a side effect of working on another.
 
 ## README

@@ -6,6 +6,7 @@ Requires Python 3.9 or later and only the standard library.
 Usage:
     python3 adf.py route [--check] [--root PATH]
     python3 adf.py check [--strict] [--root PATH]
+    python3 adf.py log-stub [--root PATH]
 
 Commands:
     route   Rewrite the generated routing table in every folder README
@@ -13,6 +14,8 @@ Commands:
             with status 1 if any routing table is out of date.
     check   Report files that break the framework's conventions. Exits
             with status 1 if there are errors, or with --strict, warnings.
+    log-stub
+            Print the start of a development log entry for the current branch.
 
 Both commands cover only AGENTS.md, knowledge/ and .agents/skills/ under the
 root; the rest of the project keeps its own layout and is never touched.
@@ -43,6 +46,15 @@ SKILL_FILE = "SKILL.md"
 KIND_FOLDERS = {"specs": "spec", "reports": "report"}
 KINDS = {"instruction", "doc", "skill", "spec", "report"}
 FIELDS = {"kind", "description", "tags", "status", "verified"}
+# The development log: every entry names a subproject from the register, or the whole repository.
+LOG = "knowledge/development-log/"
+LOG_ENTRIES = LOG + "entries/"
+LOG_STORIES = LOG + "story/"
+LOG_REGISTER = LOG + "subprojects.md"
+LOG_GUIDE = LOG + "how-to-log.md"
+LOG_REPO = "repo"
+LOG_ENTRY_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{4}-")
+PROTOTYPES = "prototypes/"
 # SKILL.md files follow the Agent Skills standard instead.
 SKILL_FIELDS = {"name", "description"}
 DESCRIPTION_CHARS = 1024
@@ -147,6 +159,10 @@ def in_skill_folder(path):
     return path.startswith(SKILLS) and path.count("/") > 2
 
 
+def is_log_entry(path):
+    return path.startswith(LOG_ENTRIES) and path.endswith(".md") and path.split("/")[-1] not in EXEMPT_FILES
+
+
 def is_skill_asset(path):
     # Templates a skill copies into the project; checked as the kind they will be there.
     parts = path.split("/")
@@ -198,7 +214,7 @@ def folder_tags(folder):
 
 def build_routing(folder, warnings):
     """Return the routing table for a folder: its Markdown files, then its subfolders."""
-    files, folders = [], []
+    files, folders, projects = [], [], {}
     for name in sorted(os.listdir(folder), key=sort_key):
         path = os.path.join(folder, name)
         if os.path.isdir(path):
@@ -217,9 +233,15 @@ def build_routing(folder, warnings):
                 warnings.append("{}: no front-matter description; left out of the routing table".format(path))
                 continue
             files.append((name, name, fields["description"], as_list(fields.get("tags"))))
+            projects[name] = as_list(fields.get("project"))
     entries = files + folders
     if not entries:
         return []
+    if any(projects.values()):
+        # The development log's entries: show the subproject instead of tags.
+        rows = [routing_row(name, link, description, projects.get(name, []), True)
+                for name, link, description, _ in entries]
+        return [ROUTING_HEADER + " Subproject |", "|---|---|---|"] + rows
     with_tags = any(entry[3] for entry in entries)
     header = [ROUTING_HEADER + (" Tags |" if with_tags else ""), "|---|---|" + ("---|" if with_tags else "")]
     return header + [routing_row(*entry, with_tags) for entry in entries]
@@ -302,6 +324,33 @@ def list_files(root):
     return sorted(p for p in paths if os.path.isfile(os.path.join(root, p)))
 
 
+def git_lines(root, *args):
+    try:
+        result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    return [line for line in result.stdout.decode("utf-8").split("\n") if line]
+
+
+def branch_changes(root):
+    """Return the paths this branch changes: committed since it left origin/main, staged, edited or new."""
+    base = git_lines(root, "merge-base", "origin/main", "HEAD")
+    changed = git_lines(root, "diff", "--name-only", base[0]) if base else []
+    return sorted(set(changed + git_lines(root, "diff", "--name-only", "HEAD")
+                      + git_lines(root, "ls-files", "--others", "--exclude-standard")))
+
+
+def read_subprojects(text):
+    """Return {ID: line number} for the register, and the prototype folders its rows name."""
+    ids, folders = {}, set()
+    for number, line in prose_lines(text, keep_inline_code=True):
+        row = re.match(r"^\|\s*`([^`]+)`\s*\|", line)
+        if row:
+            ids.setdefault(row.group(1), number)
+            folders.update(re.findall(r"`prototypes/([^`/]+)/?`", line))
+    return ids, folders
+
+
 def prose_lines(text, keep_inline_code=False):
     """Yield (line number, line) for lines outside fenced code blocks."""
     fence = None
@@ -365,8 +414,9 @@ def expected_kind(path):
 
 
 class Checker:
-    def __init__(self, root, today):
+    def __init__(self, root, today, nothing_to_log=False):
         self.root = root
+        self.nothing_to_log = nothing_to_log
         self.today = today
         self.findings = []
         self.files = [p for p in list_files(root) if in_scope(p)]
@@ -392,6 +442,7 @@ class Checker:
         self.check_readmes()
         self.check_reachable()
         self.check_unused_tags()
+        self.check_log()
         return sorted(self.findings, key=lambda f: (f.path, f.line, f.message))
 
     def check_front_matter(self, path):
@@ -407,7 +458,7 @@ class Checker:
         if is_skill_file(path):
             self.check_skill_fields(path, fields)
             return
-        for field in sorted(set(fields) - FIELDS):
+        for field in sorted(set(fields) - FIELDS - ({"project"} if is_log_entry(path) else set())):
             self.error(path, 1, "unknown front-matter field '{}'".format(field))
 
         kind = fields.get("kind")
@@ -443,6 +494,34 @@ class Checker:
 
         if kind == "report" and not any(DATE_PREFIX.match(part) for part in path.split("/")[2:]):
             self.error(path, 1, "report names, or their report folder, start with a date: YYYY-MM-DD-<topic>")
+
+    def check_log(self):
+        """The development log: entries name a known subproject, and every prototype is in the register."""
+        if LOG_REGISTER not in self.texts:
+            return
+        ids, folders = read_subprojects(self.texts[LOG_REGISTER])
+        for path in self.markdown:
+            name = path.split("/")[-1]
+            if is_log_entry(path):
+                projects = as_list((read_front_matter(self.texts[path]) or {}).get("project"))
+                if not projects:
+                    self.error(path, 1, "missing 'project': an ID from {}, or '{}'".format(LOG_REGISTER, LOG_REPO))
+                for project in projects:
+                    if project != LOG_REPO and project not in ids:
+                        self.error(path, 1, "subproject '{}' is not in {}".format(project, LOG_REGISTER))
+                if not LOG_ENTRY_NAME.match(name):
+                    self.error(path, 1, "entry names start with a date and time: YYYY-MM-DD-HHMM-<topic>")
+            elif path.startswith(LOG_STORIES) and name not in EXEMPT_FILES and name[:-3] not in ids and name[:-3] != LOG_REPO:
+                self.error(path, 1, "story files are named after an ID from {}, or '{}'".format(LOG_REGISTER, LOG_REPO))
+        prototypes = {p.split("/")[1] for p in list_files(self.root) if p.startswith(PROTOTYPES) and p.count("/") > 1}
+        for folder in sorted(prototypes - folders):
+            self.error(LOG_REGISTER, 1, "prototypes/{} is not in the register; add it, or update the row of the "
+                       "subproject that was renamed".format(folder))
+        changes = branch_changes(self.root)
+        others = [p for p in changes if not p.startswith(LOG)]
+        if others and not self.nothing_to_log and not any(is_log_entry(p) for p in changes):
+            self.error(others[0], 1, "this branch has no development log entry; write one as {} sets, or pass "
+                       "--nothing-to-log for a fix with nothing to tell".format(LOG_GUIDE))
 
     def check_unused_tags(self):
         for tag, (path, line) in sorted((self.registry or {}).items()):
@@ -619,8 +698,49 @@ class Checker:
                 self.error(path, 1, "not reachable from AGENTS.md or knowledge/README.md through links or routing tables")
 
 
-def run_check(root, strict, today=None):
-    findings = Checker(root, today or datetime.date.today()).run()
+def run_log_stub(root):
+    """Print the start of a development log entry; the agent writes why, how and what was learned."""
+    changes = branch_changes(root)
+    touched = {p.split("/")[1] for p in changes if p.startswith(PROTOTYPES) and p.count("/") > 1}
+    projects = []
+    register = os.path.join(root, LOG_REGISTER)
+    if touched and os.path.isfile(register):
+        for line in read_text(register).split("\n"):
+            ids, folders = read_subprojects(line)
+            projects += [project for project in ids if folders & touched]
+    project = "<ID from subprojects.md, or repo>"
+    if projects:
+        project = projects[0] if len(projects) == 1 else "[{}]".format(", ".join(projects))
+    captures = [p for p in changes if p.startswith(LOG + "captures/") and not p.endswith(".md")]
+    branch = (git_lines(root, "branch", "--show-current") or ["<branch>"])[0]
+    print("""---
+kind: report
+description: <one sentence, at most 25 words>
+project: {}
+---
+
+# <Title>
+
+## Summary
+## Why
+## How
+## Decisions
+## Alex
+## Output
+{}
+## Learned
+## Sources
+- Pull request: <link>, branch `{}`
+- Tickets and thread: <links>
+- Name at the time: <title>
+- Provenance: live""".format(project, "".join("- Capture: [{0}](../captures/{0})\n".format(p.split("/")[-1]) for p in captures), branch))
+    print("\nSave as {}{}-<topic>.md, in Alex's local time.".format(
+        LOG_ENTRIES, datetime.datetime.now().strftime("%Y-%m-%d-%H%M")), file=sys.stderr)
+    return 0
+
+
+def run_check(root, strict, today=None, nothing_to_log=False):
+    findings = Checker(root, today or datetime.date.today(), nothing_to_log).run()
     for f in findings:
         print("{}:{}: {}: {}".format(f.path, f.line, f.level, f.message))
     errors = sum(f.level == "error" for f in findings)
@@ -636,13 +756,18 @@ def main(argv=None):
     route.add_argument("--check", action="store_true", help="report out-of-date routing tables without changing them")
     route.add_argument("--root", default=".", help="repository root (default: current directory)")
     check = commands.add_parser("check", help="report files that break the framework's conventions")
+    check.add_argument("--nothing-to-log", action="store_true", help="accept a branch without a development log entry")
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
     check.add_argument("--root", default=".", help="repository root (default: current directory)")
+    stub = commands.add_parser("log-stub", help="print the start of a development log entry")
+    stub.add_argument("--root", default=".", help="repository root (default: current directory)")
     args = parser.parse_args(argv)
     if args.command == "route":
         return run_route(args.root, args.check)
     if args.command == "check":
-        return run_check(args.root, args.strict)
+        return run_check(args.root, args.strict, nothing_to_log=args.nothing_to_log)
+    if args.command == "log-stub":
+        return run_log_stub(args.root)
     return 2
 
 

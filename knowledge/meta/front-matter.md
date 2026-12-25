@@ -16,6 +16,7 @@ Start every Markdown file in `knowledge/` and `.agents/skills/` with a YAML fron
 | `description` | Yes | One sentence on what the file is or covers; see [Description](#description). |
 | `tags` | No | Tags from a tag registry; see [tags.md](tags.md). |
 | `status` | Specs only | `proposal`, `accepted`, `done` or `deprecated`. |
+| `project` | Development log entries only | IDs from [subprojects.md](../development-log/subprojects.md), or `repo`. |
 | `verified` | No, docs only | `YYYY-MM-DD` when someone last checked the doc against what it describes. |
 
 - Add no other fields.
