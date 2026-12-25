@@ -14,7 +14,7 @@ The middle mouth sings the tune. The four around it sing the words with it in ha
 
 ## How to use
 
-- Click or tap once anywhere first: a browser plays no sound before that. Until then the middle label reads "click".
+- The page opens under a veil with these instructions. Click or tap it to start: a browser plays no sound before that.
 - Hover over the middle mouth to hear the choir. The label under it shows the word being sung.
 - Move away and the song pauses, and every mouth returns to its own position. Hover again and it carries on from the same place. Reloading the page starts the song from the beginning.
 - Hover over any other mouth to hear it sing its own sound once.

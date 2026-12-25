@@ -193,6 +193,7 @@
 
   /* ---- the pointer ---- */
   function hit(e) {
+    if (intro.isConnected) return null;
     const x = e.clientX / lay.dot, y = e.clientY / lay.dot;
     return mouths.find(m => x >= m.x && x < m.x + lay.fw && y >= m.y && y < m.y + lay.fh + lay.lab)?.name || null;
   }
@@ -203,6 +204,10 @@
     if (name && awake()) { if (name === 'rest') sing(); else solo1(name); }
     draw();
   }
+  /* the veil goes at the first click, tap or key on it, and that same gesture is what lets the browser play sound */
+  const intro = document.getElementById('intro');
+  intro.addEventListener('pointerdown', e => e.stopPropagation());
+  intro.addEventListener('click', () => { intro.remove(); awake(); draw(); });
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(hit(e)); });
   /* a finger has no hover: a tap on a mouth is the pointer arriving, a tap on it again or elsewhere is it leaving */
   addEventListener('pointerdown', e => {
