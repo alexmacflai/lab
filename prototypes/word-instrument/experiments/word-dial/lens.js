@@ -5,13 +5,6 @@ window.App = (() => {
   const colour = { intro: 'var(--pre)', spect: 'var(--root)', ion: 'var(--suf)' };
   const partAt = i => L.morphemes.find(m => i >= m.a && i <= m.b);
   const app = { mode: 'rest', hot: null, colour };
-  const hints = {
-    rest: 'Tap the word to focus it.',
-    focus: 'Hold the word, or right-click it, for synonyms and antonyms. Tap a coloured part to open its dial.',
-    menu: 'Slide to a choice and let go, or tap one.',
-    map: 'Drag outward, or use + and −, to move further from the word. Tap a word to read it.',
-    dial: 'Drag the dial up or down. Tap the middle word to read it.'
-  };
 
   word.innerHTML = [...L.word].map((c, i) => { const p = partAt(i); return `<span data-p="${p.id}" style="--c:${colour[p.id]}">${c}</span>`; }).join('');
   const letters = [...word.children];
@@ -22,7 +15,6 @@ window.App = (() => {
   app.set = mode => {
     app.mode = mode;
     document.body.className = mode === 'menu' ? 'focus' : mode === 'rest' ? '' : mode === 'focus' ? 'focus' : 'focus ' + mode;
-    $('back').hidden = mode === 'rest';
     menu.hidden = mode !== 'menu';
     if (mode === 'rest' || mode === 'focus') { app.def(app.entry()); hot(null); }
     if (mode !== 'focus') hot(null);
@@ -102,7 +94,6 @@ window.App = (() => {
     app.set(app.mode === 'focus' ? 'rest' : 'focus');
     S.click();
   };
-  $('back').addEventListener('click', back);
   addEventListener('keydown', e => { if (e.key === 'Escape' && app.mode !== 'rest') back(); });
   stage.addEventListener('pointerdown', e => { if (app.mode === 'menu' && !e.target.closest('#menu')) app.set('focus'); });
   addEventListener('resize', () => { if (app.mode === 'focus') legend(); });

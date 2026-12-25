@@ -9,7 +9,6 @@ window.Bench = (() => {
     Y.list.map((y, l) => y.sub[i] ? `<sub data-l="${l}">${y.sub[i]}</sub>` : '').join('') + '</span>').join(''));
   const letters = [...word.querySelectorAll('span')], subs = [...word.querySelectorAll('sub')];
 
-  B.hint = t => { $('hint').textContent = t; };
   B.apply = () => {
     const lo = Math.floor(B.d), hi = Math.min(Y.list.length - 1, lo + 1), t = B.d - lo, A = Y.list[lo], Z = Y.list[hi];
     letters.forEach((el, i) => {
