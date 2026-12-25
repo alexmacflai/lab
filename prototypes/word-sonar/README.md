@@ -2,7 +2,7 @@
 title: Word sonar
 description: A dictionary entry for one word, with its related words as contacts on a sonar scope you steer by bearing and range.
 date: 2026-12-15
-listed: false
+status: hidden
 tags: Pointer, Typography, Motion, Sound
 ---
 

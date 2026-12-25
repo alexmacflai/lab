@@ -25,7 +25,7 @@ It starts with this front-matter:
 | `title` | The prototype's name, as the index shows it. |
 | `description` | One sentence on what it is, as the index shows it. |
 | `date` | The day it was created, as `YYYY-MM-DD`. Do not change it later. |
-| `listed` | `true` to show it on alexcruz.design/lab, `false` to hide it there. The lab's index lists all. |
+| `status` | `published` to show it on the lab's index and alexcruz.design/lab, `in progress` to show it on the lab's index with an *In progress* label, or `hidden` to leave it off both. A hidden prototype still opens from its own link. |
 | `tags` | Optional, comma-separated: how you control it and what it explores, such as Camera or Motion. Reuse existing tags. |
 
 Then two sections:

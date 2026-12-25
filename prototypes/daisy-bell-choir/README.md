@@ -2,7 +2,7 @@
 title: Daisy Bell choir
 description: An exploration of voice synthesis and mouth articulation: fifteen wireframe mouths sing Daisy Bell in close harmony, each holding one position of the lips.
 date: 2026-12-20
-listed: true
+status: published
 tags: Pointer, Sound, Motion
 ---
 

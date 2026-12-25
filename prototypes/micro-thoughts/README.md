@@ -2,7 +2,7 @@
 title: Micro-thoughts
 description: A short poem whose layout changes as you move the pointer or blink.
 date: 2026-11-03
-listed: true
+status: published
 tags: Camera, Pointer, Typography, Layout, Behaviour
 ---
 
