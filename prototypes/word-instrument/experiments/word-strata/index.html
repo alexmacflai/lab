@@ -12,9 +12,6 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
 body{font:16px/1.5 var(--sans);-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:10px;max-width:1100px;width:100%;margin:0 auto}
-h1{font:500 15px/1.2 var(--sans);margin:0}
-header p{margin:2px 0 0;color:var(--mid);font-size:14px}
 button{white-space:nowrap;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,#stage:focus-visible{outline:1px solid var(--ink);outline-offset:-1px}
 #stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:clamp(12px,3vw,40px);max-width:1100px;width:100%;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;min-height:0}
@@ -51,10 +48,6 @@ svg{overflow:visible}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Word strata</h1><p>Drag up or down to focus deeper into the word.</p></div>
-  <button id="snd" type="button" aria-pressed="false">Mute</button>
-</header>
 <div id="stage" tabindex="0" role="slider" aria-label="Depth into the word" aria-valuemin="0" aria-valuemax="7">
   <div id="view"><div id="word" aria-hidden="true"></div><div id="panes"></div></div>
   <div id="gauge"><div id="tape"></div><div id="index"></div><div id="depth"></div></div>

@@ -16,7 +16,6 @@ window.Dial = (() => {
     st = { m, rows, el, reel: el.querySelector('.reel'), box: el.querySelector('.reelbox'), read: el.querySelector('.read'), pos: start, v: 0, target: start, tick: start, drag: null, raf: 0 };
     B.mount(el, close);
     B.focusPart(m);
-    B.hint('Drag the dial. Tap the middle word to read it.');
     prompt(); bind(); S.lock(0.5);
     st.raf = requestAnimationFrame(loop);
   }

@@ -13,9 +13,6 @@
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:920px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 48px max(18px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:10px}
-h1{font:500 15px/1.2 var(--sans);margin:0}
-header p{margin:2px 0 0;color:var(--mid);font-size:14px}
 button{white-space:nowrap;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,#stage:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 #stage{position:relative;container-type:inline-size;margin:clamp(28px,7vw,64px) 0 8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:col-resize}
@@ -62,10 +59,6 @@ li .g{font:15px/1.4 var(--text);color:var(--mid)}
 </head>
 <body>
 <main>
-  <header>
-    <div><h1>Word caliper</h1><p>Drag across the word to measure a span.</p></div>
-    <button id="snd" type="button" aria-pressed="false">Mute</button>
-  </header>
   <div id="stage" tabindex="0" role="slider" aria-label="Measured span of the word">
     <div class="row ruler top" id="morph"></div>
     <div class="row" id="word"></div>
