@@ -22,7 +22,6 @@ window.App = (() => {
   app.set = mode => {
     app.mode = mode;
     document.body.className = mode === 'menu' ? 'focus' : mode === 'rest' ? '' : mode === 'focus' ? 'focus' : 'focus ' + mode;
-    $('hint').textContent = hints[mode];
     $('back').hidden = mode === 'rest';
     menu.hidden = mode !== 'menu';
     if (mode === 'rest' || mode === 'focus') { app.def(app.entry()); hot(null); }

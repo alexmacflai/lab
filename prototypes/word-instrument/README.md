@@ -54,3 +54,12 @@ How to build its interface, from type and colour to controls, states and copy, i
 - Sound starts on the first tap. There are eight sounds: a tick when the pointer crosses or reveals something, a heavier step when a control changes value, a two-note lock when a choice is made, three metallic steps up in pitch, or down and slower, when the speed changes, a dull thud when there is nowhere to go, three bright notes climbing when a word is kept, two soft notes falling when it is let go, and two quick hollow notes when the index and the favourites change places, rising on the way in and falling on the way back.
 - The voice lives in `vendor/espeak-ng` (GPL-3.0) and `vendor/klatt-syn` (MIT); see the notes in each. `formant.js` holds the targets for each sound.
 - The speed lever flips on a click, or drag it down for half speed and up for full speed.
+
+## Experiments
+
+Four earlier sketches of the same idea live in `experiments/`, each on the one word *introspection*, and About links to them. They share no code with the prototype or with each other, and none has a title or a mute button.
+
+- **Word sonar** (`experiments/word-sonar/`): related words are contacts on a sonar scope. Drag on the scope to steer the beam and set its reach; tap a contact, or a word in the list, to read it. Left alone, the beam sweeps by itself. Keys: left and right turn the beam, up and down change its reach.
+- **Word strata** (`experiments/word-strata/`): the entry in eight layers. Drag up or down, scroll, or pull the depth tape on the right. Keys: up and down, Page Up and Page Down, Home and End.
+- **Word caliper** (`experiments/word-caliper/`): drag across the word to set a span between two jaws, and the readout says what that span is. Drag a diamond to move one jaw. A span that is not a unit settles on the nearest one. Keys: the arrow keys move the right jaw, with Shift the left; Enter settles the span.
+- **Word dial** (`experiments/word-dial/`): tap the word to focus it. Hold it, or right-click, for synonyms or antonyms on a map of rings. Tap a coloured part for a dial of words that share it. Back, or Escape, steps out one level.
