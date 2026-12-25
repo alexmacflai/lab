@@ -44,4 +44,5 @@ One dated entry per task, oldest first, each naming the subproject it belongs to
 | [2026-12-25-1349-click-to-start.md](2026-12-25-1349-click-to-start.md) | Two sound pieces open under a veil with three lines of instructions, because a browser stays silent until the first click. | daisy-bell, word-map |
 | [2026-12-25-1357-published-in-progress-hidden.md](2026-12-25-1357-published-in-progress-hidden.md) | Each prototype gains a status, after Alex finds early explorations on the lab's public page that they never asked to publish. | repo |
 | [2026-12-25-1410-development-log.md](2026-12-25-1410-development-log.md) | Why the lab keeps a development log, and how Project Finder's was adapted to many small projects whose names change. | repo |
+| [2026-12-25-1426-a-b-that-sounded-like-an-f.md](2026-12-25-1426-a-b-that-sounded-like-an-f.md) | Word instrument's b stops sounding like an f, thousands of words come apart, and the ring of forms loses its strangers. | dictionary |
 <!-- routing:end -->
