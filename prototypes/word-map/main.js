@@ -1,5 +1,6 @@
 import { build, measure, move, state } from './nodes.js';
 import { view } from './view.js';
+import { pointer } from './drift.js';
 import { draw, size, report } from './draw.js';
 import { listen } from './input.js';
 
@@ -11,6 +12,7 @@ function frame(now) {
   const dt = Math.min(0.032, (now - last) / 1000);
   last = now; frames++;
   if (now - counted > 500) { fps = Math.round(frames * 1000 / (now - counted)); frames = 0; counted = now; }
+  if (pointer.on) [pointer.x, pointer.y] = view.map(pointer.sx, pointer.sy);
   /* two half steps keep the springs steady when a frame is late */
   const a = move(dt / 2), b = move(dt / 2), c = view.move(dt, state.still);
   draw();

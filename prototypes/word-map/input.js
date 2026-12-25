@@ -1,5 +1,6 @@
 /* Mouse, trackpad, touch and keys, turned into what the map does. */
-import { nodes, letters, state, point, hold, release, pick, push, PUSH, SIZE } from './nodes.js';
+import { nodes, letters, state, point, pick, push, PUSH } from './nodes.js';
+import { pointer } from './drift.js';
 import { view } from './view.js';
 import { wrapX, wrapY } from './field.js';
 
@@ -11,8 +12,8 @@ function wordAt(sx, sy, reach = 8) {
   let best = null, least = Infinity;
   const [x, y] = view.map(sx, sy);
   for (const n of nodes) {
-    const l = letters(n), more = (n === state.hover || n === state.held ? reach + 10 : reach) / view.z;
-    const ox = Math.abs(wrapX(x - n.x)) - l.width / 2 - more, oy = Math.abs(wrapY(y - n.y)) - SIZE * l.grow * 0.55 - more, d = Math.max(ox, oy);
+    const l = letters(n), more = (n === state.hover ? reach + 10 : reach) / view.z;
+    const ox = Math.abs(wrapX(x - n.x)) - l.width / 2 - more, oy = Math.abs(wrapY(y - n.y)) - n.size * l.grow * 0.55 - more, d = Math.max(ox, oy);
     if (d < 0 && d < least) { least = d; best = n; }
   }
   return best;
@@ -27,7 +28,6 @@ function look(sx, sy) {
   const n = wordAt(sx, sy);
   if (n) pickAt(n, sx);
   point(n);
-  canvas.classList.toggle('over', !!n);
 }
 
 function pressed(e) {
@@ -39,6 +39,7 @@ function pressed(e) {
 }
 function moved(e) {
   const p = down.get(e.pointerId);
+  if (e.pointerType !== 'touch') { pointer.sx = e.clientX; pointer.sy = e.clientY; pointer.on = true; state.wake(); }
   if (!p) { if (e.pointerType !== 'touch') look(e.clientX, e.clientY); return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
@@ -61,13 +62,14 @@ function lifted(e) {
   canvas.classList.remove('drag');
   if (!was) return;
   if (was.moved) { if (e.timeStamp - was.t > 60) view.vx = view.vy = 0; state.wake(); }
-  else if (e.type === 'pointerup') click(e);
+  if (e.pointerType !== 'touch') look(e.clientX, e.clientY);
+  else if (!was.moved && e.type === 'pointerup') tap(e);
 }
-function click(e) {
-  const touch = e.pointerType === 'touch', n = wordAt(e.clientX, e.clientY, touch ? 14 : 8);
-  if (!n) { release(); return; }
-  if (touch) { pickAt(n, e.clientX); if (n !== state.held) view.glide(n.x, n.y); }
-  hold(n);
+/* a touch screen has no pointer to rest on a word, so a tap reads it, and a tap on the empty map lets it go */
+function tap(e) {
+  const n = wordAt(e.clientX, e.clientY, 14);
+  if (n) { pickAt(n, e.clientX); if (n !== state.hover) view.glide(n.x, n.y); }
+  point(n);
 }
 
 /* two fingers on a word take it apart; anywhere else they zoom the map */
@@ -80,7 +82,7 @@ function startPinch() {
   view.dragging = false; press = null;
   canvas.classList.remove('drag');
   pinch = { ...s, node: n };
-  if (n && n !== state.held) { pickAt(n, s.x); view.glide(n.x, n.y); hold(n); }
+  if (n && n !== state.hover) { pickAt(n, s.x); view.glide(n.x, n.y); point(n); }
 }
 function movePinch() {
   const s = spread(), by = s.d / pinch.d;
@@ -127,8 +129,7 @@ export function listen(el) {
   el.addEventListener('pointermove', moved);
   el.addEventListener('pointerup', lifted);
   el.addEventListener('pointercancel', lifted);
-  el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !down.size) { point(null); el.classList.remove('over'); } });
+  el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !down.size) { pointer.on = false; point(null); } });
   el.addEventListener('wheel', wheeled, { passive: false });
   gestures();
-  addEventListener('keydown', e => { if (e.key === 'Escape') release(); });
 }

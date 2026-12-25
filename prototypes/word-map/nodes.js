@@ -1,9 +1,12 @@
-/* The words of the map and what can happen to them: pointed at, held, taken apart, linked. */
+/* The words of the map and what can happen to them: pointed at, taken apart, linked. */
 import { WORDS } from './words.js';
 import { scatter, settle, freePlace } from './field.js';
+import { pointer, parted, near, floating, floated } from './drift.js';
 import * as sound from './sound.js';
 
-export const SIZE = 30, FACE = '"Instrument Sans", sans-serif';
+/* the size of the letters: of the most common word, of the least, and of a word that is not on the map */
+const LARGE = 40, SMALL = 23;
+export const SIZE = 24, FACE = '"Instrument Sans", sans-serif';
 /* the space opened at a cut and the size of the word at each step, as parts of the letter size and of the whole */
 const OPEN = { word: 0, stem: 0.62, morphemes: 0.56, syllables: 0.46, letters: 0.34 };
 const GROW = { word: 1, stem: 1.14, morphemes: 1.28, syllables: 1.42, letters: 1.58 };
@@ -16,14 +19,17 @@ const ROOM = { x: 128, y: 104 };
 export const nodes = [];
 /* words that are not on the map, shown for as long as a line leads to them */
 export const ghosts = [];
-export const state = { hover: null, held: null, view: null, wake() {}, still: false };
+export const state = { hover: null, view: null, wake() {}, still: false };
 const byText = new Map(), pen = document.createElement('canvas').getContext('2d');
 
 export function build() {
-  for (const word of WORDS) {
-    const n = { word, x: 0, y: 0, vx: 0, vy: 0, step: 0, at: 0, vat: 0, push: 0, pushed: 0, restUntil: 0, light: 1, notes: 0, letter: null, links: [], hh: SIZE * 0.5, goal: {} };
+  WORDS.forEach((word, i) => {
+    /* the more common a word, the larger: the list runs from the most common down */
+    const size = Math.round(LARGE - (LARGE - SMALL) * (i / (WORDS.length - 1)) ** 0.55);
+    const n = { word, size, x: 0, y: 0, vx: 0, vy: 0, step: 0, at: 0, vat: 0, push: 0, pushed: 0, restUntil: 0, light: 0, notes: 0, letter: null, links: [], hh: size * 0.5, goal: {} };
+    floating(n, i);
     nodes.push(n); byText.set(word.text, n);
-  }
+  });
   measure();
   /* being similar or opposite goes both ways */
   for (const n of nodes) n.related = [];
@@ -34,21 +40,26 @@ export function build() {
     }
   }
   scatter(nodes, nodes.map(n => n.related.filter(r => r.node).map(r => nodes.indexOf(r.node))), (a, b) => a.related.some(r => r.node === b) ? roomAt(state.view.z) : null);
-  for (const n of nodes) { n.x = n.home.x; n.y = n.home.y; }
+  /* the words come up one after another, from the middle of the screen outwards */
+  const now = performance.now();
+  for (const n of nodes) { n.x = n.home.x; n.y = n.home.y; n.wait = now + 120 + Math.hypot(n.x - state.view.x, n.y - state.view.y) * 0.55; }
 }
 
 /* a word taken apart still fits across a narrow screen */
 export function measure() {
   const widest = Math.max(200, state.view.w - 28) / state.view.z;
-  pen.font = `500 ${SIZE}px ${FACE}`;
-  for (const n of nodes) { n.shapes = n.word.steps.map(s => shape(n.word.text, s, widest)); n.hw = n.shapes[n.step].width / 2; }
+  for (const n of nodes) {
+    pen.font = `500 ${n.size}px ${FACE}`;
+    n.shapes = n.word.steps.map(s => shape(n.word.text, s, widest, n.size));
+    n.hw = n.shapes[n.step].width / 2;
+  }
 }
 /* where each letter stands at one step, from the middle of the word, at the size of that step */
-function shape(text, step, widest) {
+function shape(text, step, widest, size) {
   const cuts = new Set(step.parts.map(p => p.a));
   let shift = 0;
   const x = [...text].map((_, i) => {
-    if (i && cuts.has(i)) shift += OPEN[step.name] * SIZE;
+    if (i && cuts.has(i)) shift += OPEN[step.name] * size;
     return pen.measureText(text.slice(0, i + 1)).width - pen.measureText(text[i]).width + shift;
   });
   const whole = pen.measureText(text).width + shift, grow = Math.min(GROW[step.name], widest / whole), width = whole * grow;
@@ -61,36 +72,18 @@ export function letters(n) {
   return { x: a.x.map((v, k) => mix(v, b.x[k])), w: a.w.map((v, k) => mix(v, b.w[k])), grow: mix(a.grow, b.grow), width: mix(a.width, b.width) };
 }
 
-export const lit = n => n === state.hover || n === state.held;
-export const linked = n => [state.hover, state.held].some(l => l && l.links.some(k => k.to === n));
+export const lit = n => n === state.hover;
+export const linked = n => !!state.hover && state.hover.links.some(k => k.to === n);
 
-/* ---- pointing and holding ---- */
+/* ---- pointing ---- */
+/* the word the pointer is on, or none. The one before it closes. */
 export function point(n) {
   if (n === state.hover) return;
   const was = state.hover;
   state.hover = n;
-  if (was && !lit(was)) close(was);
-  if (n) { if (n !== state.held) open(n); sound.tick(); }
+  if (was) close(was);
+  if (n) { n.anchor = { x: n.x, y: n.y }; sound.tick(); }
   arrange();
-}
-export function hold(n) {
-  const was = state.held;
-  if (was === n) return;
-  state.held = n;
-  if (was && !lit(was)) close(was);
-  if (n) { if (n !== state.hover) open(n); sound.lock(); }
-  arrange();
-}
-/* let go of everything, also of a word still under the pointer */
-export function release() {
-  const all = [state.hover, state.held];
-  state.hover = state.held = null;
-  for (const n of new Set(all)) if (n) close(n);
-  arrange();
-}
-function open(n) {
-  n.anchor = { x: n.x, y: n.y };
-  n.leaving = false;
 }
 function close(n) {
   if (n.step) sound.step(0, false);
@@ -143,10 +136,11 @@ export function arrange() {
   const z = state.view?.z || 1;
   for (const n of nodes) {
     const s = n.shapes[n.step];
-    n.hw = s.width / 2; n.hh = SIZE * 0.5 * s.grow + (n.step ? 30 / z : 0);
-    n.pinned = n === (state.hover || state.held);
+    n.hw = s.width / 2; n.hh = n.size * 0.5 * s.grow + (n.step ? 30 / z : 0);
+    n.pinned = n === state.hover;
   }
-  for (const n of [state.hover, state.held]) if (n && !n.links.some(k => !k.leaving)) link(n, z);
+  const n = state.hover;
+  if (n && !n.links.some(k => !k.leaving)) link(n, z);
   const near = (a, b) => [a, b].some(n => n.links && lit(n)) && ((a.links || []).some(k => k.to === b && !k.leaving) || (b.links || []).some(k => k.to === a && !k.leaving));
   const room = roomAt(z);
   settle([...nodes, ...ghosts.filter(g => !g.leaving)], (a, b) => near(a, b) ? room : null);
@@ -156,11 +150,12 @@ function link(n, z) {
   const on = n.related.filter(r => r.node), off = n.related.filter(r => !r.node), chosen = [];
   /* words already on the map come first */
   for (const r of [...on, ...off]) if (chosen.filter(c => c.kind === r.kind).length < MOST) chosen.push(r);
+  pen.font = `500 ${SIZE}px ${FACE}`;
   const angles = [], bodies = [...nodes, ...ghosts.filter(g => !g.leaving)];
   for (const r of chosen) {
     let to = r.node;
     if (!to) {
-      to = { text: r.text, hw: pen.measureText(r.text).width * 0.4, hh: SIZE * 0.4, yields: true, light: 0, vx: 0, vy: 0, goal: {} };
+      to = { text: r.text, hw: pen.measureText(r.text).width / 2, hh: SIZE * 0.5, yields: true, light: 0, vx: 0, vy: 0, goal: {} };
       to.home = freePlace(n, to.hw, to.hh, bodies, angles, state.view.seen(), roomAt(z));
       to.goal = { ...to.home }; to.x = to.home.x; to.y = to.home.y;
       ghosts.push(to); bodies.push(to);
@@ -171,37 +166,54 @@ function link(n, z) {
 }
 
 /* ---- motion ---- */
+let busy = false;
+function spring(o, k, v, goal, stiff, damp, small, dt) {
+  if (state.still) { busy ||= o[k] !== goal; o[k] = goal; o[v] = 0; return; }
+  o[v] += ((goal - o[k]) * stiff - o[v] * damp) * dt;
+  o[k] += o[v] * dt;
+  if (Math.abs(goal - o[k]) < small && Math.abs(o[v]) < small * 10) { o[k] = goal; o[v] = 0; } else busy = true;
+}
+function fade(o, k, goal, rate, dt) {
+  if (o[k] === goal) return;
+  o[k] = state.still || Math.abs(goal - o[k]) < 0.004 ? goal : o[k] + (goal - o[k]) * (1 - Math.exp(-rate * dt));
+  busy = true;
+}
+/* where a word wants to be: its place, and unless it is being read, afloat around it and out of the pointer's way */
+function place(n, now) {
+  if (lit(n) || state.still) return [n.goal.x, n.goal.y];
+  const [fx, fy] = floated(n, now), [px, py] = parted(n.goal.x, n.goal.y, 15);
+  return [n.goal.x + fx + px, n.goal.y + fy + py];
+}
+/* how bright a word is: all of it when read or linked, little while another is read, and otherwise more the nearer
+   the pointer is */
+function glow(n, now) {
+  if (now < n.wait) return 0;
+  if (state.hover) return lit(n) || linked(n) ? 1 : 0.2;
+  return 0.6 + 0.4 * near(n.x, n.y);
+}
 /* one step of time for everything that moves; says whether anything still does */
 export function move(dt) {
-  let busy = false;
-  const now = performance.now(), any = state.hover || state.held;
-  const spring = (o, k, v, goal, stiff, damp, small) => {
-    if (state.still) { busy ||= o[k] !== goal; o[k] = goal; o[v] = 0; return; }
-    o[v] += ((goal - o[k]) * stiff - o[v] * damp) * dt;
-    o[k] += o[v] * dt;
-    if (Math.abs(goal - o[k]) < small && Math.abs(o[v]) < small * 10) { o[k] = goal; o[v] = 0; } else busy = true;
-  };
-  const fade = (o, k, goal, rate) => {
-    if (o[k] === goal) return;
-    o[k] = state.still || Math.abs(goal - o[k]) < 0.01 ? goal : o[k] + (goal - o[k]) * (1 - Math.exp(-rate * dt));
-    busy = true;
-  };
+  const now = performance.now();
+  busy = !state.still;
+  fade(pointer, 'here', pointer.on ? 1 : 0, 6, dt);
+  fade(pointer, 'gain', pointer.on && !state.hover ? 1 : 0, 7, dt);
   for (const n of nodes) {
     /* let go of part of the way, it goes over if it was about half way there, and otherwise falls back */
     if (n.push && now - n.pushed > 140) { if (Math.abs(n.push) > PUSH * 0.45) go(n, Math.sign(n.push)); else n.push = 0; }
     if (n.push) busy = true;
-    spring(n, 'x', 'vx', n.goal.x, 210, 25, 0.05);
-    spring(n, 'y', 'vy', n.goal.y, 210, 25, 0.05);
-    spring(n, 'at', 'vat', n.step + (n.push / PUSH) * 0.28, 300, 27, 0.001);
-    fade(n, 'light', !any || lit(n) || linked(n) ? 1 : 0.3, 10);
-    fade(n, 'notes', lit(n) ? 1 : 0, lit(n) ? 16 : 22);
-    for (const k of n.links) fade(k, 'grown', k.leaving ? 0 : 1, k.leaving ? 22 : 9);
+    const [x, y] = place(n, now);
+    spring(n, 'x', 'vx', x, 210, 25, 0.05, dt);
+    spring(n, 'y', 'vy', y, 210, 25, 0.05, dt);
+    spring(n, 'at', 'vat', n.step + (n.push / PUSH) * 0.28, 300, 27, 0.001, dt);
+    fade(n, 'light', glow(n, now), state.hover ? 10 : 5, dt);
+    fade(n, 'notes', lit(n) ? 1 : 0, lit(n) ? 16 : 22, dt);
+    for (const k of n.links) fade(k, 'grown', k.leaving ? 0 : 1, k.leaving ? 22 : 9, dt);
     n.links = n.links.filter(k => !k.leaving || k.grown > 0);
   }
   for (const g of ghosts) {
-    spring(g, 'x', 'vx', g.goal.x, 210, 25, 0.05);
-    spring(g, 'y', 'vy', g.goal.y, 210, 25, 0.05);
-    fade(g, 'light', g.leaving ? 0 : 1, g.leaving ? 22 : 7);
+    spring(g, 'x', 'vx', g.goal.x, 210, 25, 0.05, dt);
+    spring(g, 'y', 'vy', g.goal.y, 210, 25, 0.05, dt);
+    fade(g, 'light', g.leaving ? 0 : 1, g.leaving ? 22 : 7, dt);
   }
   for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].leaving && ghosts[i].light === 0) ghosts.splice(i, 1);
   return busy;

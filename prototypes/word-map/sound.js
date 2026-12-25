@@ -1,7 +1,6 @@
-/* Three very short synthesised sounds with a haptic feel. Web Audio only: no files.
-   tick  the pointer reaches a word, or another piece of it
-   step  a word comes apart one step, higher each time, or closes one, lower each time
-   lock  a word is held open */
+/* Two very short synthesised sounds with a haptic feel. Web Audio only: no files.
+   tick  the pointer reaches a word, or another part of it
+   step  a word comes apart one step, higher each time, or closes one, lower each time */
 let ctx = null, out = null, noiseBuf = null, keeper = null, lastTick = 0;
 
 /* A silent looping clip puts iOS in playback mode, so that the ringer switch does not mute Web Audio */
@@ -37,8 +36,8 @@ const buzz = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibr
 /* a sound timed for this very instant loses its loud beginning, so each is timed a moment ahead */
 const soon = () => ctx.currentTime + Math.min(0.03, Math.max(0.012, ctx.baseLatency || 0));
 
-function blip(freq, dur, gain, type, bend = 1, after = 0) {
-  const t = soon() + after, o = ctx.createOscillator(), g = ctx.createGain();
+function blip(freq, dur, gain, type, bend = 1) {
+  const t = soon(), o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(freq, t);
   o.frequency.exponentialRampToValueAtTime(freq * bend, t + dur);
@@ -73,10 +72,4 @@ export function step(depth, opening) {
   const f = 260 * 2 ** (depth * 1.6);
   noise(0.018, 0.45, 900 + depth * 2400, 4);
   blip(f, 0.03, 0.16, 'triangle', opening ? 1.25 : 0.75);
-}
-export function lock() {
-  buzz(12);
-  if (!ready()) return;
-  blip(880, 0.05, 0.12, 'sine');
-  blip(1320, 0.06, 0.09, 'sine', 1, 0.038);
 }
