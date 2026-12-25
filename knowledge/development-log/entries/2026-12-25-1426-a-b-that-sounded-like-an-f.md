@@ -24,7 +24,7 @@ Claude cannot hear, so a speech recogniser listened to 22 words at two speeds. I
 ## Decisions
 - **A ring stops at eight forms.** The rarest leave first, by a short list written by hand, and a word left out keeps a ring of its own.
 - **Compounds are not forms.** *Boatman* left the ring of *boat*, as *necktie* had left *neck*.
-- **Unhappy is not a form of happy**, for now. Compare already shows it as the opposite. The question is with Alex.
+- **Unhappy is not a form of happy.** Compare already shows it as the opposite. Alex was asked, and chose to keep it there.
 
 ## Alex
 - "let's do words and voice, all at once"
