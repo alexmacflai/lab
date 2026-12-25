@@ -26,7 +26,7 @@ Bugs surfaced along the way, and one was heard. The "er" in *designer* came out 
 - "Mockups won't always be 100% fidelity, but much more often than not they are"
 - "Seeing part of the word is fine, it even helps showing it as indicator that you can scroll"
 - "One thing I forgot to mention is that in pronounce, for the face, we don't use the pixelated effect anymore"
-- "I think the syllables are fucked too, because I think it should be dia-lect, not di-alect, am I right?"
+- "I think it should be dia-lect, not di-alect, am I right?"
 
 ## Output
 - ![Word instrument after the final round](../captures/2026-12-25-0106-dictionary-final-design.png)
