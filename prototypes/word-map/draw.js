@@ -1,5 +1,6 @@
 /* Paints the map. Words live on the map and grow with its zoom; notes and lines keep one size on screen. */
-import { nodes, ghosts, letters, lit, state, SIZE, FACE } from './nodes.js';
+import { nodes, ghosts, letters, lit, partAt, noteOf, state, SIZE, FACE } from './nodes.js';
+import { wrapX, wrapY } from './field.js';
 import { view } from './view.js';
 
 const LIGHT = '244,244,242', ACCENT = '255,106,43';
@@ -24,40 +25,30 @@ export function draw() {
   for (const n of nodes) if (lit(n)) word(n);
 }
 
-const onScreen = (x, y, hw) => x + hw > -40 && x - hw < view.w + 40 && y > -60 && y < view.h + 60;
-
-/* in syllables the lit piece is the syllable, everywhere else the morpheme */
-const bySound = n => n.word.steps[n.step].name === 'syllables';
-
 function word(n) {
-  const [x, y] = view.screen(n.x, n.y), l = letters(n), z = view.z, px = SIZE * l.grow * z, base = y + px * 0.34;
-  if (!onScreen(x, y, l.width * z / 2)) return;
+  const l = letters(n), z = view.z, px = SIZE * l.grow * z, part = n.notes > 0.01 ? partAt(n) : null;
   c.font = `500 ${px}px ${FACE}`; c.textAlign = 'left';
-  const own = n.notes > 0.01 && n.piece ? bySound(n) ? n.word.syllables[n.piece.s] : n.word.morphemes[n.piece.m] : null;
-  /* a whole word at rest is one piece of text, which is quicker and keeps its kerning */
-  if (n.at === 0 && !own) { c.fillStyle = `rgba(${LIGHT},${n.light})`; c.fillText(n.word.text, x + l.x[0] * z, base); return; }
-  [...n.word.text].forEach((ch, i) => {
-    const at = x + l.x[i] * z, mine = own && i >= own.a && i < own.b;
-    c.fillStyle = `rgba(${mine ? tint(n.notes) : LIGHT},${n.light})`;
-    c.fillText(ch, at, base);
-  });
-  if (n.piece && n.notes > 0.01) notes(n, l, x, base, px);
+  for (const [x, y] of view.copies(n.x, n.y, l.width * z / 2 + 40, 70)) {
+    const base = y + px * 0.34;
+    /* a whole word at rest is one piece of text, which is quicker and keeps its kerning */
+    if (n.at === 0) { c.fillStyle = `rgba(${LIGHT},${n.light})`; c.fillText(n.word.text, x + l.x[0] * z, base); continue; }
+    [...n.word.text].forEach((ch, i) => {
+      c.fillStyle = `rgba(${part && i >= part.a && i < part.b ? tint(n.notes) : LIGHT},${n.light})`;
+      c.fillText(ch, x + l.x[i] * z, base);
+    });
+    if (part) { note(n, l, part, x, base + px * 0.24 + 5); c.font = `500 ${px}px ${FACE}`; c.textAlign = 'left'; }
+  }
 }
 
-/* the meaning of the piece below the word, the sound of the syllable above it, each under or over its own letters */
-function notes(n, l, x, base, px) {
-  const z = view.z, m = n.word.morphemes[n.piece.m], s = n.word.syllables[n.piece.s];
-  const span = p => [x + l.x[p.a] * z, x + (l.x[p.b - 1] + l.w[p.b - 1]) * z];
-  const below = base + px * 0.24 + 5, above = base - px * 0.76 - 5;
-  c.lineWidth = 1; c.textAlign = 'center';
-  const [ma, mb] = span(m), [sa, sb] = span(s);
-  const marked = `rgba(${ACCENT},${n.notes})`, plain = `rgba(${LIGHT},${n.notes * 0.55})`;
-  rule(ma, mb, below, bySound(n) ? plain : marked);
-  rule(sa, sb, above, bySound(n) ? marked : plain);
-  c.font = `400 ${NOTE}px ${FACE}`; c.fillStyle = `rgba(${LIGHT},${n.notes})`;
-  c.fillText(m.note, inside(m.note, (ma + mb) / 2), below + 20);
-  c.font = `400 ${NOTE}px ${SOUNDS}`; c.fillStyle = `rgba(${LIGHT},${n.notes * 0.75})`;
-  c.fillText(s.note, inside(s.note, (sa + sb) / 2), above - 9);
+/* a line under the part the pointer is on, and under it what there is to say about it */
+function note(n, l, part, x, y) {
+  const z = view.z, a = x + l.x[part.a] * z, b = x + (l.x[part.b - 1] + l.w[part.b - 1]) * z, text = noteOf(n, part);
+  c.lineWidth = 1;
+  rule(a, b, y, `rgba(${ACCENT},${n.notes})`);
+  if (!text) return;
+  c.textAlign = 'center'; c.fillStyle = `rgba(${LIGHT},${n.notes})`;
+  c.font = `400 ${NOTE}px ${n.word.steps[n.step].name === 'syllables' ? SOUNDS : FACE}`;
+  c.fillText(text, inside(text, (a + b) / 2), y + 20);
 }
 function rule(a, b, y, colour) {
   c.strokeStyle = colour;
@@ -67,19 +58,23 @@ function rule(a, b, y, colour) {
 const inside = (text, x) => { const w = c.measureText(text).width / 2 + 12; return Math.min(view.w - w, Math.max(w, x)); };
 
 function ghost(g) {
-  const [x, y] = view.screen(g.x, g.y), px = SIZE * 0.8 * view.z;
+  const px = SIZE * 0.8 * view.z;
   c.font = `500 ${px}px ${FACE}`; c.textAlign = 'center'; c.fillStyle = `rgba(${LIGHT},${g.light * 0.5})`;
-  c.fillText(g.text, x, y + px * 0.34);
+  for (const [x, y] of view.copies(g.x, g.y, g.hw * view.z + 20, 40)) c.fillText(g.text, x, y + px * 0.34);
 }
 
 /* where a line from the middle of a box leaves it */
 function edge(hw, hh, dx, dy) { return Math.min(hw / Math.max(1e-6, Math.abs(dx)), hh / Math.max(1e-6, Math.abs(dy))); }
 
 function line(n, k) {
-  const z = view.z, [ax, ay] = view.screen(n.x, n.y), [bx, by] = view.screen(k.to.x, k.to.y), far = Math.hypot(bx - ax, by - ay);
+  const reach = 700 * view.z;
+  for (const [ax, ay] of view.copies(n.x, n.y, reach, reach)) lineFrom(n, k, ax, ay);
+}
+function lineFrom(n, k, ax, ay) {
+  const z = view.z, bx = ax + wrapX(k.to.x - n.x) * z, by = ay + wrapY(k.to.y - n.y) * z, far = Math.hypot(bx - ax, by - ay);
   if (far < 1) return;
   const dx = (bx - ax) / far, dy = (by - ay) / far, own = letters(n), other = k.to.word ? letters(k.to).width / 2 : k.to.hw;
-  /* it starts clear of the notes above and below the word */
+  /* it starts clear of the note below the word, and as far above, so that the lines look even */
   const from = edge(own.width * z / 2 + 12, SIZE * own.grow * z * 0.5 + 34, dx, dy), end = far - edge(other * z + 10, SIZE * z * 0.5 + 6, dx, dy);
   if (end - from < 6) return;
   c.font = `400 ${LABEL}px ${FACE}`;

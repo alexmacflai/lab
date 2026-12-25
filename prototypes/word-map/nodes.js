@@ -21,7 +21,7 @@ const byText = new Map(), pen = document.createElement('canvas').getContext('2d'
 
 export function build() {
   for (const word of WORDS) {
-    const n = { word, x: 0, y: 0, vx: 0, vy: 0, step: 0, at: 0, vat: 0, push: 0, pushed: 0, restUntil: 0, light: 1, notes: 0, piece: null, links: [], hh: SIZE * 0.5, goal: {} };
+    const n = { word, x: 0, y: 0, vx: 0, vy: 0, step: 0, at: 0, vat: 0, push: 0, pushed: 0, restUntil: 0, light: 1, notes: 0, letter: null, links: [], hh: SIZE * 0.5, goal: {} };
     nodes.push(n); byText.set(word.text, n);
   }
   measure();
@@ -97,14 +97,25 @@ function close(n) {
   n.anchor = null; n.step = 0; n.push = 0;
   for (const k of n.links) { k.leaving = true; if (!k.to.word) k.to.leaving = true; }
 }
-/* the piece and the syllable a letter belongs to, once the pointer is over it */
+/* the letter under the pointer */
 export function pick(n, letter) {
-  const find = parts => parts.findIndex(p => letter >= p.a && letter < p.b);
-  const m = find(n.word.morphemes), s = find(n.word.syllables);
-  if (n.piece && n.piece.m === m && n.piece.s === s) return;
-  if (n.piece && n.notes > 0.3) sound.tick();
-  n.piece = { m, s };
+  const was = partAt(n);
+  n.letter = letter;
+  if (was && partAt(n) !== was && n.notes > 0.3) sound.tick();
   state.wake();
+}
+/* the part under the pointer, as the word is cut now. A whole word has none. */
+export function partAt(n) {
+  if (!n.step || n.letter === null) return null;
+  return n.word.steps[n.step].parts.find(p => n.letter >= p.a && n.letter < p.b);
+}
+/* what there is to say about a part: the sound of a syllable, the meaning of a morpheme, nothing of a letter or
+   of a stem made of several morphemes */
+export function noteOf(n, part) {
+  const name = n.word.steps[n.step].name;
+  if (name === 'syllables') return part.note;
+  if (name === 'letters') return '';
+  return n.word.morphemes.find(m => m.a === part.a && m.b === part.b)?.note || '';
 }
 
 /* ---- taking apart ---- */

@@ -1,6 +1,7 @@
 /* Mouse, trackpad, touch and keys, turned into what the map does. */
 import { nodes, letters, state, point, hold, release, pick, push, PUSH, SIZE } from './nodes.js';
 import { view } from './view.js';
+import { wrapX, wrapY } from './field.js';
 
 const CLICK = 5, down = new Map();
 let canvas, press = null, pinch = null, wheel = null;
@@ -11,13 +12,13 @@ function wordAt(sx, sy, reach = 8) {
   const [x, y] = view.map(sx, sy);
   for (const n of nodes) {
     const l = letters(n), more = (n === state.hover || n === state.held ? reach + 10 : reach) / view.z;
-    const ox = Math.abs(x - n.x) - l.width / 2 - more, oy = Math.abs(y - n.y) - SIZE * l.grow * 0.55 - more, d = Math.max(ox, oy);
+    const ox = Math.abs(wrapX(x - n.x)) - l.width / 2 - more, oy = Math.abs(wrapY(y - n.y)) - SIZE * l.grow * 0.55 - more, d = Math.max(ox, oy);
     if (d < 0 && d < least) { least = d; best = n; }
   }
   return best;
 }
 function pickAt(n, sx) {
-  const l = letters(n), x = view.map(sx, 0)[0] - n.x;
+  const l = letters(n), x = wrapX(view.map(sx, 0)[0] - n.x);
   let i = 0;
   while (i < l.x.length - 1 && x > (l.x[i] + l.w[i] + l.x[i + 1]) / 2) i++;
   pick(n, i);
