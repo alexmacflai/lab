@@ -3,7 +3,7 @@
    From any other lens, a click on the word returns to Define. In Dissect, a click picks a piece; on the picked one, Define. */
 {
   const A = window.App, L = window.LEX, S = window.Sound, $ = id => document.getElementById(id);
-  const word = $('word'), DWELL = 280, HOLD = 700;
+  const word = $('word'), DWELL = 280, HOLD = 700, SLIP = 16;
   const g = { cand: null, lit: null, timer: 0, press: null };
   window.Touch = g;
 
@@ -72,7 +72,8 @@
   g.reset = () => { clearTimeout(g.timer); g.cand = null; light(null); };
 
   word.addEventListener('pointermove', e => {
-    if (g.press?.ring) { window.Radial.track(e.clientX, e.clientY); return; }
+    /* the finger that opened the ring is not on its middle: it aims only once it has moved */
+    if (g.press?.ring) { if (g.press.aimed || Math.hypot(e.clientX - g.press.x, e.clientY - g.press.y) > SLIP) { g.press.aimed = true; window.Radial.track(e.clientX, e.clientY); } return; }
     if (g.press?.drag) return;
     /* the stress marks under the word are their own small controls */
     if (!g.press && e.target.closest('.sm')) { window.Scrub.end(); return; }
@@ -99,10 +100,10 @@
     const p = g.press; g.press = null;
     if (!p) return;
     clearTimeout(p.hold);
-    if (p.ring) { window.Radial.release(e.clientX, e.clientY, true); return; }
+    if (p.ring) { if (p.aimed) window.Radial.release(e.clientX, e.clientY, true); else window.Radial.hold(); return; }
     if (p.drag) { window.Gesture.end(e); return; }
     if (window.Radial.on) return;
-    click(e.clientX, e.clientY);
+    click(e.clientX, e.clientY, e.pointerType !== 'mouse');
     if (e.pointerType !== 'mouse') g.reset();
   });
   word.addEventListener('pointercancel', () => { clearTimeout(g.press?.hold); if (g.press?.drag) window.Gesture.cancel(); g.press = null; g.reset(); });
@@ -113,8 +114,13 @@
     g.reset(); window.Scrub.end(); window.Radial.open(e.clientX, e.clientY);
   });
 
-  function click(x, y) {
+  function click(x, y, finger) {
     const lens = A.st.lens, lit = g.lit;
+    /* a finger cannot run along the word to hear it, as a pointer does: a tap on a syllable says that syllable */
+    if (lens === 'pronounce' && finger) {
+      const syl = [...word.querySelectorAll('.syl-w')], s = syl.findIndex(el => x < el.getBoundingClientRect().right);
+      if (syl.length) { A.hear(s < 0 ? syl.length - 1 : s); return; }
+    }
     if (lens === 'define') {
       g.reset();
       if (lit === 'stem') A.go('transform');

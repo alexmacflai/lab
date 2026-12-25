@@ -14,7 +14,9 @@ window.Radial = (() => {
     if (c) return;
     order = L.ring; n = order.length;
     const w = window.Dict?.st.on ? window.Dict.box : document.getElementById('word').getBoundingClientRect();
-    c = { x: Math.max(R + 120, Math.min(innerWidth - R - 120, w.left + w.width / 2)), y: w.top + w.height * .69 };
+    /* it keeps clear of the sides of the page, and on a page too narrow for that it stands in the middle */
+    const side = Math.min(R + 120, innerWidth / 2);
+    c = { x: Math.max(side, Math.min(innerWidth - side, w.left + w.width / 2)), y: w.top + w.height * .69 };
     const cur = order.indexOf(A.st.role);
     aim = cur;
     const line = (k, r1, r2, cls = '') => `<line class="${cls}" x1="${Math.cos(angle(k)) * r1}" y1="${Math.sin(angle(k)) * r1}" x2="${Math.cos(angle(k)) * r2}" y2="${Math.sin(angle(k)) * r2}"/>`;
@@ -27,8 +29,19 @@ window.Radial = (() => {
       }).join('') + (n > 1 ? '' : '<p>No other forms</p>') + '</div>';
     veil(c.x, c.y);
     el.classList.add('on'); document.body.classList.add('ctl', 'deep');
+    fit();
     S.tick(0.5);
   }
+  /* a form's word may be wider than the room beside the ring, as on a phone: it moves in from the edge of the page */
+  function fit() {
+    el.querySelectorAll('button').forEach(b => {
+      b.style.marginLeft = '';
+      const r = b.getBoundingClientRect(), d = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0;
+      if (d) b.style.marginLeft = d + 'px';
+    });
+  }
+  /* the press that opened the ring has ended where it began: the ring stays, and that lift is not a choice */
+  function hold() { quiet = performance.now() + 400; }
   function close() { c = null; el.classList.remove('on'); document.body.classList.remove('ctl', 'deep'); el.innerHTML = ''; }
   /* which form the pointer leans towards, or -1 near the middle */
   function towards(x, y) {
@@ -48,6 +61,7 @@ window.Radial = (() => {
     nd.setAttribute('x2', Math.cos(angle(i)) * (R - 12)); nd.setAttribute('y2', Math.sin(angle(i)) * (R - 12));
     el.querySelectorAll('.major').forEach((m, k) => m.classList.toggle('aim', k === i));
     el.querySelectorAll('button').forEach((b, k) => b.classList.toggle('aim', k === i));
+    fit();
     S.tick(0.9 - i / 8);
   }
   /* let go or click: on a form, take it; in the middle, stay open; well outside, close */
@@ -64,5 +78,5 @@ window.Radial = (() => {
   el.addEventListener('click', e => { if (performance.now() > quiet) release(e.clientX, e.clientY); });
   el.addEventListener('contextmenu', e => { e.preventDefault(); close(); });
   addEventListener('keydown', e => { if (c && e.key === 'Escape') close(); });
-  return { open, close, track, release, get on() { return !!c; } };
+  return { open, close, track, release, hold, get on() { return !!c; } };
 })();

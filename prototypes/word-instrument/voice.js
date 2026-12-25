@@ -60,17 +60,19 @@ window.Voice = (() => {
   }
   /* Speak text from its sound number `from` (of `count`). onPhone(n, ms) fires as each sound starts, with its
      length; onEnd() when the word is over. Returns false when the voice is not ready or is already speaking. */
-  function say(text, count, from, slow, onPhone, onEnd) {
+  function say(text, count, from, slow, onPhone, onEnd, to = count) {
     if (cur) return false;
     const r = make(text, slow);
     if (!r) return false;
     const start = span(r, from, count)[0], timers = [];
-    for (let n = from; n < count; n++) {
+    /* to: the sound to stop before, when only a part of the word is wanted, as one syllable is */
+    const end = to < count ? span(r, to - 1, count)[1] : r.end;
+    for (let n = from; n < to; n++) {
       const [a, b] = span(r, n, count);
       timers.push(setTimeout(() => onPhone?.(n, (b - a) * 1000), (a - start) * 1000 + 20));
     }
-    timers.push(setTimeout(() => { cur = null; onEnd?.(); }, (r.end - start) * 1000 + 60));
-    cur = { ...play(r, start, r.end, 1.5), timers };
+    timers.push(setTimeout(() => { cur = null; onEnd?.(); }, (end - start) * 1000 + 60));
+    cur = { ...play(r, start, end, 1.5), timers };
     return true;
   }
   /* cut the word off where it is, for a pause */

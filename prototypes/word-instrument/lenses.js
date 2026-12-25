@@ -46,12 +46,12 @@ window.Lenses = (() => {
      the first place leave under a line, and the tails of their letters may still show below it: they say there is more above. Neither the mark nor the places move for it.
      rows: how many; at: the one marked; row(i): its inside and attributes; key: which list this is. st.reel is
      where the list on the page stands now: the same list, drawn again, moves on from there. */
-  function wheel(st, { rows, at, row, key, step, kind, c }) {
+  function wheel(st, { rows, at, row, key, step, kind, c, open }) {
     const y = (1 - at) * step, was = st.reel?.key === key ? st.reel : { y };
     /* only the rows that can be seen are drawn: where the wheel stands, and all it passes on its way there */
     const top = Math.min(y, was.y), end = Math.max(y, was.y), room = Math.max(innerHeight, screen.height);
     let html = '';
-    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? 'on' : ''}" style="top:${i * step}px"${row(i)}</li>`;
+    for (let i = Math.max(0, Math.floor(-end / step) - 1); i < rows && i * step + top < room; i++) html += `<li class="${i === at ? (open ? 'on open' : 'on') : ''}" style="top:${i * step}px"${row(i)}</li>`;
     return `<div class="forms ${kind}${at > 1 ? ' past' : ''}" style="--c:${c}"><i class="mk"></i><ul class="freel" data-key="${key}" data-to="${y}" data-unit="px" style="transform:translateY(${was.y}px)">${html}</ul></div>`;
   }
   const tip = (pos, gloss) => `<span class="g"><b>${SHORT[pos] || pos}</b><span>${cap(gloss)}</span></span>`;
@@ -95,7 +95,7 @@ window.Lenses = (() => {
     return {
       word, sub: '',
       /* a piece no other word shares says so, once its words have had the time to arrive */
-      body: f.list.length > 1 ? wheel(st, { rows: f.list.length, at: f.idx, row, key: f.key, step: 64, kind: 'shared', c: hue[m.kind] })
+      body: f.list.length > 1 ? wheel(st, { rows: f.list.length, at: f.idx, row, key: f.key, step: 64, kind: 'shared', c: hue[m.kind], open: st.tip })
         : L.pieced(m.id) ? `<p class="nil">No other words share this ${m.kind}.</p>` : ''
     };
   }
