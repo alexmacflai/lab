@@ -9,7 +9,7 @@ window.About = (() => {
     on = v;
     page.hidden = !v; button.textContent = v ? 'Close' : 'About'; button.classList.toggle('on', v);
     under.forEach(el => { el.inert = v; });
-    if (v) page.firstElementChild.scrollTop = 0;
+    if (v) { page.firstElementChild.scrollTop = 0; page.firstElementChild.focus({ preventScroll: true }); }
     window.Keys.render();
   }
   function close() {

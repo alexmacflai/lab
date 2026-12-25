@@ -466,21 +466,28 @@ main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--instrument-border)}
 #abouts.on{z-index:6;color:var(--foreground-primary)}
 body.dict:not(.trip) #abouts{display:block}
 #about{position:fixed;inset:0 0 var(--bar);z-index:5;padding-top:calc(max(12px,env(safe-area-inset-top,0px)) + 40px);background:var(--background-canvas)}
-.ascroll{height:100%;overflow-y:auto;overscroll-behavior:contain}
-.acol{width:min(720px,calc(100% - 48px));margin:0 auto;padding:0 0 24px;font:var(--body-m);color:var(--foreground-secondary)}
-.acol h1{margin:0;font:var(--display-s);color:var(--foreground-primary)}
-.acol h2{margin:24px 0 8px;font:var(--mono-xs);color:var(--foreground-hint)}
-.acol p{margin:0 0 12px;color:var(--foreground-primary)}
-.acol .lead{margin-top:4px;color:var(--foreground-secondary)}
-.acol a{color:var(--foreground-primary);text-decoration:underline;text-decoration-color:var(--instrument-minor-tick);text-decoration-thickness:1px;text-underline-offset:4px}
+.ascroll{height:100%;overflow-y:auto;overscroll-behavior:contain;outline:0}
+/* the page is set as the instrument is: its name at the size of a word being read, the text in the type of a
+   definition, and no lines or boxes. Headings are the size of the text, and stand apart by weight and room. */
+.acol{--w0:clamp(40px,13.7vw,96px);width:min(720px,calc(100% - 48px));margin:0 auto;padding:16px 0 56px;font:var(--body-m)}
+.acol h1{margin:0 0 56px;font:var(--w0)/1 var(--serif)}
+.acol h2{margin:56px 0 12px;font:var(--label-l)}
+.acol h1+h2{margin-top:0}
+.acol p{max-width:600px;margin:0 0 12px}
+.acol i{font-style:normal}
+.acol a{color:inherit;text-decoration:underline;text-decoration-color:var(--foreground-hint);text-decoration-thickness:1px;text-underline-offset:4px}
 .acol a:hover{text-decoration-color:currentColor}
 .acol a:focus-visible{outline:1px solid var(--interaction-active);outline-offset:2px}
-.acol .links{white-space:nowrap}
-.acol .links a{margin-left:16px}
-.acol .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-.acol ul{list-style:none;margin:0;padding:0}
-.acol li a{margin-right:12px}
-.acol .credits{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--instrument-border)}
-.acol .credits,.acol .credits a{font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-hint)}
-.acol .credits a:hover{color:var(--foreground-primary)}
-@media(max-width:640px){.acol .links{display:block;margin-top:8px}.acol .links a{margin:0 24px 0 0}.acol .pair{display:block}.acol li{margin-bottom:8px}.acol li a{display:block;width:max-content}}
+.acol dl{display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px 24px;margin:24px 0 0}
+.acol dt{font:var(--body-m)}
+.acol dd{margin:0;color:var(--foreground-secondary)}
+/* a prototype's name is a word to open, so it is set as the words in a list are */
+.acol .made dt{font:var(--display-xs)}
+.acol .made dd{padding-top:6px}
+.acol .made{row-gap:20px}
+.acol dl+p{margin-top:24px}
+.acol .credits{max-width:none;margin-top:56px;font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-hint)}
+/* what is said to a mouse, and what to a finger */
+.acol .t{display:none}
+@media(hover:none){.acol .m{display:none}.acol .t{display:inline}}
+@media(max-width:640px){.acol dl{display:block}.acol dd{margin-bottom:20px}.acol .made dd{padding-top:4px}}

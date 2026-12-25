@@ -29,26 +29,34 @@
   <div class="dnone"><p>No favourites yet</p><span>Press <kbd role="img" aria-label="Shift Enter"></kbd> on a word in the index to save it here.</span></div>
 </div></div>
 <button id="abouts" type="button">About</button>
-<section id="about" aria-label="About" hidden><div class="ascroll"><div class="acol">
+<section id="about" aria-label="About" hidden><div class="ascroll" tabindex="-1"><div class="acol">
   <h1>Word instrument</h1>
-  <p class="lead">A dictionary for reading one word at a time.</p>
   <h2>Why I made it</h2>
-  <p>I had a dictionary app on my phone. It was free, until one day it wasn’t. My favourite words were saved in there, and I was pissed. So I started a prototype of my own: simple, free, and with the basics a dictionary needs.</p>
-  <p>Then I realised what I miss in dictionaries: morphemes, which help you understand how words are made and what they mean. Sometimes synonyms and antonyms, too. And dictionary apps are boring. They may not all look the same, but they all work the same.</p>
-  <p>Would there be a better way to explore a language, visual and interactive? That question sparked all this.</p>
+  <p>My dictionary app was free, until one day it wasn’t. My favourite words were saved in it. I was pissed.</p>
+  <p>So I started my own: simple, free, and no more than a dictionary needs. Then I noticed what I miss in dictionaries. Morphemes, mostly, the parts a word is built from. They show how a word is made and what it means. Synonyms and antonyms too, sometimes.</p>
+  <p>And dictionary apps are boring. They all work the same. I wondered if there was a better way to explore a language, visual and interactive. This is where that went.</p>
+  <p>Three sketches came before it, and two pieces came out of it.</p>
+  <dl class="made">
+    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-strata/">Word strata</a></dt><dd>One word, <i>introspection</i>, read like a slide under a microscope. Focus deeper and it regroups: letters, sound, parts, grammar, sense, origin, and the words that share its root.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-dial/">Word dial</a></dt><dd>My own first sketch. Each part of the word has a colour. Tap a part and the word becomes one row in a dial of words that share it. Hold the word for a map of synonyms or antonyms.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-sonar/">Word sonar</a></dt><dd>Related words as contacts on a sonar scope. The direction says how a word is related, and the distance how far its meaning drifts. They ping when the beam finds them.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-map/">Word map</a></dt><dd>A dictionary as a map. A hundred common words to wander between and zoom into, until each comes apart into stem, morphemes, syllables and letters.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/daisy-bell-choir/">Daisy Bell choir</a></dt><dd>The mouth from Pronounce, fifteen times over, singing <i>Daisy Bell</i> in close harmony. Each mouth holds one position of the lips.</dd>
+  </dl>
+  <h2>How to use it</h2>
+  <p>Find a word, then use the word itself.</p>
+  <dl class="how">
+    <dt><span class="m">Type, or scroll the list</span><span class="t">Type, or drag the list</span></dt><dd><span class="m">Finds a word. Enter or a click opens it.</span><span class="t">Finds a word. A tap opens it.</span></dd>
+    <dt>Drag the word sideways</dt><dd>Words that mean the same, to the left. Opposites, to the right.</dd>
+    <dt>Drag it up or down, or turn the dial</dt><dd>Changes mode: Compare, Define, Transform, Dissect, Pronounce.</dd>
+    <dt><span class="m">Right-click it</span><span class="t">Press and hold it</span></dt><dd>Its other forms, such as <i>happily</i> and <i>happiness</i> for <i>happy</i>.</dd>
+    <dt class="m">Click a part of it</dt><dd class="m">Opens Dissect on that part.</dd>
+    <dt><span class="m">Click the heart</span><span class="t">Tap the heart</span></dt><dd>Keeps the word. Hold the heart to see only the words you kept.</dd>
+  </dl>
+  <p class="m">The bar along the bottom lists the keys that work where you are.</p>
   <h2>Who I am</h2>
-  <p>I’m Alex Cruz, a senior product designer in Amsterdam. I work on interaction, motion and design systems. <span class="links"><a target="_blank" rel="noopener" href="https://alexcruz.design">Website</a><a target="_blank" rel="noopener" href="https://alexcruz.design/lab">Lab</a></span></p>
-  <div class="pair">
-    <div><h2>Early prototypes</h2><ul>
-      <li><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-strata/">Word strata</a>one word, layer by layer</li>
-      <li><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-dial/">Word dial</a>words that share a part</li>
-      <li><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-sonar/">Word sonar</a>related words, by distance</li>
-    </ul></div>
-    <div><h2>Also in the lab</h2><ul>
-      <li><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-map/">Word map</a>words to zoom into</li>
-      <li><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/daisy-bell-choir/">Daisy Bell choir</a>fifteen mouths, singing</li>
-    </ul></div>
-  </div>
+  <p>I’m Alex Cruz, a designer in Amsterdam. I design interfaces and how they behave, and I build them in code with AI agents. This one included.</p>
+  <p>The rest of my work is on <a target="_blank" rel="noopener" href="https://alexcruz.design">my website</a>. <a target="_blank" rel="noopener" href="https://alexcruz.design/lab">The lab</a> has more small ideas and interactive experiments nobody asked for.</p>
   <p class="credits">Words from WordNet 3.1, © Princeton University, <a target="_blank" rel="noopener" href="https://en.wiktionary.org">Wiktionary</a> through <a target="_blank" rel="noopener" href="https://kaikki.org">Kaikki</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a target="_blank" rel="noopener" href="https://www.datamuse.com/api/">Datamuse</a> and the TeX hyphenation patterns. Voice by <a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> (GPL-3.0) and <a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn">klatt-syn</a> (MIT). <a target="_blank" rel="noopener" href="https://github.com/alexmacflai/lab/tree/main/prototypes/word-instrument">Source code</a></p>
 </div></div></section>
 <div id="rail" aria-hidden="true"></div>
