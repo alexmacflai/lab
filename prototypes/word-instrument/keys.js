@@ -187,6 +187,7 @@ window.Keys = (() => {
     updown: [ICON('up') + ICON('down'), 'Up or Down'], sides: [ICON('left') + ICON('right'), 'Left or Right']
   };
   function entries() {
+    if (window.About?.on) return [['esc', 'Back to index']];
     if (st.lens === 'dictionary') {
       const s = D.scene();
       return [s.tab && ['tab', 'Complete word'], s.clear && ['esc', 'Clear'], s.keep && ['keep', s.keep], s.list && ['list', s.list]];

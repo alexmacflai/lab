@@ -458,3 +458,29 @@ main[data-lens=define].moved #head{box-shadow:0 1px 0 var(--instrument-border)}
 #past .word{line-height:1;font-family:var(--serif);white-space:nowrap}
 .flying{-webkit-text-fill-color:transparent}
 .flying :is(.note,sub,.sm){-webkit-text-fill-color:currentColor}
+
+/* About: a quiet word in the corner of the index, and the page it opens. The page covers the index down to the bar of
+   keys; what scrolls passes under the strip the word stands in. */
+#abouts{display:none;position:fixed;right:12px;top:max(12px,env(safe-area-inset-top,0px));z-index:4;padding:0 12px;border:0;font:var(--label-s);color:var(--foreground-hint)}
+#abouts:hover{color:var(--foreground-primary)}
+#abouts.on{z-index:6;color:var(--foreground-primary)}
+body.dict:not(.trip) #abouts{display:block}
+#about{position:fixed;inset:0 0 var(--bar);z-index:5;padding-top:calc(max(12px,env(safe-area-inset-top,0px)) + 40px);background:var(--background-canvas)}
+.ascroll{height:100%;overflow-y:auto;overscroll-behavior:contain}
+.acol{width:min(720px,calc(100% - 48px));margin:0 auto;padding:0 0 24px;font:var(--body-m);color:var(--foreground-secondary)}
+.acol h1{margin:0;font:var(--display-s);color:var(--foreground-primary)}
+.acol h2{margin:24px 0 8px;font:var(--mono-xs);color:var(--foreground-hint)}
+.acol p{margin:0 0 12px;color:var(--foreground-primary)}
+.acol .lead{margin-top:4px;color:var(--foreground-secondary)}
+.acol a{color:var(--foreground-primary);text-decoration:underline;text-decoration-color:var(--instrument-minor-tick);text-decoration-thickness:1px;text-underline-offset:4px}
+.acol a:hover{text-decoration-color:currentColor}
+.acol a:focus-visible{outline:1px solid var(--interaction-active);outline-offset:2px}
+.acol .links{white-space:nowrap}
+.acol .links a{margin-left:16px}
+.acol .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.acol ul{list-style:none;margin:0;padding:0}
+.acol li a{margin-right:12px}
+.acol .credits{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--instrument-border)}
+.acol .credits,.acol .credits a{font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-hint)}
+.acol .credits a:hover{color:var(--foreground-primary)}
+@media(max-width:640px){.acol .links{display:block;margin-top:8px}.acol .links a{margin:0 24px 0 0}.acol .pair{display:block}.acol li{margin-bottom:8px}.acol li a{display:block;width:max-content}}
