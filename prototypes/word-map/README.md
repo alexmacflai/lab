@@ -14,7 +14,8 @@ The words are the hundred most common ones in Word instrument's dictionary that 
 
 ## How to use
 
-- The page opens by showing what it does: one word near the middle comes apart, stands a moment and closes. Anything you do first calls that off.
+- The page opens under a veil with the controls. Click or tap it to start: a browser plays no sound before that.
+- The map then shows what it does: the word in the middle comes apart, stands a moment and closes. Anything you do first calls that off.
 - Drag anywhere to move around the map. It has no edge: keep going any way and the same words come round again. Hold Shift and scroll to zoom the whole map, or pinch where there is no word. It zooms out as far as one whole round of the words.
 - The words float a little around their places. Near the pointer they grow brighter and move out of its way. While you read a word, the others keep to their places.
 - Scroll up on a word, or pinch outwards on it, to take it apart one step at a time. Scroll down or pinch inwards to close it again. A step that would look the same as the one before is skipped: *really* goes from the word to *real·ly* and then to its letters, while *international* goes through all five.

@@ -17,7 +17,7 @@ const ROOM = { x: 128, y: 104 };
 export const nodes = [];
 /* words that are not on the map, shown for as long as a line leads to them */
 export const ghosts = [];
-export const state = { hover: null, view: null, wake() {}, still: false };
+export const state = { hover: null, view: null, wake() {}, still: false, show: false };
 const byText = new Map();
 
 export function build() {

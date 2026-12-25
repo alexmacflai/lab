@@ -40,7 +40,7 @@ function pressed(e) {
 function moved(e) {
   const p = down.get(e.pointerId);
   if (e.pointerType !== 'touch') { pointer.sx = e.clientX; pointer.sy = e.clientY; pointer.on = true; state.wake(); }
-  if (!p) { if (e.pointerType !== 'touch') look(e.clientX, e.clientY); return; }
+  if (!p) { if (e.pointerType !== 'touch' && !state.show) look(e.clientX, e.clientY); return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (pinch) { if (down.size === 2) movePinch(); return; }

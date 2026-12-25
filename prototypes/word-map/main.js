@@ -30,18 +30,28 @@ state.wake = () => {
 
 function fit() { view.resize(); measure(); size(canvas); state.wake(); }
 
-/* The page opens by showing what it does: once the words are up, one of them near the middle comes apart, stands
-   a moment and closes. Anything the visitor does first calls it off. */
-function opening() {
-  const word = nodes.find(n => n.word.text === 'international'), timers = [];
+/* The page opens under a veil that says how to use it. The click that lifts it also lets the browser play sound.
+   Then the map shows what it does: the word in the middle comes apart, stands a moment and closes. A press, a
+   scroll, a key or a real move of the pointer calls that off; the small move a click leaves behind does not. */
+function opening(word) {
+  const timers = [], events = ['pointermove', 'pointerdown', 'wheel', 'keydown'];
+  let from = null;
   const later = (ms, f) => timers.push(setTimeout(f, ms));
-  later(1500, () => { point(word); pick(word, 7); });
-  later(2100, () => push(word, PUSH));
-  later(2750, () => push(word, PUSH));
-  later(5200, () => { if (state.hover === word) point(null); });
-  const off = () => timers.forEach(clearTimeout);
-  for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown']) addEventListener(e, off, { once: true, capture: true, passive: true });
-  return word;
+  const off = e => {
+    if (e?.type === 'pointermove') { from ||= e; if (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 30) return; }
+    timers.forEach(clearTimeout); state.show = false;
+    for (const name of events) removeEventListener(name, off, true);
+  };
+  state.show = true;
+  later(500, () => { point(word); pick(word, 7); });
+  later(1100, () => push(word, PUSH));
+  later(1750, () => push(word, PUSH));
+  later(4200, () => { if (state.hover === word) point(null); off(); });
+  for (const name of events) addEventListener(name, off, { capture: true, passive: true });
+}
+function veil(word) {
+  const intro = document.getElementById('intro');
+  intro.addEventListener('click', () => { intro.remove(); if (!state.still) opening(word); state.wake(); });
 }
 
 /* the words are measured in their own typeface, so it has to be here first; without it the map opens in the
@@ -53,7 +63,9 @@ async function start() {
   build();
   state.still = calm.matches;
   calm.addEventListener('change', () => { state.still = calm.matches; });
-  if (!state.still) { const first = opening(); view.x = first.home.x; view.y = first.home.y; first.wait = 0; }
+  const first = nodes.find(n => n.word.text === 'international');
+  view.x = first.home.x; view.y = first.home.y;
+  veil(first);
   fit();
   addEventListener('resize', fit);
   listen(canvas);
