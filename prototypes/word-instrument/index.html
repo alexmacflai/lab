@@ -31,7 +31,8 @@
 <button id="abouts" type="button">About</button>
 <section id="about" aria-label="About" hidden><div class="ascroll" tabindex="-1"><div class="acol">
   <h1>Word instrument</h1>
-  <h2>Why I made it</h2>
+  <div class="segs" role="tablist"><button type="button" role="tab" id="seg-why" aria-controls="pan-why" aria-selected="true">Why I made it</button><button type="button" role="tab" id="seg-who" aria-controls="pan-who" aria-selected="false">Who I am</button><button type="button" role="tab" id="seg-how" aria-controls="pan-how" aria-selected="false">Instructions</button><button type="button" role="tab" id="seg-licence" aria-controls="pan-licence" aria-selected="false">Licence</button></div>
+  <div class="pan" role="tabpanel" id="pan-why" aria-labelledby="seg-why">
   <p>My dictionary app was free, until one day it wasn’t. My favourite words were saved in it. I was pissed.</p>
   <p>So I started my own: simple, free, and no more than a dictionary needs. Then I noticed what I miss in dictionaries. Morphemes, mostly, the parts a word is built from. They show how a word is made and what it means. Synonyms and antonyms too, sometimes.</p>
   <p>And dictionary apps are boring. They all work the same. I wondered if there was a better way to explore a language, visual and interactive. This is where that went.</p>
@@ -43,7 +44,12 @@
     <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-map/">Word map</a></dt><dd>A dictionary as a map. A hundred common words to wander between and zoom into, until each comes apart into stem, morphemes, syllables and letters.</dd>
     <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/daisy-bell-choir/">Daisy Bell choir</a></dt><dd>The mouth from Pronounce, fifteen times over, singing <i>Daisy Bell</i> in close harmony. Each mouth holds one position of the lips.</dd>
   </dl>
-  <h2>How to use it</h2>
+  </div>
+  <div class="pan" role="tabpanel" id="pan-who" aria-labelledby="seg-who" hidden>
+  <p>I’m Alex Cruz, a designer in Amsterdam. I design interfaces and how they behave, and I build them in code with AI agents. This one included.</p>
+  <p>The rest of my work is on <a target="_blank" rel="noopener" href="https://alexcruz.design">my website</a>. <a target="_blank" rel="noopener" href="https://alexcruz.design/lab">The lab</a> has more small ideas and interactive experiments nobody asked for.</p>
+  </div>
+  <div class="pan" role="tabpanel" id="pan-how" aria-labelledby="seg-how" hidden>
   <p>Find a word, then use the word itself.</p>
   <dl class="how">
     <dt><span class="m">Type, or scroll the list</span><span class="t">Type, or drag the list</span></dt><dd><span class="m">Finds a word. Enter or a click opens it.</span><span class="t">Finds a word. A tap opens it.</span></dd>
@@ -54,10 +60,19 @@
     <dt><span class="m">Click the heart</span><span class="t">Tap the heart</span></dt><dd>Keeps the word. Hold the heart to see only the words you kept.</dd>
   </dl>
   <p class="m">The bar along the bottom lists the keys that work where you are.</p>
-  <h2>Who I am</h2>
-  <p>I’m Alex Cruz, a designer in Amsterdam. I design interfaces and how they behave, and I build them in code with AI agents. This one included.</p>
-  <p>The rest of my work is on <a target="_blank" rel="noopener" href="https://alexcruz.design">my website</a>. <a target="_blank" rel="noopener" href="https://alexcruz.design/lab">The lab</a> has more small ideas and interactive experiments nobody asked for.</p>
-  <p class="credits">Words from WordNet 3.1, © Princeton University, <a target="_blank" rel="noopener" href="https://en.wiktionary.org">Wiktionary</a> through <a target="_blank" rel="noopener" href="https://kaikki.org">Kaikki</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a target="_blank" rel="noopener" href="https://www.datamuse.com/api/">Datamuse</a> and the TeX hyphenation patterns. Voice by <a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> (GPL-3.0) and <a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn">klatt-syn</a> (MIT). <a target="_blank" rel="noopener" href="https://github.com/alexmacflai/lab/tree/main/prototypes/word-instrument">Source code</a></p>
+  </div>
+  <div class="pan" role="tabpanel" id="pan-licence" aria-labelledby="seg-licence" hidden>
+  <p>The words and the voice come from open sources. Each asks for a credit, and some for more.</p>
+  <dl class="how">
+    <dt>WordNet 3.1</dt><dd>Meanings, examples, synonyms, antonyms and forms. © Princeton University, under the <a target="_blank" rel="noopener" href="https://wordnet.princeton.edu/license-and-commercial-use">WordNet licence</a>.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://en.wiktionary.org">Wiktionary</a></dt><dd>The words WordNet lacks, and the parts of words. Read through <a target="_blank" rel="noopener" href="https://kaikki.org">Kaikki</a>, under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://www.datamuse.com/api/">Datamuse</a></dt><dd>The phrases a word is often found in.</dd>
+    <dt>TeX hyphenation patterns</dt><dd>Where a word breaks into syllables.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a></dt><dd>Reads a word into sounds. GPL-3.0.</dd>
+    <dt><a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn">klatt-syn</a></dt><dd>Makes the sound. By Christian d’Heureuse, under the MIT licence.</dd>
+  </dl>
+  <p>The code is <a target="_blank" rel="noopener" href="https://github.com/alexmacflai/lab/tree/main/prototypes/word-instrument">on GitHub</a>.</p>
+  </div>
 </div></div></section>
 <div id="rail" aria-hidden="true"></div>
 <footer id="keys" aria-label="Keyboard shortcuts"></footer>
