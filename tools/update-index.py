@@ -4,8 +4,11 @@
     python3 tools/update-index.py           # regenerate both
     python3 tools/update-index.py --check   # exit 1 if either is out of date or metadata is invalid
 
-lab.json is what other sites read, such as alexcruz.design/lab: every prototype with its metadata, tags, `listed`
-and the path of its preview still, when its folder has one.
+The index shows published prototypes, and those in progress with a label. It leaves out hidden ones.
+
+lab.json is what other sites read, such as alexcruz.design/lab: every prototype with its metadata, tags, `status`
+and the path of its preview still, when its folder has one. `listed` is true only for published prototypes, for sites
+that do not read `status` yet.
 """
 import datetime
 import html
@@ -20,7 +23,8 @@ MANIFEST = ROOT / "lab.json"
 PREVIEW = "preview.jpg"
 START = "<!-- prototypes:start (generated, do not edit) -->"
 END = "<!-- prototypes:end -->"
-FIELDS = ("title", "description", "date", "listed")
+FIELDS = ("title", "description", "date", "status")
+STATUSES = ("published", "in progress", "hidden")
 
 
 def read_front_matter(path):
@@ -53,8 +57,8 @@ def read_prototype(folder):
         datetime.date.fromisoformat(meta.get("date", ""))
     except ValueError:
         problems.append("README.md 'date' must be YYYY-MM-DD")
-    if meta.get("listed") and meta["listed"] not in ("true", "false"):
-        problems.append("README.md 'listed' must be true or false")
+    if meta.get("status") and meta["status"] not in STATUSES:
+        problems.append(f"README.md 'status' must be one of: {', '.join(STATUSES)}")
     tags = [t.strip() for t in meta.get("tags", "").strip("[]").split(",") if t.strip()]
     preview = f"prototypes/{folder.name}/{PREVIEW}" if (folder / PREVIEW).is_file() else None
     return {**meta, "folder": folder.name, "tags": tags, "preview": preview}, problems
@@ -77,11 +81,14 @@ def collect():
 def render(prototypes):
     rows = []
     for m in prototypes:
+        if m["status"] == "hidden":
+            continue
+        label = '<span class="status"> In progress</span>' if m["status"] == "in progress" else ""
         rows.append(
             # Name index.html in full: over file:// a link to the folder opens a directory listing.
             f'      <li><a href="prototypes/{html.escape(m["folder"])}/index.html">'
             f'<time datetime="{html.escape(m["date"])}">{html.escape(m["date"])}</time>'
-            f'<span class="title">{html.escape(m["title"])}</span>'
+            f'<span class="title">{html.escape(m["title"])}{label}</span>'
             f'<span class="description">{html.escape(m["description"])}</span></a></li>'
         )
     return "\n".join(rows)
@@ -95,7 +102,8 @@ def manifest(prototypes):
             "title": m["title"],
             "description": m["description"],
             "date": m["date"],
-            "listed": m["listed"] == "true",
+            "status": m["status"],
+            "listed": m["status"] == "published",
             "tags": m["tags"],
             "url": f"prototypes/{m['folder']}/index.html",
             "preview": m["preview"],

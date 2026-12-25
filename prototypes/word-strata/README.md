@@ -2,7 +2,7 @@
 title: Word strata
 description: A dictionary entry for one word that you read in depth, focusing down through its letters, sound, parts, grammar, sense, origin and kin.
 date: 2026-12-15
-listed: false
+status: hidden
 tags: Scroll, Gesture, Typography, Sound
 ---
 

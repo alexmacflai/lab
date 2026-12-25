@@ -2,7 +2,7 @@
 title: Badcopy
 description: An e-reader where every book makes copying text absurdly hard in its own way.
 date: 2026-12-07
-listed: true
+status: published
 tags: Pointer, Usability, Anti-patterns
 ---
 

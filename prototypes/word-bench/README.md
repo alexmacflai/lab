@@ -2,7 +2,7 @@
 title: Word bench
 description: A dictionary entry for one word, explored like an instrument: pull down through its layers, measure its parts and sound out its meaning.
 date: 2026-12-16
-listed: false
+status: hidden
 tags: Gesture, Pointer, Typography, Sound
 ---
 

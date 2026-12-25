@@ -5,6 +5,7 @@
       "title": "Daisy Bell choir",
       "description": "An exploration of voice synthesis and mouth articulation: fifteen wireframe mouths sing Daisy Bell in close harmony, each holding one position of the lips.",
       "date": "2026-12-20",
+      "status": "published",
       "listed": true,
       "tags": [
         "Pointer",
@@ -19,6 +20,7 @@
       "title": "Word bench",
       "description": "A dictionary entry for one word, explored like an instrument: pull down through its layers, measure its parts and sound out its meaning.",
       "date": "2026-12-16",
+      "status": "hidden",
       "listed": false,
       "tags": [
         "Gesture",
@@ -34,6 +36,7 @@
       "title": "Word instrument",
       "description": "An instrument for reading a dictionary one word at a time, in depth, through five lenses: compare it, define it, transform it, dissect it and pronounce it.",
       "date": "2026-12-16",
+      "status": "in progress",
       "listed": false,
       "tags": [
         "Typography",
@@ -48,6 +51,7 @@
       "title": "Word caliper",
       "description": "A dictionary entry for one word, measured with a caliper: set two jaws around any span of letters to read what it is.",
       "date": "2026-12-15",
+      "status": "hidden",
       "listed": false,
       "tags": [
         "Pointer",
@@ -62,6 +66,7 @@
       "title": "Word dial",
       "description": "A dictionary entry for one word: hold it for a map of synonyms or antonyms, or tap a part to spin a dial of words that share it.",
       "date": "2026-12-15",
+      "status": "hidden",
       "listed": false,
       "tags": [
         "Gesture",
@@ -77,6 +82,7 @@
       "title": "Word sonar",
       "description": "A dictionary entry for one word, with its related words as contacts on a sonar scope you steer by bearing and range.",
       "date": "2026-12-15",
+      "status": "hidden",
       "listed": false,
       "tags": [
         "Pointer",
@@ -92,6 +98,7 @@
       "title": "Word strata",
       "description": "A dictionary entry for one word that you read in depth, focusing down through its letters, sound, parts, grammar, sense, origin and kin.",
       "date": "2026-12-15",
+      "status": "hidden",
       "listed": false,
       "tags": [
         "Scroll",
@@ -107,7 +114,8 @@
       "title": "Word map",
       "description": "A speculative dictionary as a map rather than a list: a hundred common words you wander between and zoom into, until each comes apart into stem, morphemes, syllables and letters.",
       "date": "2026-12-14",
-      "listed": false,
+      "status": "published",
+      "listed": true,
       "tags": [
         "Pointer",
         "Gesture",
@@ -123,6 +131,7 @@
       "title": "Venetian blinds",
       "description": "An empty wall lit through venetian blinds, following the time and weather where the visitor is.",
       "date": "2026-12-11",
+      "status": "published",
       "listed": true,
       "tags": [
         "Realism",
@@ -137,6 +146,7 @@
       "title": "Badcopy",
       "description": "An e-reader where every book makes copying text absurdly hard in its own way.",
       "date": "2026-12-07",
+      "status": "published",
       "listed": true,
       "tags": [
         "Pointer",
@@ -151,6 +161,7 @@
       "title": "Z-bolt logo",
       "description": "An interactive personal logo, a lightning bolt drawn from the Z in my surname, that spins, sparks and strikes.",
       "date": "2026-12-03",
+      "status": "published",
       "listed": true,
       "tags": [
         "Gesture",
@@ -165,6 +176,7 @@
       "title": "Second impression",
       "description": "A delayed camera portrait printed onto receipts, library cards and found paper.",
       "date": "2026-11-18",
+      "status": "published",
       "listed": true,
       "tags": [
         "Camera",
@@ -180,6 +192,7 @@
       "title": "Keyhole",
       "description": "A black screen with a keyhole you approach by scrolling, until you are looking through it into a video with sound.",
       "date": "2026-11-04",
+      "status": "published",
       "listed": true,
       "tags": [
         "Scroll",
@@ -194,6 +207,7 @@
       "title": "Micro-thoughts",
       "description": "A short poem whose layout changes as you move the pointer or blink.",
       "date": "2026-11-03",
+      "status": "published",
       "listed": true,
       "tags": [
         "Camera",
@@ -210,6 +224,7 @@
       "title": "Pen Pals",
       "description": "Autonomous pens draw on a small DOS-style canvas, and you can draw alongside them.",
       "date": "2026-11-03",
+      "status": "published",
       "listed": true,
       "tags": [
         "Drawing",

@@ -2,7 +2,7 @@
 title: Word dial
 description: A dictionary entry for one word: hold it for a map of synonyms or antonyms, or tap a part to spin a dial of words that share it.
 date: 2026-12-15
-listed: false
+status: hidden
 tags: Gesture, Pointer, Typography, Sound
 ---
 

@@ -2,7 +2,7 @@
 title: Word caliper
 description: A dictionary entry for one word, measured with a caliper: set two jaws around any span of letters to read what it is.
 date: 2026-12-15
-listed: false
+status: hidden
 tags: Pointer, Typography, Sound
 ---
 
