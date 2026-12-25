@@ -38,6 +38,7 @@ ln -s ../../tools/pre-commit .git/hooks/pre-commit
 | Update the index of prototypes and `lab.json` | `python3 tools/update-index.py` |
 | Capture missing preview stills | `python3 tools/capture-previews.py` (needs Google Chrome) |
 | Check the conventions | `python3 knowledge/tools/adf.py check` |
+| Start a development log entry | `python3 knowledge/tools/adf.py log-stub` |
 | Build, test, lint | None: prototypes have no build step or automated tests. |
 
 ## Publishing

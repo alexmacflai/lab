@@ -14,7 +14,7 @@ Every Markdown file in `knowledge/` and `.agents/skills/` is one of five kinds. 
 | `skill` | Numbered steps for one task | Agents; a short opening for people | Binding while doing that task | `.agents/skills/<name>/SKILL.md` |
 | `doc` | How something is: architecture, patterns, setup | Agents and people | Reference; true until shown wrong | Its domain, `agents/`, `meta/`, `product/` or `knowledge/` |
 | `spec` | Work not done yet | People agreeing it; agents doing it | Binding for that work once `accepted` | `knowledge/specs/` |
-| `report` | What happened or was found | People; the next agent | Evidence only, never guidance | `knowledge/reports/` |
+| `report` | What happened or was found | People; the next agent | Evidence only, never guidance | `knowledge/reports/`, `knowledge/development-log/entries/` |
 
 ## Choosing the kind
 
