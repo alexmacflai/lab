@@ -9,7 +9,7 @@
    drop    a favourite is let go: two soft notes falling, the second sinking as it fades
    turn    the index and the favourites change places: two quick hollow notes, up going in, down coming back */
 window.Sound = (() => {
-  let ctx = null, out = null, on = true, lastHaptic = 0;
+  let ctx = null, out = null, on = true, lastHaptic = 0, recording = false;
   const sw = document.createElement('label');
   sw.setAttribute('aria-hidden', 'true');
   sw.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
@@ -53,6 +53,7 @@ window.Sound = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && on) ctx.resume().catch(() => {}); });
 
   function haptic(ms) {
+    if (recording) return;
     const now = performance.now();
     if (now - lastHaptic < 35 || !(navigator.userActivation?.hasBeenActive ?? true)) return;
     lastHaptic = now;
@@ -71,8 +72,8 @@ window.Sound = (() => {
      moment ahead, too short a wait to notice */
   const soon = () => ctx.currentTime + Math.min(0.03, Math.max(0.012, ctx.baseLatency || 0));
 
-  function blip(freq, dur, gain, type = 'sine', glide = 1) {
-    const t = soon(), o = ctx.createOscillator(), g = ctx.createGain();
+  function blip(freq, dur, gain, type = 'sine', glide = 1, wait = 0) {
+    const t = soon() + wait, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
@@ -133,7 +134,7 @@ window.Sound = (() => {
       if (!ready()) return;
       const f = 880 * Math.pow(2, p);
       blip(f, 0.05, 0.12);
-      setTimeout(() => ready() && blip(f * 1.5, 0.06, 0.09), 38);
+      blip(f * 1.5, 0.06, 0.09, 'sine', 1, 0.038);
     },
     /* a rate changes: three metallic steps, climbing for faster, descending, longer and further apart for slower */
     shift(up) {
@@ -180,6 +181,20 @@ window.Sound = (() => {
     },
     get on() { return on; },
     set on(v) { on = v; if (v) wake(); }
+  };
+  /* One of the sounds as samples, without playing it: what sounds.js draws. It runs the same code as the
+     sound that is heard, so the drawing cannot drift from it. LEAD is the short wait before a sound starts */
+  api.LEAD = 0.012;
+  api.record = (name, arg, seconds, rate) => {
+    const live = { ctx, out, on, noiseBuf };
+    ctx = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
+    out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination);
+    noiseBuf = null; on = recording = true;
+    api[name](arg);
+    const job = ctx.startRendering();
+    ({ ctx, out, on, noiseBuf } = live);
+    recording = false;
+    return job.then(b => b.getChannelData(0));
   };
   /* the shared audio graph, for other synthesisers on the page */
   api.graph = () => (ctx && on ? { ctx, out } : null);
