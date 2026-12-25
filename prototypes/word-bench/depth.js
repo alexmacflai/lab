@@ -83,10 +83,5 @@
   addEventListener('keydown', e => { if (e.key === 'd' || e.key === 'D') { const d = $('dbg'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; } });
   function debug() { const d = $('dbg'); if (d.style.display === 'block') d.textContent = `depth ${B.d.toFixed(3)}\nvelocity ${st.v.toFixed(4)}\ntool ${B.tool ? 'open' : 'none'}`; }
   B.goto = n => { st.target = n; };
-  $('snd').addEventListener('click', e => {
-    S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
-    e.currentTarget.setAttribute('aria-pressed', !S.on);
-  });
   render(); requestAnimationFrame(loop);
 }

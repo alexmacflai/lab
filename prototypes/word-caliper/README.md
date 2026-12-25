@@ -16,6 +16,6 @@ A dictionary entry for *introspection*, measured like a part on a bench. Two jaw
 - Tap a segment on the ruler above the word for a part of meaning, or below it for a syllable.
 - A span that isn't a unit settles on the nearest one when you let go.
 - Keys: the arrow keys move the right jaw, and with Shift the left; Enter settles the span.
-- Sound starts on the first tap and can be turned off with the Sound button. Android also vibrates on each tick.
+- Sound starts on the first tap. Android also vibrates on each tick.
 
 Every sound is synthesised in the browser with the Web Audio API, so there are no audio files or licences.

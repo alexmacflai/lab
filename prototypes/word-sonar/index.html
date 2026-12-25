@@ -13,8 +13,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:1080px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:10px}
-h1{font:500 15px/1.2 var(--sans);margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 header p{margin:2px 0 0;color:var(--mid);font-size:14px}
 button{white-space:nowrap;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,canvas:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
@@ -41,8 +40,7 @@ li.lock .w{text-decoration:underline;text-underline-offset:5px;text-decoration-t
 <body>
 <main>
   <header>
-    <div><h1>Word sonar</h1><p>Drag on the scope to steer the beam. Tap a contact to read it.</p></div>
-    <button id="snd" type="button" aria-pressed="false">Mute</button>
+    <p>Drag on the scope to steer the beam. Tap a contact to read it.</p>
   </header>
   <div class="grid">
     <section id="entry"></section>

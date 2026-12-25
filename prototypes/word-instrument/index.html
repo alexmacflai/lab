@@ -28,50 +28,60 @@
   <div class="dhint" aria-live="polite"></div>
   <div class="dnone"><p>No favourites yet</p><span>Press <kbd role="img" aria-label="Shift Enter"></kbd> on a word in the index to save it here.</span></div>
 </div></div>
-<button id="abouts" type="button">About</button>
-<section id="about" aria-label="About" hidden><div class="ascroll" tabindex="-1"><div class="acol">
+<button id="abouts" type="button"></button>
+<section id="about" aria-label="About and help" hidden><div class="ascroll" tabindex="-1"><div class="acol">
   <h1>Word instrument</h1>
-  <div class="segs" role="tablist"><button type="button" role="tab" id="seg-why" aria-controls="pan-why" aria-selected="true">Why I made it</button><button type="button" role="tab" id="seg-who" aria-controls="pan-who" aria-selected="false">Who I am</button><button type="button" role="tab" id="seg-how" aria-controls="pan-how" aria-selected="false">Instructions</button><button type="button" role="tab" id="seg-licence" aria-controls="pan-licence" aria-selected="false">Licence</button></div>
-  <div class="pan" role="tabpanel" id="pan-why" aria-labelledby="seg-why">
-  <p>My dictionary app was free, until one day it wasn’t. My favourite words were saved in it. I was pissed.</p>
-  <p>So I started my own: simple, free, and no more than a dictionary needs. Then I noticed what I miss in dictionaries. Morphemes, mostly, the parts a word is built from. They show how a word is made and what it means. Synonyms and antonyms too, sometimes.</p>
-  <p>And dictionary apps are boring. They all work the same. I wondered if there was a better way to explore a language, visual and interactive. This is where that went.</p>
-  <p>Three sketches came before it, and two pieces came out of it.</p>
-  <dl class="made">
-    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-strata/">Word strata</a></dt><dd>One word, <i>introspection</i>, read like a slide under a microscope. Focus deeper and it regroups: letters, sound, parts, grammar, sense, origin, and the words that share its root.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-dial/">Word dial</a></dt><dd>My own first sketch. Each part of the word has a colour. Tap a part and the word becomes one row in a dial of words that share it. Hold the word for a map of synonyms or antonyms.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-sonar/">Word sonar</a></dt><dd>Related words as contacts on a sonar scope. The direction says how a word is related, and the distance how far its meaning drifts. They ping when the beam finds them.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-map/">Word map</a></dt><dd>A dictionary as a map. A hundred common words to wander between and zoom into, until each comes apart into stem, morphemes, syllables and letters.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/daisy-bell-choir/">Daisy Bell choir</a></dt><dd>The mouth from Pronounce, fifteen times over, singing <i>Daisy Bell</i> in close harmony. Each mouth holds one position of the lips.</dd>
-  </dl>
+  <div class="segs" role="tablist"><button type="button" role="tab" id="seg-controls" aria-controls="pan-controls" aria-selected="true">Controls</button><button type="button" role="tab" id="seg-why" aria-controls="pan-why" aria-selected="false">Why I made it</button><button type="button" role="tab" id="seg-experiments" aria-controls="pan-experiments" aria-selected="false">Experiments</button><button type="button" role="tab" id="seg-license" aria-controls="pan-license" aria-selected="false">License</button></div>
+  <div class="pan ctls" role="tabpanel" id="pan-controls" aria-labelledby="seg-controls">
+    <section><i class="ci abc" aria-hidden="true">a<b>b</b>c</i><h2>Pick a part</h2><p><span class="m">In Define, hover over the top, middle or bottom of a word to reveal its syllables, parts or stem. Click to explore.</span><span class="t">In Define, press the top, middle or bottom of a word for a moment to reveal its syllables, parts or stem. Let go to explore.</span></p>
+      <picture><source media="(max-width:560px)" srcset="about/pick-phone.webp" width="342" height="261"><img src="about/pick.webp" width="718" height="300" loading="lazy" alt="The word introspection three times: with a line between its syllables, with spect lit in yellow, and with its stem underlined."></picture></section>
+    <section><i class="ci" aria-hidden="true" data-ic="up down"></i><h2>Drag up or down</h2><p>Drag the word to switch between modes.</p>
+      <picture><source media="(max-width:560px)" srcset="about/updown-phone.webp" width="342" height="260"><img src="about/updown.webp" width="718" height="300" loading="lazy" alt="A vertical line of steps over the word: Find, Compare, Define, Transform, Dissect, Pronounce. Define is marked and the drag has reached Transform."></picture></section>
+    <section><i class="ci" aria-hidden="true" data-ic="left right"></i><h2>Drag sideways</h2><p>Drag left for similar words, right for opposites.</p>
+      <picture><source media="(max-width:560px)" srcset="about/side-phone.webp" width="342" height="260"><img src="about/side.webp" width="718" height="300" loading="lazy" alt="A pink line drawn to the right across the word, with the opposite it has reached above it: dialogue."></picture></section>
+    <section><i class="ci" aria-hidden="true"><svg viewBox="-16 -16 32 32" width="32" height="32"><circle r="14" fill="none" stroke="var(--foreground-secondary)" stroke-width="2" stroke-dasharray="1 3.4"/><path d="M-2 2 9-5" fill="none" stroke="var(--interaction-active)" stroke-width="1.5"/></svg></i><h2><span class="m">Right-click</span><span class="t">Press and hold</span></h2><p>Explore other forms of the word.</p>
+      <picture><source media="(max-width:560px)" srcset="about/ring-phone.webp" width="342" height="260"><img src="about/ring.webp" width="718" height="300" loading="lazy" alt="A ring around the word with its forms: verb, noun, adjective, adverb. The needle points at the noun, introspection."></picture></section>
+    <section><i class="ci bar" aria-hidden="true">a</i><h2><span class="m">Scrub</span><span class="t">Tap a syllable</span></h2><p><span class="m">In Pronounce, move across the word to hear it one sound at a time.</span><span class="t">In Pronounce, tap a syllable to hear it on its own.</span></p>
+      <picture><source media="(max-width:560px)" srcset="about/scrub-phone.webp" width="342" height="260"><img src="about/scrub.webp" width="718" height="300" loading="lazy" alt="The word split into its syllables, in, tro, spec, tion, with the sound of each under it. Spec is lit."></picture></section>
+    <section><i class="ci hrt-ic" aria-hidden="true"></i><h2>Hold the heart</h2><p>Browse only the words you’ve saved.</p>
+      <picture><source media="(max-width:560px)" srcset="about/heart-phone.webp" width="342" height="260"><img src="about/heart.webp" width="718" height="300" loading="lazy" alt="A short list of saved words, each with a pink heart: echo, instinct, introspection, irony, labyrinth."></picture></section>
   </div>
-  <div class="pan" role="tabpanel" id="pan-who" aria-labelledby="seg-who" hidden>
-  <p>I’m Alex Cruz, a designer in Amsterdam. I design interfaces and how they behave, and I build them in code with AI agents. This one included.</p>
-  <p>The rest of my work is on <a target="_blank" rel="noopener" href="https://alexcruz.design">my website</a>. <a target="_blank" rel="noopener" href="https://alexcruz.design/lab">The lab</a> has more small ideas and interactive experiments nobody asked for.</p>
+  <div class="pan why" role="tabpanel" id="pan-why" aria-labelledby="seg-why" hidden>
+    <p>My dictionary app was free. Then one day it wasn’t. All my favourite words were in there. <em>I was pissed.</em> So I decided to make my own. Free, simple, just a dictionary.</p>
+    <p>Then I realised something. <em>Dictionary apps are boring.</em> They all look more or less the same, and they all work more or less the same way. What if you could navigate through a word? Pull it apart, follow its pieces into other words, drag it towards its opposite, hear how it sounds.</p>
+    <p>Somewhere along the way <em>I stopped making a dictionary and started making an instrument.</em></p>
+    <p>I borrowed from precision instruments, calm design and the interfaces of scientific equipment. <em>I wanted it to feel tactile.</em> Even the smallest movements have a sound.</p>
+    <p>By the time I was done, I could still use my old dictionary for free.</p>
+    <p class="who">I’m Alex Cruz, a product designer in Amsterdam. Every other week, I come up with a new idea to explore and design, then I build it, this one included.</p>
+    <p class="out"><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/">The lab</a><a target="_blank" rel="noopener" href="https://alexcruz.design">My website</a></p>
+    <p class="note">More experiments nobody asked for.</p>
   </div>
-  <div class="pan" role="tabpanel" id="pan-how" aria-labelledby="seg-how" hidden>
-  <p>Find a word, then use the word itself.</p>
-  <dl class="how">
-    <dt><span class="m">Type, or scroll the list</span><span class="t">Type, or drag the list</span></dt><dd><span class="m">Finds a word. Enter or a click opens it.</span><span class="t">Finds a word. A tap opens it.</span></dd>
-    <dt>Drag the word sideways</dt><dd>Words that mean the same, to the left. Opposites, to the right.</dd>
-    <dt>Drag it up or down, or turn the dial</dt><dd>Changes mode: Compare, Define, Transform, Dissect, Pronounce.</dd>
-    <dt><span class="m">Right-click it</span><span class="t">Press and hold it</span></dt><dd>Its other forms, such as <i>happily</i> and <i>happiness</i> for <i>happy</i>.</dd>
-    <dt class="m">Click a part of it</dt><dd class="m">Opens Dissect on that part.</dd>
-    <dt><span class="m">Click the heart</span><span class="t">Tap the heart</span></dt><dd>Keeps the word. Hold the heart to see only the words you kept.</dd>
-  </dl>
-  <p class="m">The bar along the bottom lists the keys that work where you are.</p>
+  <div class="pan" role="tabpanel" id="pan-experiments" aria-labelledby="seg-experiments" hidden>
+    <p class="lead">A few experiments that led me here, and a few that came out of it.</p>
+    <div class="exps">
+      <div><h2>Earcons</h2><p>What should an interaction sound like? I started sketching little sounds to give movements, selections and changes of state a voice.</p></div>
+      <div><h2><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/daisy-bell-choir/">Daisy Bell choir</a></h2><p>While working on Pronounce, I ended up making a choir of fifteen mouths sing Daisy Bell in close harmony.</p></div>
+      <div><h2><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-map/">Word map</a></h2><p>A hundred words to wander between. Zoom in until the word under your nose falls apart, letter by letter.</p></div>
+      <div><h2><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-sonar/">Word sonar</a></h2><p>Words show up as blips on a sonar. The further their meaning drifts, the further away they appear. Each one pings as the beam passes.</p></div>
+      <div><h2><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-strata/">Word strata</a></h2><p>One word, introspection, under a microscope. Change the focus and its letters regroup into sounds, parts and meanings.</p></div>
+      <div><h2><a target="_blank" rel="noopener" href="https://alexmacflai.github.io/lab/prototypes/word-dial/">Word dial</a></h2><p>My first go at it. Pick a piece of a word and turn the dial to find other words that share it.</p></div>
+    </div>
   </div>
-  <div class="pan" role="tabpanel" id="pan-licence" aria-labelledby="seg-licence" hidden>
-  <p>The words and the voice come from open sources. Each asks for a credit, and some for more.</p>
-  <dl class="how">
-    <dt>WordNet 3.1</dt><dd>Meanings, examples, synonyms, antonyms and forms. © Princeton University, under the <a target="_blank" rel="noopener" href="https://wordnet.princeton.edu/license-and-commercial-use">WordNet licence</a>.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://en.wiktionary.org">Wiktionary</a></dt><dd>The words WordNet lacks, and the parts of words. Read through <a target="_blank" rel="noopener" href="https://kaikki.org">Kaikki</a>, under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://www.datamuse.com/api/">Datamuse</a></dt><dd>The phrases a word is often found in.</dd>
-    <dt>TeX hyphenation patterns</dt><dd>Where a word breaks into syllables.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a></dt><dd>Reads a word into sounds. GPL-3.0.</dd>
-    <dt><a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn">klatt-syn</a></dt><dd>Makes the sound. By Christian d’Heureuse, under the MIT licence.</dd>
-  </dl>
-  <p>The code is <a target="_blank" rel="noopener" href="https://github.com/alexmacflai/lab/tree/main/prototypes/word-instrument">on GitHub</a>.</p>
+  <div class="pan" role="tabpanel" id="pan-license" aria-labelledby="seg-license" hidden>
+    <p class="lead">The words, their meanings and even the voice come from a handful of open projects.</p>
+    <dl class="srcs">
+      <dt><a target="_blank" rel="noopener" href="https://wordnet.princeton.edu">WordNet 3.1</a></dt><dd>Meanings, examples, synonyms, antonyms and related word forms. © Princeton University.<span><a target="_blank" rel="noopener" href="https://wordnet.princeton.edu/license-and-commercial-use">WordNet license</a></span></dd>
+      <dt><a target="_blank" rel="noopener" href="https://en.wiktionary.org">Wiktionary</a></dt><dd>The words WordNet is missing, the parts they’re made of and what those parts mean. Extracted by Tatu Ylonen through Kaikki.<span><a target="_blank" rel="noopener" href="https://kaikki.org">Kaikki</a><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></dd>
+      <dt><a target="_blank" rel="noopener" href="https://www.datamuse.com/api/">Datamuse</a></dt><dd>The words you’re likely to find beside a word, drawn from Google Books Ngrams.</dd>
+      <dt><a target="_blank" rel="noopener" href="https://github.com/hyphenation/tex-hyphen">TeX hyphenation patterns</a></dt><dd>Help work out where a word breaks into syllables.</dd>
+      <dt><a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a></dt><dd>Works out how a word sounds and where the stress falls.<span><a target="_blank" rel="noopener" href="https://github.com/espeak-ng/espeak-ng/blob/master/COPYING">GPL-3.0.</a></span></dd>
+      <dt><a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn">klatt-syn</a></dt><dd>Gives the instrument its voice. By Christian d’Heureuse, based on Dennis Klatt’s speech synthesiser from 1980.<span><a target="_blank" rel="noopener" href="https://github.com/chdh/klatt-syn/blob/master/LICENSE.md">MIT license</a></span></dd>
+    </dl>
+    <div class="own">
+      <p><a target="_blank" rel="noopener" href="https://alexcruz.design">Designed and built by Alex Cruz</a></p>
+      <p>Design and original content published under <span class="nw"><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</span> Source code under <span class="nw"><a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/gpl-3.0.html">GPL - 3.0</a>.</span></p>
+      <p>Third-party code and data retain their respective licences.</p>
+    </div>
   </div>
 </div></div></section>
 <div id="rail" aria-hidden="true"></div>

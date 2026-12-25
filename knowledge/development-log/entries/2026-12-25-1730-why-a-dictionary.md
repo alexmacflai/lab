@@ -7,7 +7,7 @@ project: dictionary
 # Why a dictionary
 
 ## Summary
-Word instrument is a dictionary for exploring one word at a time. It now has an About page, which says why it was made, how to use it and who made it, links to the prototypes around it, and credits its sources.
+Word instrument is a dictionary for exploring one word at a time. It now has an About page, designed and written by Alex in the end, which shows its controls, says why it was made, links to the experiments around it, and credits its sources.
 
 ## Why
 The prototype named nobody and explained nothing, and its credits were only in the repository. The log had the same gap: it knew how the dictionary was made and not why.
@@ -19,17 +19,23 @@ The first build fitted one screen: small grey labels over each section, two colu
 
 Alex then asked for the page in four parts to switch between: why, who, instructions and licence. Their names sit under the title, with the mint mark the instrument uses for the current place.
 
+Then Alex stopped steering and drew it: five mockups with the final design and every word. Controls come first, each with a picture. The why is told in Alex's own sentences, with the lines that matter set in mint italic serif. The who shrinks to two grey lines under it. The pictures in the mockups were screenshots, and Alex asked for cleaner ones. Claude captured each control from the prototype itself with everything else hidden, once for wide screens and once for phones. The same message asked for the title and Mute button to come off the five early prototypes.
+
 ## Decisions
 - **A word in the corner of the index**, not in the modes, where the word being read should stand alone.
 - **The instructions live here.** Claude first left them out. They are a short list of what to do to the word, worded for a mouse or for a finger.
 - **The prototypes belong to the why.** One list of five, the three that came before and the two that came out of it, each with a few sentences.
 - **Three of the five early prototypes.** Word bench only combined the others, and some of Word caliper's selections said nothing.
-- **The sound gallery stays out.** Claude had suggested linking it from here. Alex had never asked for that.
+- **The sound gallery stays out, for now.** Claude had suggested linking it from here. Alex had never asked for that. In Alex's design it is listed under Experiments as Earcons, without a link until it exists.
+- **Pictures, not live controls.** Alex offered images, videos or blocks you can use. Captures of the real controls cannot drift from the design and fit a phone with a set of their own.
+- **Alex's design replaced Claude's.** Three rounds of direction came closer each time. The mockups settled it in one.
 
 ## Alex
 - "Make the design and content have less AI tells"
 - "let's have segmented content in about"
 - "And you haven't added the instructions anywhere"
+- "Here it is, design, content, etc."
+- "Whatever you do, make it clean too, so you only see the elements you need to see on each image/block, unlike my screenshots"
 - "It has to hold sound and explorations? Where are you getting that from? It does NOT"
 - "it was free until one day it was not free anymore. And I had saved favorite words there, and I was pissed."
 - "something I miss in dictionaries are things like morphemes, which helps you understand how words are made"
@@ -39,6 +45,7 @@ Alex then asked for the page in four parts to switch between: why, who, instruct
 ![The About page](../captures/2026-12-25-1730-dictionary-about.png)
 
 ## Learned
+- When the person asking is the designer, a mockup ends a discussion that descriptions keep open.
 - The favourites, the parts of a word and the opposites all answer something in this story, which was told only after they were built.
 
 ## Sources

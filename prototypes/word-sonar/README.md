@@ -16,4 +16,4 @@ A dictionary entry for *introspection* above a sonar scope. Every related word i
 - Tap a contact, or a word in the list, to lock it and read it.
 - Left alone for a few seconds, the beam sweeps by itself.
 - Keys: left and right turn the beam, up and down change its reach. Press `D` for live values.
-- Sound starts on the first tap and can be turned off with the Sound button.
+- Sound starts on the first tap.

@@ -15,4 +15,4 @@ A dictionary entry for *introspection* read like a slide under a microscope. Foc
 - Drag up or down anywhere, scroll, or pull the depth tape on the right. A flick carries on and settles on the nearest layer.
 - The tape ticks every tenth of a layer and clicks when it settles on one.
 - Keys: up and down, Page Up and Page Down, Home and End. Press `D` for live values.
-- Sound starts on the first tap and can be turned off with the Sound button.
+- Sound starts on the first tap.

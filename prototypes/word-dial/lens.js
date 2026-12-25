@@ -106,11 +106,6 @@ window.App = (() => {
   $('back').addEventListener('click', back);
   addEventListener('keydown', e => { if (e.key === 'Escape' && app.mode !== 'rest') back(); });
   stage.addEventListener('pointerdown', e => { if (app.mode === 'menu' && !e.target.closest('#menu')) app.set('focus'); });
-  $('snd').addEventListener('click', e => {
-    S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
-    e.currentTarget.setAttribute('aria-pressed', !S.on);
-  });
   addEventListener('resize', () => { if (app.mode === 'focus') legend(); });
   document.fonts?.ready.then(() => { if (app.mode === 'focus') legend(); });
   setTimeout(() => app.set('rest'));

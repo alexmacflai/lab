@@ -16,4 +16,4 @@ A dictionary entry for *introspection* that combines the caliper, sonar, strata 
 - Parts: drag across the word to set the jaws, or tap a letter. They settle on the nearest part, and its dial opens. Drag the dial; tap the middle word to read it.
 - Sense: hold the word, or right-click it, then slide to Synonyms or Antonyms and let go, or tap one. Drag on the field: the angle picks the kind of word and the distance how far its meaning drifts. Words ping higher the closer they are. Tap a word to read it.
 - Back, or Escape, closes a tool; so does leaving its layer. Press `D` for live values.
-- Sound starts on the first tap. Mute turns it off.
+- Sound starts on the first tap.

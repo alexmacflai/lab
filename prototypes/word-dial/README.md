@@ -16,4 +16,4 @@ A dictionary entry for *introspection*, explored by touch. Focused, the word sho
 - Hold the word, or right-click it, then slide to Synonyms or Antonyms and let go, or tap one.
 - In the map, drag outward, scroll or use + and − to reach further rings. Tap a word to read it.
 - Tap a coloured part to open its dial. Drag or scroll it; it ticks once per word. Tap the middle word to read its meaning, or another word to turn to it.
-- Back, or Escape, steps out one level. Sound starts on the first tap and can be turned off with the Sound button.
+- Back, or Escape, steps out one level. Sound starts on the first tap.
