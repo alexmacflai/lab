@@ -1,6 +1,6 @@
 ---
 title: Word map
-description: A map of a hundred common words that come apart as you zoom into them, from stem to single letters.
+description: A speculative dictionary as a map rather than a list: a hundred common words you wander between and zoom into, until each comes apart into stem, morphemes, syllables and letters.
 date: 2026-12-14
 listed: false
 tags: Pointer, Gesture, Typography, Motion, Sound
