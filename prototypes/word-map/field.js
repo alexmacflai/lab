@@ -1,8 +1,8 @@
 /* Where the words stand: a scattered field in which related words are near each other, and what gives way when one
    of them grows. Everything here is in the map's own units: 1 is one pixel when the map is not zoomed. */
-const COLUMNS = 10, ROWS = 10, CELL_X = 236, CELL_Y = 128, GAP_X = 44, GAP_Y = 42;
+const GAP_X = 44, GAP_Y = 36;
 /* The field has no edge: it repeats after this far, each way. Two bodies are as far apart as their nearest copies. */
-export const period = { x: COLUMNS * CELL_X, y: ROWS * CELL_Y };
+export const period = { x: 2400, y: 1400 };
 const wrap = (d, p) => d - Math.round(d / p) * p;
 export const wrapX = d => wrap(d, period.x), wrapY = d => wrap(d, period.y);
 
@@ -11,30 +11,34 @@ function seeded(a) {
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/* Give every body a home. Bodies start on a loose grid, trade places until related ones are close, and are then
-   shaken off the grid. `apart` is as for settle. */
+/* Give every body a home, the largest first. Each goes to the emptiest of many places tried, or nearer the bodies
+   it is related to when there is room to spare, so the large ones end up far apart with the small ones between.
+   `apart` is as for settle. */
 export function scatter(bodies, related, apart) {
-  const rnd = seeded(104), n = bodies.length;
-  const spot = bodies.map((_, i) => {
-    const r = Math.floor(i / COLUMNS), c = i % COLUMNS;
-    return { x: (c - (COLUMNS - 1) / 2 + (r % 2 ? 0.25 : -0.25)) * CELL_X, y: (r - (ROWS - 1) / 2) * CELL_Y };
-  });
-  const at = bodies.map((_, i) => i);
-  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [at[i], at[j]] = [at[j], at[i]]; }
-  const stretch = (i, s) => related[i].reduce((sum, j) => sum + Math.hypot(wrapX(spot[s].x - spot[at[j]].x), wrapY(spot[s].y - spot[at[j]].y) * 1.4), 0);
-  for (let k = 0; k < 24000; k++) {
-    const i = Math.floor(rnd() * n), j = Math.floor(rnd() * n);
-    if (i === j) continue;
-    const before = stretch(i, at[i]) + stretch(j, at[j]);
-    [at[i], at[j]] = [at[j], at[i]];
-    if (stretch(i, at[i]) + stretch(j, at[j]) > before) [at[i], at[j]] = [at[j], at[i]];
+  const rnd = seeded(104), placed = [];
+  const order = bodies.map((_, i) => i).sort((a, b) => bodies[b].hw * bodies[b].hh - bodies[a].hw * bodies[a].hh);
+  for (const i of order) {
+    const b = bodies[i];
+    let best = null, most = -Infinity;
+    for (let k = 0; k < 600; k++) {
+      const x = (rnd() - 0.5) * period.x, y = (rnd() - 0.5) * period.y, s = score(b, x, y, placed, related[i], apart) + rnd() * 16;
+      if (s > most) { most = s; best = { x, y }; }
+    }
+    b.home = best; b.goal = { ...best };
+    placed.push(b);
   }
-  bodies.forEach((b, i) => {
-    b.home = { x: spot[at[i]].x + (rnd() - 0.5) * 130, y: spot[at[i]].y + (rnd() - 0.5) * 84 };
-    b.goal = { ...b.home };
-  });
   settle(bodies, apart);
   bodies.forEach(b => { b.home = { ...b.goal }; });
+}
+/* how good a place is for a body: the room around it, less its distance from the bodies it is related to */
+function score(b, x, y, placed, related, apart) {
+  let free = 150, pull = 0;
+  for (const o of placed) {
+    const gap = apart?.(b, o), dx = Math.abs(wrapX(x - o.home.x)), dy = Math.abs(wrapY(y - o.home.y));
+    free = Math.min(free, Math.max(dx - b.hw - o.hw - (gap?.x ?? GAP_X), dy - b.hh - o.hh - (gap?.y ?? GAP_Y)));
+    if (related.includes(o)) pull += Math.hypot(dx, dy);
+  }
+  return free < 0 ? free * 50 - 1e4 : free - pull;
 }
 
 /* Find each body's place: its home, or its anchor when it is being read, unless something in the way is larger than
@@ -68,7 +72,9 @@ function crosses(b, x0, y0, x1, y1) {
    lines; `view` is the middle of what the screen shows and half its size. */
 export function freePlace(from, hw, hh, bodies, taken, view, room) {
   let best = null, least = Infinity;
-  for (const r of [120, 160, 200, 245, 295, 350]) for (let k = 0; k < 28; k++) {
+  /* the nearest ring of places is just clear of the body above and below it */
+  const near = Math.max(120, from.hh + hh + room.y + 4);
+  for (const r of [1, 1.15, 1.35, 1.6, 1.9, 2.3].map(m => m * near)) for (let k = 0; k < 28; k++) {
     const angle = (k / 28) * Math.PI * 2, x = from.goal.x + Math.cos(angle) * r * 1.2, y = from.goal.y + Math.sin(angle) * r;
     let cost = r * 0.5;
     const over = (b, gx, gy) => Math.max(0, Math.min(b.hw + hw + gx - Math.abs(wrapX(x - b.goal.x)), b.hh + hh + gy - Math.abs(wrapY(y - b.goal.y))));
