@@ -19,7 +19,6 @@ window.Sonar = (() => {
     const home = kind === 'syn' ? 0 : 180;
     st = { el, cv: el.querySelector('canvas'), read: el.querySelector('.read'), home, bearing: home, range: 1, beam: new Set(), lock: null, idleAt: 0, user: false, raf: 0, last: performance.now(), detent: 0, t: 0 };
     B.mount(el, close);
-    B.hint('Drag to steer the beam: the angle picks the kind of word, the distance how far it drifts. Tap a word to read it.');
     bind(); readout();
     st.raf = requestAnimationFrame(frame);
   }

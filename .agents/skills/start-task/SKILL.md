@@ -23,7 +23,7 @@ Use this at the start of every task, including one handed over by another agent 
 3. Follow routing from `AGENTS.md` to the guidance and skills the task needs. Read only what applies. Name the guidance you will follow and anything you are deliberately setting aside, so the user can correct a misreading before work starts.
 4. Write down the goal, constraints, non-goals and acceptance criteria. Without a spec, derive them from the request.
 5. Resolve unknowns using [autonomy.md](../../../knowledge/agents/autonomy.md): ask when the answer changes the result; otherwise choose a reversible default and state it.
-6. Plan the change in a few steps.
+6. Plan the change in a few steps, ending with its [development log](../../../knowledge/development-log/how-to-log.md) entry.
 
 ## Done when
 

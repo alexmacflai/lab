@@ -2,7 +2,7 @@
 {
   const S = window.Sound, Y = window.Layers.list, B = window.Bench, $ = id => document.getElementById(id);
   const MAX = Y.length - 1, UNIT = 72, panesEl = $('panes'), gauge = $('gauge');
-  const st = { v: 0, target: 0, drag: null, tick: 0, hint: -1 };
+  const st = { v: 0, target: 0, drag: null, tick: 0 };
 
   panesEl.innerHTML = Y.map(y => `<section class="pane">${y.html}</section>`).join('');
   const panes = [...panesEl.children];
@@ -16,14 +16,12 @@
     const layer = Math.round(B.d);
     panes[layer].append(el);
     B.tool = { el, close, layer };
-    $('back').hidden = false;
   };
   B.unmount = () => {
     if (!B.tool) return;
     B.tool.close?.(); B.tool.el.remove(); B.tool = null;
-    $('back').hidden = true; B.focusPart(null); B.clearBand(); st.hint = -1;
+    B.focusPart(null); B.clearBand();
   };
-  $('back').addEventListener('click', () => { B.unmount(); S.click(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && B.tool) { B.unmount(); S.click(); } });
 
   function render() {
@@ -39,7 +37,6 @@
     const n = Math.round(B.d);
     gauge.setAttribute('aria-valuenow', n); gauge.setAttribute('aria-valuetext', Y[n].name);
     if (B.tool && Math.abs(B.d - B.tool.layer) > 0.4) B.unmount();
-    if (n !== st.hint && !B.tool) { st.hint = n; B.hint(Y[n].hint); }
   }
   function sounds() {
     const t = Math.round(B.d * 10);
@@ -83,10 +80,5 @@
   addEventListener('keydown', e => { if (e.key === 'd' || e.key === 'D') { const d = $('dbg'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; } });
   function debug() { const d = $('dbg'); if (d.style.display === 'block') d.textContent = `depth ${B.d.toFixed(3)}\nvelocity ${st.v.toFixed(4)}\ntool ${B.tool ? 'open' : 'none'}`; }
   B.goto = n => { st.target = n; };
-  $('snd').addEventListener('click', e => {
-    S.on = !S.on;
-    e.currentTarget.textContent = S.on ? 'Mute' : 'Unmute';
-    e.currentTarget.setAttribute('aria-pressed', !S.on);
-  });
   render(); requestAnimationFrame(loop);
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Word dial</title>
+<meta name="claude:search" content="A one-word dictionary entry for introspection that you explore by touch. Tap the word to focus it, hold it for a menu of synonyms or antonyms that expands into a map you can push further out, or tap its prefix, root or suffix to spin a dial of other words built on the same part. Black and white with colour for each part, instrument-like, with tiny ticking sounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dial.css">
+</head>
+<body>
+<div id="stage">
+  <svg id="lines" aria-hidden="true"></svg>
+  <div id="nodes"></div>
+  <div id="dial" aria-live="polite"></div>
+  <div id="centre">
+    <div id="word" role="button" tabindex="0" aria-label="introspection"></div>
+    <div id="legend" aria-hidden="true"></div>
+  </div>
+  <div id="menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-k="synonyms">Synonyms</button>
+    <button type="button" role="menuitem" data-k="antonyms">Antonyms</button>
+  </div>
+  <div id="far" hidden><button type="button" id="closer" aria-label="Closer">−</button><span id="lvl"></span><button type="button" id="further" aria-label="Further">+</button></div>
+</div>
+<section id="def" aria-live="polite"></section>
+<script src="sound.js"></script>
+<script src="lexicon.js"></script>
+<script src="lens.js"></script>
+<script src="map.js"></script>
+<script src="dial.js"></script>
+</body>
+</html>

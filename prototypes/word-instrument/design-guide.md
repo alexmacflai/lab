@@ -17,11 +17,13 @@ There are 24 text styles. Sizes are size / line height in px, letter spacing is 
 |---|---|---|---|
 | Display/XL | Serif | 96 / 96 | Headword, stressed syllable |
 | Display/L | Serif | 72 / 80 | Heading of a full-page empty state |
+| Display/M | Serif | 64 / 72 | Title of About |
 | Display/M | Serif | 64 / 72 | Smaller syllables |
 | Display/S | Serif | 40 / 48 | Words in a mode's list |
 | Display/XS | Serif | 32 / 38 | Word shown by the drag or the ring |
 | Display/Italic | Serif Italic | 24 / 34 | Example sentence |
-| Body/L | Sans | 20 / 30 | Definition |
+| Body/L | Sans | 20 / 30 | Definition, running text in About |
+| Body/L Italic | Serif italic | 22 / 30 | A highlighted sentence in About's running text, in Active |
 | Body/M | Sans | 18 / 26 | Short definition, tooltip, empty-state message |
 | Body/S | Sans | 17 / 24 | Common phrases |
 | Body/XS | Sans Condensed | 14 / 21 | Meaning of a part in Dissect |
@@ -93,6 +95,7 @@ The steps are 4, 8, 12, 16, 24, 32, 40 and 56 px. Use smaller gaps within contro
 - A long list scrolls away under a line below the headword. The line appears once the list has moved.
 - Whatever the keyboard is on stays in view: never above that line, and never under the shortcuts.
 - Lists in Transform and Dissect hold the current word in second place, so the one before it can be seen. Neither the mark nor the places of the words move when words turn out of sight. The tails of letters may show below the line, as a sign that there is more above.
+- About & help is a line in Secondary at the top right of the index, after a mint question mark, and never in a mode. Its page covers the index down to the shortcuts, in the same column, and Back takes the line's place. Its four sections are named in square brackets under the title, the current one in Active. A link that leaves the page ends in a mint arrow. Each control in Controls is shown in a bordered picture of that control alone, with its own picture on a phone.
 - A phone, up to 560 px wide, has a layout of its own. A tablet keeps the desktop one.
 - On a phone the index is the list alone: no dial or hints beside it, and as many entries as the height holds, the far ones at one size.
 - On a phone the mode dial lies along the bottom, the same ruler on its side, and the headword has the whole width. Its baseline is a little higher.

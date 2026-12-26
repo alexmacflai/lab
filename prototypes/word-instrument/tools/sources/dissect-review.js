@@ -3,6 +3,12 @@
    cut too bluntly. A key is a root, as `vis`, or `word:root` when the root means something else in that word.
    `word:root` wins over `root`. Each meaning is a few words, 34 characters at most. */
 const fill = {
+  /* second review: roots of the words written out in dissect-pieces.js */
+  'dox': 'opinion', 'bio': 'life', 'cosmo': 'the world', 'equ': 'equal', 'flor': 'flower', 'phys': 'nature', 'grudg': 'to be unwilling to give', 'pos': 'to put', 'vite': 'to ask, to call', 'jok': 'a thing said for fun',
+  'knee-': 'the joint of the leg', 'liber': 'free', 'lodg': 'to stay for a time', 'mal': 'bad', 'medi': 'middle', 'menac': 'to threaten', 'psych': 'mind', 'behav': 'to act, to conduct oneself', 'mort': 'death',
+  'tele': 'far', 'scop': 'to see', 'padd': 'soft filling', 'phil': 'to love', 'philo': 'to love', 'popul': 'people', 'ced': 'to go', 'quizz': 'to question, to mock', 'com': 'together, with', 'ribb': 'a narrow raised band',
+  'cropp': 'a plant grown for food', 'shelv': 'a flat ledge', 'slak': 'to quench', 'cultur': 'a way of life', '-load': 'to charge', 'startl': 'to surprise', 'surg': 'hand work', 'techn': 'skill, art', 'theo': 'god',
+  'topp': 'the highest part', 'excell': 'to be better than', 'wrinkl': 'a fold in cloth or skin', 'manduction:duct': 'to chew',
   'phyte': 'a plant, something grown', 'phyt': 'a plant, something grown', 'neophyte:phyte': 'planted, grown', 'neophytic:phyt': 'planted, grown', 'neophytism:phyt': 'planted, grown',
   /* a-b */
   'norm': 'a standard, a rule', 'absolvitor': 'to acquit', 'sorp': 'to suck in', 'temious': 'sparing with drink', 'cident': 'to fall',
@@ -79,6 +85,17 @@ const fill = {
   'hor': 'to shudder', 'horr': 'to shudder', 'escent': 'becoming', 'actino': 'ray, radiation', 'philic': 'loving', 'philous': 'loving', 'afore': 'before', 'lev': 'light, to lift', 'ambidexter': 'using both hands alike', 'ambidextr': 'using both hands alike', 'amphi': 'both, on both sides', 'atropous': 'not turned', 'ante': 'before', 'morphism': 'having a form', 'antiestablishment': 'against those in power', 'ap': 'to, towards', 'stylar': 'of a column', 'belov': 'to love dearly', 'nomial': 'name, term', 'ade': 'an act or its result', 'calli': 'beautiful', 'caudat': 'having a tail', 'caul': 'stem, stalk', 'verg': 'to bend, to incline', 'crypto': 'hidden, secret', 'cyber': 'of computers and networks', 'deceiving': 'misleading', 'crepitate': 'to crackle', 'delect': 'to delight', 'tribalize': 'to make tribal', 'didact': 'to teach', 'dipso': 'thirst', 'dracon': 'Draco, a harsh lawgiver', 'bound': 'heading towards', 'ec': 'out of', 'demic': 'of a people', 'dem': 'people', 'more': 'further, longer', 'fermi': 'Enrico Fermi, physicist', 'wear': 'things worn', 'fulmin': 'lightning', 'cide': 'killer, killing', 'genous': 'producing, born of', 'iatro': 'physician, medicine', 'impeachabil': 'able to be charged', 'importun': 'troublesome, pressing', 'domitabil': 'able to be tamed', 'domitable': 'able to be tamed', 'domitab': 'able to be tamed', 'imitable': 'able to be copied', 'nocuous': 'harmful', 'numer': 'number', 'numero': 'number', 'solubil': 'able to be dissolved', 'mag': 'sorcery, of the magi', 'malacopterygi': 'soft-finned', 'matri': 'mother', 'mony': 'a state or condition', 'mendac': 'lying', 'meninge': 'membrane of the brain', 'necro': 'dead, death', 'sis': 'a condition', 'sclero': 'hard', 'telescoping': 'sliding into itself', 'ern': 'in the direction of', 'literate': 'letter, writing', 'literation': 'writing in letters', 'onan': 'Onan, a figure in Genesis', 'elle': 'small', 'gon': 'angle', 'gono': 'angle', 'overween': 'to think too highly', 'ox': 'oxygen', 'id': 'a compound', 'palin': 'again', 'par': 'beside', 'thetical': 'placed, put', 'perdur': 'to last', 'anthrop': 'human being', 'anthropy': 'humankind', 'pitying': 'feeling pity', 'astic': 'relating to', 'podg': 'short and fat', 'poult': 'young fowl', 'preter': 'beyond', 'minent': 'to jut out', 'prote': 'Proteus, a shape-changing god', 'protozo': 'first animal', 'psychic': 'of the mind', 'pathic': 'suffering, feeling', 'pugn': 'to fight', 'resigned': 'accepting', 'surgent': 'rising', 'rhombo': 'rhombus', 'hedral': 'having faces', 'shodd': 'reclaimed wool', 'what': 'thing, amount', 'sayer': 'one who says', 'standoff': 'keeping at a distance', 'focate': 'the throat', 'theistical:the': 'god', 'together:to': 'towards', 'togetherness:to': 'towards', 'curbed': 'held back', 'fathomed': 'measured, understood', 'mourned': 'grieved for', 'partitioned': 'divided', 'taxed': 'charged a tax', 'urano': 'the heavens', 'vaunting': 'boasting', 'ventr': 'belly', 'virid': 'green', 'volta': 'Alessandro Volta, physicist', 'farer': 'traveller', 'faring': 'travelling', 'zoo': 'animal', 'zym': 'ferment', 'osis': 'a process or condition',
 };
 const fix = {
+  /* second review: roots that took a rare or wrong sense */
+  'smith': 'one who works metal', 'cog': 'a tooth on a wheel', 'sack': 'a large bag, to dismiss', 'stair': 'a step in a flight', 'mak': 'to create', 'ful': 'complete', 'fulfil:ful': 'complete', 'fug': 'to flee', 'liter': 'letter',
+  'gram': 'something written', 'mot': 'to move', 'lid': 'a cover', 'needle': 'a thin tool for sewing', 'net': 'a mesh, a network', 'absent': 'not present', 'company': 'companions, a firm', 'after': 'later than', 'wagon': 'a cart',
+  'blue': 'the colour of a clear sky', 'bobby': 'short, cut short', 'sock': 'a covering for the foot', 'breech': 'short trousers, the rear', 'cloak': 'a loose outer coat', 'claw': 'a sharp curved nail', 'city': 'a large town',
+  'cold': 'not warm', 'gloom': 'darkness', 'feel': 'to sense by touch', 'bay': 'a curved inlet', 'title': 'a name, a right', 'figure': 'a shape', 'favour': 'approval, kindness', 'favor': 'approval, kindness', 'finance': 'the management of money',
+  'cuff': 'a blow with the hand', 'geo': 'earth', 'grand': 'great, noble', 'hell': 'a place of torment', 'horizon': 'where the sky meets the land', 'let': 'to allow', 'letdown:let': 'to allow', 'limp': 'to walk unevenly', 'lop': 'to cut off, to hang',
+  'mar': 'sea', 'marine:mar': 'sea', 'nonliving:living': 'having life', 'opinion': 'a belief, a view', 'photo': 'light', 'piano': 'soft, quiet', 'portrait': 'a picture of a person', 'psycho': 'mind', 'collect': 'to gather',
+  'realist': 'one who sees things as they are', 'represent:present': 'to show', 'rollick': 'to be merry', 'romantic': 'full of love, idealised', 'seven': 'the number after six', 'share': 'a part each', 'starch': 'a stiffening powder',
+  'thank': 'to show gratitude', 'there': 'in that place', 'therefore:fore': 'for', 'superimposed:im': 'in, onto', 'waist': 'the middle of the body', 'warrant': 'a guarantee', 'war': 'armed conflict', 'whisk': 'to sweep quickly', 'space': 'room, expanse',
+  'black': 'the darkest colour', 'bride': 'a woman on her wedding day', 'axiom': 'an accepted truth', 'artist': 'one who makes art', 'sight': 'the power of seeing', 'player': 'one who plays', 'lubber': 'a clumsy person', 'die': 'to stop living',
+  'fire': 'burning', 'gear': 'a toothed wheel', 'sandal': 'a light open shoe', 'sales': 'the selling of goods', 'bury': 'to put in the ground', 'try': 'to attempt',
   'hatred:hat': 'to dislike strongly', 'vanish:van': 'to fade', 'vanisher:van': 'to fade', 'vanishing:van': 'to fade',
   /* prefixes that mean something else in one word */
   'afloat:a': 'on, in the state of', 'alike:a': 'on, in the state of', 'alikeness:a': 'on, in the state of', 'alive:a': 'on, in the state of', 'aliveness:a': 'on, in the state of', 'aloud:a': 'on, in the state of', 'amiss:a': 'on, in the state of', 'ashamed:a': 'on, in the state of', 'ashamedly:a': 'on, in the state of', 'asleep:a': 'on, in the state of', 'atilt:a': 'on, in the state of', 'agape:a': 'on, in the state of', 'alight:a': 'off, down', 'aghast:a': 'up, on', 'arouse:a': 'up, on', 'arousal:a': 'up, on', 'aspect:a': 'to, towards', 'avert:a': 'away', 'avertable:a': 'away', 'avertible:a': 'away', 'prognathic:pro': 'forward', 'prognathism:pro': 'forward', 'prognathous:pro': 'forward',
@@ -138,7 +155,7 @@ const fix = {
   'claim': 'to shout, to demand', 'clear': 'free of obstacles', 'cloth': 'fabric', 'cloud': 'a mass of vapour', 'consider': 'to think about', 'cool': 'a little cold',
   'court': 'a royal household, a tribunal', 'cross': 'to go over', 'digit': 'a finger, a number', 'dividual': 'divided', 'draf': 'to pull', 'draw': 'to pull, to sketch',
   'duce': 'to lead', 'ear:ear': 'organ of hearing', 'early:ear': 'soon', 'earlyish:ear': 'soon', 'enchant': 'to cast a spell', 'end': 'the last part', 'ethic': 'principles of conduct',
-  'excit': 'to stir up', 'execut': 'to carry out', 'faith': 'trust, belief', 'famili': 'household', 'feel': 'to sense by touch', 'found': 'to set up', 'gene': 'origin, descent',
+  'excit': 'to stir up', 'execut': 'to carry out', 'faith': 'trust, belief', 'famili': 'household', 'found': 'to set up', 'gene': 'origin, descent',
   'graph': 'to write, a drawing', 'ground': 'the earth\'s surface', 'hard': 'firm, difficult', 'hesitat': 'to pause', 'hold': 'to keep', 'inflat': 'to blow up', 'iron': 'a hard grey metal',
   'ironed:iron': 'pressed with an iron', 'ironic:iron': 'saying the opposite', 'joy': 'great gladness', 'less': 'without', 'live': 'to be alive', 'load': 'a burden', 'long': 'of great length',
   'belong:long': 'to go along with', 'belonging:long': 'to go along with', 'low': 'not high', 'man': 'an adult male', 'master': 'one who has control', 'migrat': 'to move place',
@@ -170,7 +187,7 @@ const fix = {
   /* five */
   'academ': 'a school, learning', 'acid': 'a sour substance', 'adroit': 'skilful', 'animate': 'living, lively', 'appeal': 'to plead', 'approach': 'to come near', 'appropriat': 'to take as one\'s own',
   'atom': 'the smallest unit', 'attentive': 'paying heed', 'bab': 'a very young child', 'bare': 'uncovered', 'base': 'the bottom, a foundation', 'basket': 'a woven container',
-  'bed': 'a place to sleep', 'belt': 'a band round the waist', 'bitt': 'to bite', 'black': 'the darkest colour', 'board': 'a plank, a committee', 'bone': 'a hard body part',
+  'bed': 'a place to sleep', 'belt': 'a band round the waist', 'bitt': 'to bite', 'board': 'a plank, a committee', 'bone': 'a hard body part',
   'boy': 'a young male', 'call': 'to shout, to name', 'cede': 'to yield', 'censor': 'one who removes material', 'certain': 'sure', 'character': 'a mark, a person in a story',
   'chew': 'to grind with teeth', 'chroma': 'colour', 'circul': 'a ring', 'citizen': 'a member of a state', 'clinic': 'a place for treating patients', 'clos': 'near, shut',
   'clubb': 'a group, a heavy stick', 'come': 'to arrive', 'compar': 'to set side by side', 'competent': 'capable', 'competitive': 'eager to win', 'compli': 'to fulfil',
@@ -200,9 +217,9 @@ const fix = {
   'sensitive': 'quick to feel', 'shak': 'to move quickly', 'shift': 'to move, a change', 'shock': 'a sudden blow', 'short': 'not long', 'sink': 'to go under', 'slipp': 'smooth, hard to hold',
   'slow': 'not fast', 'sour': 'sharp in taste', 'spell': 'to say the letters, a charm', 'spend': 'to pay out', 'spin': 'to turn round, the backbone', 'spoil': 'to ruin', 'spring': 'a leap, a season',
   'star': 'a distant sun', 'stor': 'to build again', 'stretch': 'to pull out', 'stuff': 'material', 'substantial': 'solid, large', 'substitut': 'to replace', 'symbol': 'a sign that stands for',
-  'tak': 'to grasp', 'tast': 'flavour', 'tempt': 'to try, to lure', 'tense': 'to stretch', 'thank': 'to show gratitude', 'thick': 'wide through', 'topic': 'a subject, a place',
+  'tak': 'to grasp', 'tast': 'flavour', 'tempt': 'to try, to lure', 'tense': 'to stretch', 'thick': 'wide through', 'topic': 'a subject, a place',
   'touch': 'to feel with the hand', 'tri': 'to attempt', 'turn': 'to rotate', 'unit': 'one, a single thing', 'want': 'to wish, a lack', 'wav': 'to sway', 'weak': 'not strong',
-  'whisk': 'to sweep quickly', 'wood': 'the hard part of a tree', 'worth': 'value', 'wrong': 'not right',
+  'wood': 'the hard part of a tree', 'worth': 'value', 'wrong': 'not right',
   'abort': 'to cut short', 'abridg': 'to shorten', 'accomplish': 'to achieve', 'activat': 'to make active', 'address': 'to speak to, a location', 'admitt': 'to let in', 'af': 'to, towards',
   'age': 'years lived', 'alarm': 'a warning, fear', 'alcohol': 'a drug in drinks', 'alien': 'foreign', 'animal': 'a living creature', 'appl': 'to put on, to use', 'articulat': 'to speak clearly',
   'assembl': 'to put together', 'autochthon': 'native to the land', 'avail': 'to be of use', 'aware': 'knowing, conscious', 'bail': 'a security payment', 'bak': 'to cook in an oven',
@@ -218,7 +235,7 @@ const fix = {
   'ever': 'at any time', 'expan': 'to spread out', 'explicit': 'stated clearly', 'fac': 'the front of the head', 'face': 'the front of the head', 'factor': 'something that contributes',
   'fals': 'untrue', 'fantas': 'imagination', 'farm': 'land for crops', 'fascinat': 'to captivate', 'fashion': 'a style, to shape', 'fastidious': 'hard to please', 'fatal': 'causing death',
   'femin': 'of women', 'fid': 'to trust', 'fill': 'to make full', 'film': 'a thin layer, a movie', 'final': 'last', 'financ': 'money matters', 'finger': 'a digit of the hand',
-  'finish': 'to complete', 'fire': 'burning, to shoot', 'fitt': 'to suit', 'flaw': 'a defect', 'fleet': 'a group of ships, swift', 'fligh': 'moving through air', 'flower': 'the bloom of a plant',
+  'finish': 'to complete', 'fitt': 'to suit', 'flaw': 'a defect', 'fleet': 'a group of ships, swift', 'fligh': 'moving through air', 'flower': 'the bloom of a plant',
   'forgiving': 'ready to pardon', 'fortun': 'luck', 'fossil': 'ancient remains', 'friend': 'one who is liked', 'fright': 'sudden fear', 'fuse': 'to pour', 'futur': 'time to come',
   'gage': 'a pledge', 'gain': 'to obtain', 'gas': 'a vapour, an air-like fluid', 'gentle': 'mild, kind', 'gett': 'to obtain', 'grammatical': 'of grammar', 'grass': 'a green ground plant',
   'gregarious': 'sociable', 'guilt': 'blame for wrong', 'hap': 'chance', 'happ': 'chance', 'happi': 'glad', 'hat': 'a head covering, hatred', 'haul': 'to drag', 'hero': 'a brave person',
@@ -340,7 +357,7 @@ const fix = {
   'treason': 'betrayal of one\'s country', 'treasur': 'stored wealth', 'trib': 'a clan', 'tribut': 'to give', 'tribute': 'to give', 'tropic': 'of the hot regions', 'trude': 'to push', 'ulcer': 'a sore',
   'upp': 'higher', 'urbane': 'polished', 'urg': 'to press', 'value': 'worth', 'varied': 'of many kinds', 'veil': 'a face cover', 'vein': 'a blood vessel', 'vertical': 'upright', 'vex': 'to annoy',
   'viable': 'able to live', 'vici': 'wickedness', 'vict': 'to conquer', 'victim': 'one who suffers', 'violent': 'using force', 'virtu': 'goodness', 'visible': 'able to be seen', 'vision': 'sight',
-  'voluntari': 'by free choice', 'voluntary': 'by free choice', 'wake': 'to rouse from sleep', 'warrant': 'a guarantee, a writ', 'wast': 'to use badly', 'wax': 'a soft sticky substance',
+  'voluntari': 'by free choice', 'voluntary': 'by free choice', 'wake': 'to rouse from sleep', 'wast': 'to use badly', 'wax': 'a soft sticky substance',
   'wear': 'to have on', 'weave': 'to interlace threads', 'weed': 'a wild plant', 'wel': 'well', 'wheel': 'a turning disc', 'whipp': 'to lash', 'whole': 'complete', 'wid': 'broad',
   'winter': 'the cold season', 'wise': 'sensible, a manner', 'witch': 'a woman with magic', 'worri': 'to fret', 'worry': 'to fret', 'yield': 'to give way, to produce'
 }

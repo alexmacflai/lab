@@ -12,6 +12,7 @@ Step-by-step procedures for common tasks, one folder each. Agent tools list them
 | Doing the work | [create-prototype](create-prototype/SKILL.md), [humanise-copy](humanise-copy/SKILL.md), [investigate-problem](investigate-problem/SKILL.md), [document-pattern](document-pattern/SKILL.md), [maintain-structure](maintain-structure/SKILL.md) |
 | Checking | [verify-work](verify-work/SKILL.md), [review-change](review-change/SKILL.md) |
 | Handing over | [hand-off](hand-off/SKILL.md) |
+| Telling the story | [tell-the-story](tell-the-story/SKILL.md) |
 
 ## All skills
 
@@ -36,6 +37,7 @@ Step-by-step procedures for common tasks, one folder each. Agent tools list them
 | [set-up-product/](set-up-product/SKILL.md) | Draft the product overview, glossary, users and journeys. |
 | [set-up-project/](set-up-project/SKILL.md) | Set up a project's knowledge, one area at a time. |
 | [start-task/](start-task/SKILL.md) | Turn a request into a goal and acceptance criteria. |
+| [tell-the-story/](tell-the-story/SKILL.md) | Turn the development log into a portfolio piece, article or talk. |
 | [to-ticket/](to-ticket/SKILL.md) | Write, classify and register lab tickets on the Lab board. |
 | [verify-work/](verify-work/SKILL.md) | Prove work is done before reporting it. |
 | [write-spec/](write-spec/SKILL.md) | Draft a spec from a request and get it accepted. |

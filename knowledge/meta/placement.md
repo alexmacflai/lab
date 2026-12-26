@@ -14,7 +14,7 @@ First decide the file's kind: [kinds.md](kinds.md).
 2. How files in `knowledge/` are organised or written: `knowledge/meta/`.
 3. How agents work on any task: `knowledge/agents/`.
 4. A procedure: `.agents/skills/<name>/SKILL.md`, one folder per skill, never grouped.
-5. Planned work that needs lasting agreement and acceptance criteria: `knowledge/specs/`. Findings, evidence or handoffs that need a lasting record: `knowledge/reports/`, dated.
+5. Planned work that needs lasting agreement and acceptance criteria: `knowledge/specs/`. Findings, evidence or handoffs that need a lasting record: `knowledge/reports/`, dated. How something was made: `knowledge/development-log/`.
 6. One domain's material: `knowledge/<domain>/`. The product, its users and how it works: `knowledge/product/`. Other project-wide material: directly in `knowledge/`.
 7. Never group files by kind into subfolders such as `docs/`; front-matter states the kind.
 8. Supplied material, such as designs or PDFs: [references.md](references.md).

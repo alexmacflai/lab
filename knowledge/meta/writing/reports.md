@@ -43,7 +43,7 @@ For a handoff, the summary also states the current state of the work and what is
 
 ## Too much
 
-- A chronological narrative of the process.
+- A chronological narrative of the process. [Development log](../../development-log/how-to-log.md) entries are the exception and have their own format.
 - Guidance for future work: turn it into an instruction, doc or skill and link it.
 
 ## When to update
