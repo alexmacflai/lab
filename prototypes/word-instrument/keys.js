@@ -125,7 +125,7 @@ window.Keys = (() => {
       const ids = pieces(), i = ids.indexOf(st.piece), n = Math.max(0, Math.min(ids.length - 1, i + d));
       if (n === i) { S.dull(); return true; }
       if (group === 'words') restore();
-      st.piece = ids[n]; S.detent(1 - n / ids.length);
+      st.piece = ids[n]; S.tick(1 - n / ids.length);
       if (group === 'words') was = st.fam[X.family(st).key] ?? null;
       A.paint();
       return true;
@@ -138,11 +138,11 @@ window.Keys = (() => {
     if (group === 'words') {
       if (st.lens === 'compare') {
         const n = Math.max(0, Math.min(rows().length - 1, row + d));
-        if (n === row) S.dull(); else { row = n; S.tick(0.6); mark(); reveal(); }
+        if (n === row) S.dull(); else { row = n; S.riffle(0.6); mark(); reveal(); }
       }
       else if (st.lens === 'transform') {
         const n = Math.max(0, Math.min(L.roles.length - 1, st.pick + d));
-        if (n === st.pick) S.dull(); else { st.pick = n; S.detent(1 - n / 4); A.paint(); }
+        if (n === st.pick) S.dull(); else { st.pick = n; S.riffle(1 - n / 4); A.paint(); }
       }
       else if (st.lens === 'dissect') A.setFam(X.family(st).idx + d);
       return true;
@@ -155,7 +155,7 @@ window.Keys = (() => {
   function take() {
     if (group !== 'words') return false;
     if (st.lens === 'compare') { const li = rows()[row]; if (li) A.openWord(li.dataset.w); }
-    else if (st.lens === 'transform') { if (st.pick === st.role) S.dull(); else A.setRole(st.pick); }
+    else if (st.lens === 'transform') { if (st.pick === st.role) S.dull(); else A.setRole(st.pick, true); }
     else if (st.lens === 'dissect') { const f = X.family(st), w = f.list[f.idx][0]; if (w === L.word) S.dull(); else { was = null; A.openWord(w); } }
     return true;
   }
@@ -174,7 +174,7 @@ window.Keys = (() => {
     if (k === 'ArrowLeft' || k === 'ArrowRight') { if (move(k === 'ArrowRight' ? 1 : -1, true)) done(); return; }
     if (k === 'Enter' && !e.shiftKey) { if (take()) done(); return; }
     if (group || e.repeat) return;
-    if (st.lens === 'define' && k.toLowerCase() === 'e' && (L.example || L.collocations.length)) { done(); st.more = !st.more; S.tick(0.5); A.paint(); }
+    if (st.lens === 'define' && k.toLowerCase() === 'e' && (L.example || L.collocations.length)) { done(); st.more = !st.more; if (st.more) S.select(0.5); else S.deselect(); A.paint(); }
     if (st.lens === 'pronounce' && (k === ' ' || e.code === 'Space') && !e.shiftKey) { done(); A.speak(); }
     if (st.lens === 'pronounce' && k.toLowerCase() === 's') { done(); A.setSlow(!st.slow); }
   }
