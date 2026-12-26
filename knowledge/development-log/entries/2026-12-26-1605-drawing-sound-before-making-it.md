@@ -57,7 +57,7 @@ The ticket asked for a page that shows and plays the sounds. Before building it,
 - The design guide said three notes for saving a word while four were played. Nobody had noticed, since no one place showed all the sounds.
 
 ## Sources
-- Pull request: PRLINK, branch `claude/project-thread-2cev3y`
+- Pull request: [#125](https://github.com/alexmacflai/lab/pull/125), branch `claude/project-thread-2cev3y`
 - Tickets and thread: [#102](https://github.com/alexmacflai/lab/issues/102), project thread "Explore the dictionary's sound gallery"
 - Name at the time: Word instrument
 - Provenance: live
