@@ -1,14 +1,15 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   They should sound mechanical, calm and few: things touched, not notes played. The knocks are filtered noise
-   with a little body. The tuned ones are struck objects, which ring for an instant and die away.
+   They should sound mechanical, calm and few: things touched, not notes played, and clean, with very little
+   grain. The tuned ones are struck objects, which ring for an instant and die away.
    type        a letter is typed, or taken away, which sounds lower: mid, light, instant, dry
-   tick        a control moves one step and its value changes: high, light, instant, clicky
-   riffle      a list of words moves one place, like a page flicked: a hollow breath, then grain
+   tick        something is crossed or shown, or a small control moves: high, light, instant, clicky
+   step        a control moves one step and its value changes: lower and heavier than a tick
+   riffle      a list of words moves one place: a light tick, then two fainter ones lower down
    dull        the action leads nowhere: low, heavy, soft
    select      something opens, or a choice is made: two dots, rising
    deselect    it closes, or the word goes back to the index: two dots, falling, duller
-   favourite   a word is kept: a low firm mark, then quick steps climbing
-   unfavourite a kept word is let go: a short dash, then a hollow droop
+   favourite   a word is kept: four quick steps climbing
+   unfavourite a kept word is let go: a soft mark, then a plain droop
    favs        the index and the favourites change places: three clear dashes, up going in, down coming back
    speed       the voice changes rate: three metallic marks, climbing close together for faster, falling and
                each longer than the last for slower
@@ -118,7 +119,7 @@ window.Sound = (() => {
   }
   /* a struck object: three partials that are not whole multiples of each other, the upper ones fainter and
      gone sooner, behind a short knock. bright: how much of the upper two; knock: how hard it is hit */
-  function strike(f, t, dur, gain, bright = 0.3, knock = 0.25) {
+  function strike(f, t, dur, gain, bright = 0.3, knock = 0.08) {
     [[1, 1, 1], [2.76, bright, 0.5], [5.4, bright * 0.4, 0.3]].forEach(([k, g, d]) => note(f * k, t, dur * d, 'sine', gain * g));
     if (knock) noise(0.006, gain * knock * 4, f * 2, 1.5, t);
   }
@@ -130,8 +131,8 @@ window.Sound = (() => {
     type(p = 0.5) {
       haptic(3);
       if (!ready()) return;
-      noise(0.009, 0.55, 1250 + p * 500, 2.5);
-      blip(560 + p * 220, 0.007, 0.07, 'triangle', 0.85);
+      noise(0.007, 0.22, 1250 + p * 500, 2.5);
+      blip(560 + p * 220, 0.009, 0.1, 'triangle', 0.85);
     },
     /* a value changes */
     tick(p = 0.5) {
@@ -140,13 +141,21 @@ window.Sound = (() => {
       noise(0.012, 0.5, 3200 + p * 2400, 6);
       blip(1800 + p * 900, 0.008, 0.08, 'square');
     },
-    /* one place along a list of words: a narrow, airy band first, then four grains lower down */
+    /* a control moves one step and its value changes */
+    step(p = 0.5) {
+      haptic(5);
+      if (!ready()) return;
+      noise(0.018, 0.55, 900 + p * 900, 4);
+      blip(420 + p * 260, 0.018, 0.14, 'triangle', 0.8);
+    },
+    /* one place along a list of words: a light tick, then two fainter ones lower down, like a page let go */
     riffle(p = 0.5) {
       haptic(4);
       if (!ready()) return;
       const t = soon();
-      noise(0.012, 1.1, 3000 + p * 600, 9, t);
-      for (let i = 0; i < 4; i++) noise(0.004, 0.75 - i * 0.12, 1300 + p * 300, 0.8, t + 0.016 + i * 0.006);
+      note(2000 + p * 500, t, 0.007, 'sine', 0.16);
+      note(1350 + p * 300, t + 0.013, 0.006, 'triangle', 0.1);
+      note(1200 + p * 300, t + 0.024, 0.006, 'triangle', 0.065);
     },
     /* nothing there */
     dull() {
@@ -171,28 +180,26 @@ window.Sound = (() => {
       strike(880, t, 0.03, 0.11, 0.12, 0.15);
       strike(587.3, t + 0.04, 0.045, 0.11, 0.08, 0.1);
     },
-    /* a word is kept: it lands, low and firm, and then it is yours */
+    /* a word is kept: four bright marks climbing, the last one left to ring */
     favourite() {
       haptic(10);
       if (!ready()) return;
       const t = soon();
-      strike(196, t, 0.06, 0.24, 0.2, 0.4);
-      [[523.3, 0.036, 0.03], [784, 0.068, 0.03], [1318.5, 0.1, 0.045], [1568, 0.134, 0.09]].forEach(([f, at, dur]) => strike(f, t + at, dur, 0.13, 0.35));
+      [[523.3, 0, 0.03], [784, 0.034, 0.03], [1046.5, 0.068, 0.045], [1318.5, 0.104, 0.09]].forEach(([f, at, dur]) => strike(f, t + at, dur, 0.13, 0.25));
     },
-    /* a kept word is let go: one mark, then a hollow tone that sinks as it fades */
+    /* a kept word is let go: one soft mark, then a plain tone that sinks as it fades */
     unfavourite() {
       haptic(6);
       if (!ready()) return;
       const t = soon();
-      strike(587.3, t, 0.06, 0.15, 0.15, 0.2);
-      note(440, t + 0.075, 0.2, 'triangle', 0.1, 330);
-      noise(0.2, 0.9, 880, 14, t + 0.075, 660);
+      note(587.3, t, 0.05, 'sine', 0.13);
+      note(440, t + 0.07, 0.2, 'sine', 0.12, 330);
     },
     /* the index turns over to the favourites, or back: the same three notes one way or the other */
     favs(into) {
       if (!ready()) return;
-      const t = soon(), f = into ? [784, 1046.5, 1568] : [1568, 1046.5, 784];
-      f.forEach((hz, i) => strike(hz, t + i * 0.05, i === 2 ? 0.12 : 0.05, into ? 0.12 : 0.1, 0.5, 0.2));
+      const t = soon(), f = into ? [523.3, 659.3, 784] : [784, 659.3, 523.3];
+      f.forEach((hz, i) => strike(hz, t + i * 0.05, i === 2 ? 0.1 : 0.05, into ? 0.12 : 0.1, 0.25));
     },
     /* the rate changes: three metallic marks, [pitch, start, length] */
     speed(up) {

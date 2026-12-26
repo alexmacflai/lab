@@ -67,7 +67,7 @@
     if (t === g.cand) return;
     g.cand = t; clearTimeout(g.timer);
     if (g.lit) light(null);
-    if (t) g.timer = setTimeout(() => light(t), DWELL);
+    if (t) g.timer = setTimeout(() => { light(t); S.tick(t === 'stem' ? 0.3 : 0.7); }, DWELL);
   }
   g.reset = () => { clearTimeout(g.timer); g.cand = null; light(null); };
 

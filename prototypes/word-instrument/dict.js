@@ -161,7 +161,7 @@ window.Dict = (() => {
     Object.assign(st, { raw: words[i], sug: '', sel: i, unknown: false, floating: false, browsing: true, glide: true });
     input.value = st.raw; mark();
     target = i; gapTo = 0; ahead();
-    S.riffle(0.5);
+    S.step(0.5);
     draw(); run();
   }
   function open() {

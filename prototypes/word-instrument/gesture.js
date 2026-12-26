@@ -65,11 +65,11 @@ window.Gesture = (() => {
     const pos = Math.min(list.length + 0.999, run < FIRST ? run / FIRST : 1 + (run - FIRST) / STEP), n = Math.trunc(pos), level = -dir * n;
     const reached = n ? FIRST + (n - 1) * STEP : 0;
     draw(long(reached), long(run), turn, side);
-    if (level !== g.level) { g.level = level; S.tick(0.5 + level / 6); }
+    if (level !== g.level) { g.level = level; S.step(0.5 + level / 6); }
     steps.innerHTML = [...Array(n)].map((_, i) => mark(FIRST + i * STEP, i === n - 1 ? side : 'var(--foreground-primary)')).join('');
     /* on the way from one step to the next the pointer goes through the words of that step's group */
     const group = list[n - 1], near = group ? group.words[Math.floor((pos - n) * group.words.length)] : null;
-    if (near && near !== g.word) S.riffle(0.8);
+    if (near && near !== g.word) S.tick(0.8);
     g.word = near;
     /* the word stands over the last step reached */
     const [tx, ty] = at(reached);
@@ -89,7 +89,7 @@ window.Gesture = (() => {
     const reached = Math.abs(way(level)), end = Math.abs(way(pos < 0 ? lo : hi));
     o.style.color = 'var(--interaction-active)'; el.classList.remove('none');
     draw(reached, Math.min(far, end + 12), pos >= 0 ? Math.PI / 2 : -Math.PI / 2, 'var(--interaction-active)');
-    if (level !== g.level) { g.level = level; S.tick(0.9 - (g.at + level) / 6); }
+    if (level !== g.level) { g.level = level; S.step(0.9 - (g.at + level) / 6); }
     tip.style.display = 'none';
     steps.innerHTML = A.order.map((l, i) => {
       const k = i - g.at;
