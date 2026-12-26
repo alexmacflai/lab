@@ -216,10 +216,14 @@
     const ctl = document.body.classList.contains('ctl');
     /* Escape steps back: out of an open control, then from a word to the dictionary, then to an empty dictionary */
     if (e.key === 'Escape') {
+      let used = true;
       if (ctl) window.Gesture.cancel();
       else if (window.Keys?.cancel()) { /* the keyboard was looking along a group: back to rest */ }
       else if (st.lens !== 'dictionary') go('dictionary');
-      else D.clear();
+      else used = D.clear();
+      /* a page that shows this one in a frame takes an Escape left unclaimed as leaving the frame, and the keyboard goes
+         with it. So it is claimed whenever it did something here, and only one with nothing left to do goes out. */
+      if (used) e.preventDefault();
       return;
     }
     if (ctl) { if (!e.target.closest('input')) e.preventDefault(); return; }
