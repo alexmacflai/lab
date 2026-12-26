@@ -123,10 +123,10 @@
     hush(); window.Scrub?.end();
     if (st.lens === 'dictionary') { fromDict(lens); return; }
     /* up to the dictionary: the word travels to the reading position of the index, where it stays selected */
-    if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.lock(0); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
+    if (lens === 'dictionary') { clearTimeout(owed); const rect = $('word').getBoundingClientRect(), letters = lift(); st.lens = lens; S.deselect(); note(true); D.enter(L.word, { rect, letters }); window.App?.onLens?.(lens); return; }
     st.lens = lens; if (lens !== 'compare') st.open = null;
     st.tip = false;
-    S.lock((order.indexOf(lens) - 1) / 4);
+    S.select((order.indexOf(lens) - 1) / 4);
     note(true);
     paint(true);
     /* only now, so that what is left behind fades where it stood */
@@ -154,7 +154,7 @@
   function openWord(w) {
     if (w === L.word) return;
     if (!L.has(w)) { S.dull(); return; }
-    L.ready(w, () => { note(true); show(w); note(false); S.lock(0.5); });
+    L.ready(w, () => { note(true); show(w); note(false); S.select(0.5); });
   }
   /* a word chosen in the dictionary opens in Define: it travels up to its place as the main word */
   function fromDict(lens, w = D.word || L.word) {
@@ -162,7 +162,7 @@
     note(true);
     L.open(w); st.role = L.role; st.now = -1; st.more = false; if (lens !== 'compare') st.open = null; st.lens = lens;
     paint();
-    S.lock((order.indexOf(lens) - 1) / 4);
+    S.select((order.indexOf(lens) - 1) / 4);
     M.rise(...notes(), $('sub'), $('lens'));
     D.leave($('word'), () => note(false));
   }
@@ -176,16 +176,17 @@
     if (L.has(w) && (w !== L.word || (e.state?.lens && e.state.lens !== st.lens))) show(w, e.state?.lens);
   });
 
-  /* choosing a form makes it the word in every lens */
-  function setRole(i) {
+  /* choosing a form makes it the word in every lens. taken: it was picked outright, in the ring or with Enter,
+     and not reached by turning the dial of forms */
+  function setRole(i, taken = false) {
     i = Math.max(0, Math.min(L.roles.length - 1, i));
     /* from the dictionary, the ring of forms switches the word and opens its definition */
     if (st.lens === 'dictionary') { fromDict('define', L.roles[i].w); return; }
     if (i === st.role) { S.dull(); return; }
-    if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i)); return; }
+    if (!L.loaded(L.roles[i].w)) { L.ready(L.roles[i].w, () => setRole(i, taken)); return; }
     hush(); st.role = i; st.now = -1; st.open = null;
     L.open(L.roles[i].w); st.more = false;
-    S.detent(1 - i / 4);
+    if (taken) S.select(0.5); else S.riffle(1 - i / 4);
     note(true);
     paint();
   }
@@ -200,7 +201,7 @@
     i = Math.max(0, Math.min(f.list.length - 1, i));
     if (i === f.idx) { S.dull(); return; }
     st.fam[f.key] = i; st.tip = tip;
-    S.detent(1 - i / f.list.length);
+    S.riffle(1 - i / f.list.length);
     paint();
   }
   /* turn whichever dial of words the lens has, one place */
@@ -264,7 +265,7 @@
     if (dragged) { dragged = false; return; }
     const row = e.target.closest('[data-row]'), role = e.target.closest('[data-role]'), fam = e.target.closest('[data-fam]');
     const say = e.target.closest('[data-say]');
-    if (e.target.closest('[data-more]')) { st.more = !st.more; S.tick(0.5); paint(); }
+    if (e.target.closest('[data-more]')) { st.more = !st.more; if (st.more) S.select(0.5); else S.deselect(); paint(); }
     /* a pointer that can hover shows a row's meaning by hovering; a finger taps for it */
     /* a click on a word opens it: in Compare any row's word, with a finger once its meaning is showing; in Dissect the word at the mark */
     if (row && e.target.closest('.w') && (hovers || st.open === row.dataset.row)) openWord(row.dataset.w);
@@ -284,7 +285,7 @@
   const lever = { y: null, moved: false };
   function setSlow(v) {
     if (v === st.slow) return;
-    st.slow = v; S.shift(!v);
+    st.slow = v; S.speed(!v);
     const el = document.querySelector('[data-speed]');
     if (el) { el.classList.toggle('slow', v); el.setAttribute('aria-checked', v); }
     window.Keys?.render();
@@ -301,11 +302,6 @@
     setSlow(e.clientY > lever.y);
   });
   ['pointerup', 'pointercancel'].forEach(t => $('lens').addEventListener(t, () => { lever.y = null; }));
-  let over = null;
-  $('lens').addEventListener('pointerover', e => {
-    const row = e.pointerType === 'mouse' && e.target.closest('.scale li');
-    if (row !== over) { over = row; if (row) S.tick(0.6); }
-  });
 
   /* Play speaks the word from where it stopped; while it speaks, the same button pauses it there */
   const word = () => { if (st.lens === 'pronounce') { $('word').innerHTML = X.pronounce(st).word; alignIpa(); } };

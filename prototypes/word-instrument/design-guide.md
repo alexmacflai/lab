@@ -172,18 +172,23 @@ Define has no message for missing examples: *Show examples* is left out when the
 
 Sounds are very short and feel like touch. Each has one meaning.
 
-| Sound | When |
-|---|---|
-| Tick | Something is crossed or revealed, and nothing has changed yet |
-| Step | A control moves to its next value |
-| Lock, two notes | A choice is made |
-| Metallic steps, up or down | The speed changes |
-| Dull thud | There is nowhere to go |
-| Three notes climbing | A word is saved |
-| Two notes falling | A saved word is let go |
-| Two hollow notes | The index and the favourites change places |
+| Sound | What you hear | When |
+|---|---|---|
+| Type | A dry tap, lower for a deletion | A letter is typed or deleted |
+| Tick | A short, high click | A control moves one value: the dial, the ring's needle, a piece in Dissect |
+| Riffle | A page flicked | One word gives way to the next |
+| Dull | A low, soft thud | There is nowhere to go |
+| Select | Two knocks rising | Something opens or is chosen |
+| Deselect | Two duller knocks falling | Going back, or closing |
+| Favourite | A low knock, then four bright ones climbing | A word is saved |
+| Unfavourite | A knock, then a hollow droop | A saved word is let go |
+| Hold heart | Ticks rising, faster and faster | A heart is held down |
+| Filter favs, Leave favs | Three bright knocks, rising or falling | The index and the favourites change places |
+| Speed up, Speed down | Three metallic steps, up, or down and slowing | The speed changes |
 
-Use one of these eight before making another. They are in [sound.js](sound.js).
+A change of mode is the dial's ticks followed by Select, or by Deselect on the way back to the index. Moving the pointer over things makes no sound.
+
+Use one of these before making another. They are in [sound.js](sound.js).
 
 ## Copy
 

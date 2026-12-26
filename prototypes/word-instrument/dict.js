@@ -99,7 +99,7 @@ window.Dict = (() => {
     let i = want ? words.indexOf(want) : -1;
     if (i < 0 && v === 'fav' && words.length) { i = cur ? words.findIndex(w => rank.get(w) > rank.get(cur)) : 0; if (i < 0) i = words.length - 1; }
     if (i < 0 && v === 'all' && before) i = words.indexOf(before);
-    S.turn(v === 'fav');
+    S.favs(v === 'fav');
     /* the hearts of the new list come in by growing, which is not how a heart is kept or let go */
     /* the heart of a word that stays where it is, being read, stays too, and changes colour where it stands */
     same = i >= 0 && words[i] === cur ? i : -1;
@@ -161,7 +161,7 @@ window.Dict = (() => {
     Object.assign(st, { raw: words[i], sug: '', sel: i, unknown: false, floating: false, browsing: true, glide: true });
     input.value = st.raw; mark();
     target = i; gapTo = 0; ahead();
-    S.detent(0.5);
+    S.riffle(0.5);
     draw(); run();
   }
   function open() {
@@ -309,8 +309,8 @@ window.Dict = (() => {
   input.addEventListener('input', e => {
     if (el.classList.contains('nofav')) { input.value = ''; return; }
     st.raw = input.value; st.browsing = false; st.glide = false; seek();
-    /* a key that adds a letter ticks high, one that takes letters away ticks low; one that lands on no entry thuds */
-    if (st.unknown) S.dull(); else S.tick(/^delete/.test(e.inputType || '') ? 0.35 : 0.6 + (input.value.length % 5) * 0.06);
+    /* a key that adds a letter sounds higher than one that takes letters away; one that lands on no entry thuds */
+    if (st.unknown) S.dull(); else S.type(/^delete/.test(e.inputType || '') ? 0.15 : 0.5 + (input.value.length % 5) * 0.06);
   });
   /* while a control is open on the word, the index stands still */
   const busy = () => document.body.classList.contains('ctl');
@@ -326,7 +326,7 @@ window.Dict = (() => {
     if (e.key === 'Tab' && st.sug && !e.shiftKey) {
       e.preventDefault();
       st.raw = input.value = words[st.sel]; input.setSelectionRange(st.raw.length, st.raw.length);
-      S.tick(0.8); seek();
+      S.type(0.8); seek();
     }
   });
   /* and when the input has lost the keyboard, to the dial say, Backspace brings it back and takes the last letter */
@@ -506,7 +506,7 @@ window.Dict = (() => {
   /* empty the input: back to the bare line that waits for a word */
   function clear() {
     if (!st.raw) return false;
-    st.raw = input.value = ''; st.browsing = false; st.glide = false; S.tick(0.35); seek(); input.focus({ preventScroll: true });
+    st.raw = input.value = ''; st.browsing = false; st.glide = false; S.type(0.15); seek(); input.focus({ preventScroll: true });
     return true;
   }
   /* from the favourites, a step back is the whole index */

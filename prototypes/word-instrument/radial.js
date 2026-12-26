@@ -30,7 +30,7 @@ window.Radial = (() => {
     veil(c.x, c.y);
     el.classList.add('on'); document.body.classList.add('ctl', 'deep');
     fit();
-    S.tick(0.5);
+    S.select(0.25);
   }
   /* a form's word may be wider than the room beside the ring, as on a phone: it moves in from the edge of the page */
   function fit() {
@@ -72,7 +72,7 @@ window.Radial = (() => {
     if (i < 0) { if (!stay) close(); return; }
     if (Math.hypot(x - c.x, y - c.y) > R + 130) { close(); return; }
     close();
-    if (order[i] === A.st.role && A.st.lens !== 'dictionary') S.lock(0.5); else A.setRole(order[i]);
+    if (order[i] === A.st.role && A.st.lens !== 'dictionary') S.dull(); else A.setRole(order[i], true);
   }
   el.addEventListener('pointermove', e => track(e.clientX, e.clientY));
   el.addEventListener('click', e => { if (performance.now() > quiet) release(e.clientX, e.clientY); });

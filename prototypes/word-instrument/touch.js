@@ -67,7 +67,7 @@
     if (t === g.cand) return;
     g.cand = t; clearTimeout(g.timer);
     if (g.lit) light(null);
-    if (t) g.timer = setTimeout(() => { light(t); S.tick(t === 'stem' ? 0.3 : 0.7); }, DWELL);
+    if (t) g.timer = setTimeout(() => light(t), DWELL);
   }
   g.reset = () => { clearTimeout(g.timer); g.cand = null; light(null); };
 
@@ -130,7 +130,7 @@
     }
     if (lens === 'dissect') {
       const t = target(x, y);
-      if (t && t !== A.st.piece) { A.st.piece = t; S.lock(0.5); A.paint(); return; }
+      if (t && t !== A.st.piece) { A.st.piece = t; S.tick(0.5); A.paint(); return; }
     }
     A.go('define');
   }

@@ -46,4 +46,5 @@ One dated entry per task, oldest first, each naming the subproject it belongs to
 | [2026-12-25-1410-development-log.md](2026-12-25-1410-development-log.md) | Why the lab keeps a development log, and how Project Finder's was adapted to many small projects whose names change. | repo |
 | [2026-12-25-1426-a-b-that-sounded-like-an-f.md](2026-12-25-1426-a-b-that-sounded-like-an-f.md) | Word instrument's b stops sounding like an f, thousands of words come apart, and the ring of forms loses its strangers. | dictionary |
 | [2026-12-25-1730-why-a-dictionary.md](2026-12-25-1730-why-a-dictionary.md) | Word instrument gets an About page, and with it the reason it exists, a dictionary app that stopped being free. | dictionary |
+| [2026-12-26-1605-drawing-sound-before-making-it.md](2026-12-26-1605-drawing-sound-before-making-it.md) | Word instrument's sounds are planned on paper as points and lines, then remade from eight synth tones into fifteen dry knocks. | dictionary |
 <!-- routing:end -->

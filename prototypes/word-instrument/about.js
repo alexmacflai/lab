@@ -16,7 +16,7 @@ window.About = (() => {
   function part(i) {
     if (i < 0 || i >= segs.length) { S.dull(); return; }
     if (i === at) return;
-    at = i; S.detent(1 - i / segs.length);
+    at = i; S.tick(1 - i / segs.length);
     segs.forEach((b, k) => b.setAttribute('aria-selected', k === i));
     pans.forEach((p, k) => { p.hidden = k !== i; });
     scroller.scrollTop = 0;
@@ -31,10 +31,10 @@ window.About = (() => {
     window.Keys.render();
   }
   function close() {
-    set(false); S.tick(0.35);
+    set(false); S.deselect();
     if (!touch) $('dq').focus({ preventScroll: true });
   }
-  button.addEventListener('click', () => { if (on) close(); else { set(true); S.tick(0.5); } });
+  button.addEventListener('click', () => { if (on) close(); else { set(true); S.select(0.5); } });
   addEventListener('keydown', e => {
     if (!on) return;
     e.stopImmediatePropagation();

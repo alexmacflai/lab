@@ -1,15 +1,20 @@
 /* Very short synthesised sounds with a haptic feel. Web Audio only: no files, no licence.
-   Eight sounds, one per kind of action:
-   tick    the pointer crosses or reveals something, and nothing has changed yet
-   detent  a control moves one step and its value changes
-   lock    a choice is made: a lens opens, a piece is picked
-   shift   a rate changes: three metallic steps, up for faster, down and further apart for slower
-   dull    the action leads nowhere, because that is already the place
-   keep    a word becomes a favourite: three bright notes climbing
-   drop    a favourite is let go: two soft notes falling, the second sinking as it fades
-   turn    the index and the favourites change places: two quick hollow notes, up going in, down coming back */
+   They should sound mechanical, calm and few: things touched, not notes played. The knocks are filtered noise
+   with a little body. The tuned ones are struck objects, which ring for an instant and die away.
+   type        a letter is typed, or taken away, which sounds lower: mid, light, instant, dry
+   tick        a control moves one step and its value changes: high, light, instant, clicky
+   riffle      a list of words moves one place, like a page flicked: a hollow breath, then grain
+   dull        the action leads nowhere: low, heavy, soft
+   select      something opens, or a choice is made: two dots, rising
+   deselect    it closes, or the word goes back to the index: two dots, falling, duller
+   favourite   a word is kept: a low firm mark, then quick steps climbing
+   unfavourite a kept word is let go: a short dash, then a hollow droop
+   favs        the index and the favourites change places: three clear dashes, up going in, down coming back
+   speed       the voice changes rate: three metallic marks, climbing close together for faster, falling and
+               each longer than the last for slower
+   charge      the heart fills under a held press: a dot that climbs faster the fuller it is */
 window.Sound = (() => {
-  let ctx = null, out = null, on = true, lastHaptic = 0, recording = false;
+  let ctx = null, out = null, on = true, lastHaptic = 0;
   const sw = document.createElement('label');
   sw.setAttribute('aria-hidden', 'true');
   sw.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
@@ -53,7 +58,6 @@ window.Sound = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && on) ctx.resume().catch(() => {}); });
 
   function haptic(ms) {
-    if (recording) return;
     const now = performance.now();
     if (now - lastHaptic < 35 || !(navigator.userActivation?.hasBeenActive ?? true)) return;
     lastHaptic = now;
@@ -72,8 +76,8 @@ window.Sound = (() => {
      moment ahead, too short a wait to notice */
   const soon = () => ctx.currentTime + Math.min(0.03, Math.max(0.012, ctx.baseLatency || 0));
 
-  function blip(freq, dur, gain, type = 'sine', glide = 1, wait = 0) {
-    const t = soon() + wait, o = ctx.createOscillator(), g = ctx.createGain();
+  function blip(freq, dur, gain, type = 'sine', glide = 1) {
+    const t = soon(), o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
@@ -86,15 +90,17 @@ window.Sound = (() => {
   }
 
   let noiseBuf = null;
-  function noise(dur, gain, hz, q = 1) {
+  /* a band of noise. at: when, to: where its centre has slid to by the end */
+  function noise(dur, gain, hz, q = 1, at, to) {
     if (!noiseBuf) {
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const t = soon(), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf;
-    f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q;
+    const t = at ?? soon(), s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; s.loop = true;
+    f.type = 'bandpass'; f.frequency.setValueAtTime(hz, t); f.Q.value = q;
+    if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
     g.gain.setValueAtTime(gain, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(g).connect(out);
@@ -102,75 +108,45 @@ window.Sound = (() => {
     s.stop(t + dur + 0.01);
   }
 
-  /* one note of a little tune, at a set time; bend is where its pitch has sunk to by the end */
+  /* one tone, at a set time; bend is where its pitch has sunk to by the end */
   function note(f, t, dur, type, gain, bend) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t);
     if (bend) o.frequency.exponentialRampToValueAtTime(bend, t + dur);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + Math.min(0.004, dur / 5)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.01);
+  }
+  /* a struck object: three partials that are not whole multiples of each other, the upper ones fainter and
+     gone sooner, behind a short knock. bright: how much of the upper two; knock: how hard it is hit */
+  function strike(f, t, dur, gain, bright = 0.3, knock = 0.25) {
+    [[1, 1, 1], [2.76, bright, 0.5], [5.4, bright * 0.4, 0.3]].forEach(([k, g, d]) => note(f * k, t, dur * d, 'sine', gain * g));
+    if (knock) noise(0.006, gain * knock * 4, f * 2, 1.5, t);
   }
 
   /* a context the browser has put to sleep is woken as soon as a sound is asked for */
   const ready = () => { if (on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return on && ctx && ctx.state !== 'closed'; };
   const api = {
-    /* crossing or revealing something. p shifts the pitch, 0..1 */
+    /* a letter typed. p shifts the pitch, 0..1 */
+    type(p = 0.5) {
+      haptic(3);
+      if (!ready()) return;
+      noise(0.009, 0.55, 1250 + p * 500, 2.5);
+      blip(560 + p * 220, 0.007, 0.07, 'triangle', 0.85);
+    },
+    /* a value changes */
     tick(p = 0.5) {
       haptic(4);
       if (!ready()) return;
       noise(0.012, 0.5, 3200 + p * 2400, 6);
       blip(1800 + p * 900, 0.008, 0.08, 'square');
     },
-    /* a heavier, woodier step: a value changes */
-    detent(p = 0.5) {
-      haptic(5);
+    /* one place along a list of words: a narrow, airy band first, then four grains lower down */
+    riffle(p = 0.5) {
+      haptic(4);
       if (!ready()) return;
-      noise(0.018, 0.55, 900 + p * 900, 4);
-      blip(420 + p * 260, 0.018, 0.14, 'triangle', 0.8);
-    },
-    /* a choice made */
-    lock(p = 0.5) {
-      haptic(12);
-      if (!ready()) return;
-      const f = 880 * Math.pow(2, p);
-      blip(f, 0.05, 0.12);
-      blip(f * 1.5, 0.06, 0.09, 'sine', 1, 0.038);
-    },
-    /* a rate changes: three metallic steps, climbing for faster, descending, longer and further apart for slower */
-    shift(up) {
-      haptic(5);
-      if (!ready()) return;
-      const notes = up ? [150, 200, 265] : [265, 200, 150], gap = up ? 0.034 : 0.075, len = up ? 0.028 : 0.045, t0 = soon();
-      notes.forEach((f, i) => {
-        const t = t0 + i * gap, g = ctx.createGain(), band = ctx.createBiquadFilter();
-        band.type = 'bandpass'; band.frequency.value = f * 4.2; band.Q.value = 5;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-        /* partials that are not whole multiples of each other ring like struck metal */
-        [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + len + 0.008); });
-        band.connect(g).connect(out);
-      });
-    },
-    /* a word is kept: a major chord, played upwards, quick and bright */
-    keep() {
-      haptic(10);
-      if (!ready()) return;
-      const t0 = soon();
-      [1046.5, 1318.5, 1568, 2093].forEach((f, i) => note(f, t0 + i * 0.055, i === 3 ? 0.16 : 0.07, 'square', i === 3 ? 0.07 : 0.06));
-    },
-    /* the index turns over to the favourites, or back: the same two notes, a fourth apart, one way or the other */
-    turn(into) {
-      if (!ready()) return;
-      const t0 = soon(), f = into ? [392, 523.3] : [523.3, 392];
-      note(f[0], t0, 0.05, 'square', 0.04);
-      note(f[1], t0 + 0.06, 0.11, 'square', 0.045);
-    },
-    /* a word is let go: a minor step down, slower and softer, and the last note droops */
-    drop() {
-      haptic(6);
-      if (!ready()) return;
-      const t0 = soon();
-      note(622.3, t0, 0.13, 'triangle', 0.16);
-      note(466.2, t0 + 0.13, 0.3, 'triangle', 0.15, 392);
+      const t = soon();
+      noise(0.012, 1.1, 3000 + p * 600, 9, t);
+      for (let i = 0; i < 4; i++) noise(0.004, 0.75 - i * 0.12, 1300 + p * 300, 0.8, t + 0.016 + i * 0.006);
     },
     /* nothing there */
     dull() {
@@ -179,22 +155,67 @@ window.Sound = (() => {
       blip(190, 0.04, 0.22, 'sine', 0.7);
       noise(0.015, 0.25, 600, 1);
     },
+    /* something opens or is chosen. p shifts the pitch, 0..1 */
+    select(p = 0.5) {
+      haptic(10);
+      if (!ready()) return;
+      const t = soon(), f = 660 * Math.pow(2, p);
+      strike(f, t, 0.03, 0.16);
+      strike(f * 1.5, t + 0.036, 0.04, 0.14);
+    },
+    /* it closes: the same step taken downwards, with less of its upper ring */
+    deselect() {
+      haptic(6);
+      if (!ready()) return;
+      const t = soon();
+      strike(880, t, 0.03, 0.11, 0.12, 0.15);
+      strike(587.3, t + 0.04, 0.045, 0.11, 0.08, 0.1);
+    },
+    /* a word is kept: it lands, low and firm, and then it is yours */
+    favourite() {
+      haptic(10);
+      if (!ready()) return;
+      const t = soon();
+      strike(196, t, 0.06, 0.24, 0.2, 0.4);
+      [[523.3, 0.036, 0.03], [784, 0.068, 0.03], [1318.5, 0.1, 0.045], [1568, 0.134, 0.09]].forEach(([f, at, dur]) => strike(f, t + at, dur, 0.13, 0.35));
+    },
+    /* a kept word is let go: one mark, then a hollow tone that sinks as it fades */
+    unfavourite() {
+      haptic(6);
+      if (!ready()) return;
+      const t = soon();
+      strike(587.3, t, 0.06, 0.15, 0.15, 0.2);
+      note(440, t + 0.075, 0.2, 'triangle', 0.1, 330);
+      noise(0.2, 0.9, 880, 14, t + 0.075, 660);
+    },
+    /* the index turns over to the favourites, or back: the same three notes one way or the other */
+    favs(into) {
+      if (!ready()) return;
+      const t = soon(), f = into ? [784, 1046.5, 1568] : [1568, 1046.5, 784];
+      f.forEach((hz, i) => strike(hz, t + i * 0.05, i === 2 ? 0.12 : 0.05, into ? 0.12 : 0.1, 0.5, 0.2));
+    },
+    /* the rate changes: three metallic marks, [pitch, start, length] */
+    speed(up) {
+      haptic(5);
+      if (!ready()) return;
+      const t0 = soon(), marks = up ? [[150, 0, 0.028], [200, 0.034, 0.028], [265, 0.068, 0.028]] : [[265, 0, 0.035], [200, 0.07, 0.05], [150, 0.15, 0.07]];
+      marks.forEach(([f, at, len]) => {
+        const t = t0 + at, g = ctx.createGain(), band = ctx.createBiquadFilter();
+        band.type = 'bandpass'; band.frequency.value = f * 4.2; band.Q.value = 5;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        /* partials that are not whole multiples of each other ring like struck metal */
+        [1, 2.76, 5.4].forEach(k => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * k; o.connect(band); o.start(t); o.stop(t + len + 0.008); });
+        band.connect(g).connect(out);
+      });
+    },
+    /* the heart fills. u is how full, 0..1: the pitch climbs slowly at first and steeply at the end */
+    charge(u) {
+      haptic(3);
+      if (!ready()) return;
+      strike(620 * Math.pow(2, 2 * Math.pow(u, 1.8)), soon(), 0.022, 0.09, 0.25, 0.3);
+    },
     get on() { return on; },
     set on(v) { on = v; if (v) wake(); }
-  };
-  /* One of the sounds as samples, without playing it: what sounds.js draws. It runs the same code as the
-     sound that is heard, so the drawing cannot drift from it. LEAD is the short wait before a sound starts */
-  api.LEAD = 0.012;
-  api.record = (name, arg, seconds, rate) => {
-    const live = { ctx, out, on, noiseBuf };
-    ctx = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
-    out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination);
-    noiseBuf = null; on = recording = true;
-    api[name](arg);
-    const job = ctx.startRendering();
-    ({ ctx, out, on, noiseBuf } = live);
-    recording = false;
-    return job.then(b => b.getChannelData(0));
   };
   /* the shared audio graph, for other synthesisers on the page */
   api.graph = () => (ctx && on ? { ctx, out } : null);
