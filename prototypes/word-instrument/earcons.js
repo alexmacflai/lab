@@ -23,7 +23,7 @@
     const g = e.el.querySelector('canvas').getContext('2d'), mid = H / 2;
     g.setTransform(sharp, 0, 0, sharp, 0, 0); g.clearRect(0, 0, W, H);
     for (let i = 0; i < W / STEP; i++) {
-      const h = Math.round((e.bars ? e.bars[i] : 0) * 44);
+      const h = Math.round((e.bars ? e.bars[i] : 0) * 40 * (e.tall || 0));
       g.fillStyle = i * STEP < done * W ? lit : plain;
       if (h > 0) g.fillRect(i * STEP, mid - h, 1, h * 2 + 1); else g.fillRect(i * STEP, mid, 1, 1);
     }
@@ -41,11 +41,18 @@
     const from = mix.findIndex(v => Math.abs(v) > peak * 0.02);
     mix.forEach((v, i) => { if (Math.abs(v) > peak * 0.02) end = i; });
     const len = Math.round((end - from) * 1.12), per = len / (W / STEP);
-    e.ms = len / 48;
+    e.ms = len / 48; e.peak = peak;
     e.bars = [...Array(W / STEP)].map((_, i) => { let m = 0; for (let k = Math.floor(i * per); k < (i + 1) * per; k++) m = Math.max(m, Math.abs(mix[from + k] || 0)); return m / peak; });
-    wave(e);
   }
-  if (S.offline && (window.OfflineAudioContext || window.webkitOfflineAudioContext)) (async () => { for (const e of Object.values(all)) await measure(e).catch(() => {}); })();
+  /* How tall each is drawn follows how loud it is beside the loudest, which alone fills the frame. The quiet ones
+     are raised, or they would be too small to read */
+  async function measureAll() {
+    const list = Object.values(all);
+    for (const e of list) await measure(e).catch(() => {});
+    const top = Math.max(...list.map(e => e.peak || 0));
+    list.forEach(e => { e.tall = Math.pow((e.peak || 0) / top, 0.35); wave(e); });
+  }
+  if (S.offline && (window.OfflineAudioContext || window.webkitOfflineAudioContext)) measureAll();
   Object.values(all).forEach(e => wave(e));
 
   /* only one is shown playing at a time */
