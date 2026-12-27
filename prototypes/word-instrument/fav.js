@@ -67,7 +67,7 @@ window.Fav = (() => {
   }
 
   /* A press on a heart. Let go at once and it is a click. Keep it down and the heart fills from under the
-     pointer outwards, in eight steps, each with a tick that climbs; when it is full, the press has become a hold. */
+     pointer outwards, in eight steps that come faster and faster, each with a dot of sound that climbs; when it is full, the press has become a hold. */
   const HOLD = 700, WAIT = 160;
   function press(box, e, click, hold) {
     if (e.button) return;
@@ -79,7 +79,7 @@ window.Fav = (() => {
     const up = () => { stop(); if (!done) click(); };
     const step = () => {
       n++; charge(box, at, at ? at.far * n / 8 : 0);
-      if (n < 8) { S.tick(0.2 + n * 0.1); timer = setTimeout(step, (HOLD - WAIT) / 8); }
+      if (n < 8) { S.charge(n / 8); timer = setTimeout(step, (HOLD - WAIT) * (9 - n) / 35); }
       else { done = true; stop(); hold(); }
     };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', stop);
@@ -94,7 +94,7 @@ window.Fav = (() => {
       const on = !set.has(w);
       if (on) set.add(w); else set.delete(w);
       save();
-      if (on) S.keep(); else S.drop();
+      if (on) S.favourite(); else S.unfavourite();
       subs.forEach(f => f(w, on));
       return on;
     },
