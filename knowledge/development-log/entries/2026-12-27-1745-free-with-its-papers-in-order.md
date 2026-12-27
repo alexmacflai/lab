@@ -22,9 +22,11 @@ The larger question, the code, had in effect been answered already. Alex had wri
 - **Only this prototype.** The rest of the lab does not ship eSpeak NG, so it is left as it was.
 - **WordNet's notice travels with the data.** It asks to appear on every copy, so a link was not enough.
 - **A new preview.** The old one dated from 19 December, before the final design.
+- **Dated the day it was published.** The lab dates a piece by the day it was started, 16 December here. Alex moved it to 27 December, which puts it at the top of the index.
 
 ## Alex
 - "Let's do the 3 for word instrument, shall we? Check the licenses stuff first"
+- "Wait, let's change the date of the word instrument, use today as date"
 
 ## Learned
 - A decision can sit in a design. The tickets still called the licence undecided while the page already stated it.

@@ -1,7 +1,7 @@
 ---
 title: Word instrument
 description: An instrument for reading a dictionary one word at a time, in depth, through five lenses: compare it, define it, transform it, dissect it and pronounce it.
-date: 2026-12-16
+date: 2026-12-27
 status: published
 tags: Typography, Pointer, Sound
 ---
