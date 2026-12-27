@@ -1,6 +1,21 @@
 {
   "prototypes": [
     {
+      "slug": "word-instrument",
+      "title": "Word instrument",
+      "description": "An instrument for reading a dictionary one word at a time, in depth, through five lenses: compare it, define it, transform it, dissect it and pronounce it.",
+      "date": "2026-12-27",
+      "status": "published",
+      "listed": true,
+      "tags": [
+        "Typography",
+        "Pointer",
+        "Sound"
+      ],
+      "url": "prototypes/word-instrument/index.html",
+      "preview": "prototypes/word-instrument/preview.jpg"
+    },
+    {
       "slug": "daisy-bell-choir",
       "title": "Daisy Bell choir",
       "description": "An exploration of voice synthesis and mouth articulation: fifteen wireframe mouths sing Daisy Bell in close harmony, each holding one position of the lips.",
@@ -30,21 +45,6 @@
       ],
       "url": "prototypes/word-bench/index.html",
       "preview": "prototypes/word-bench/preview.jpg"
-    },
-    {
-      "slug": "word-instrument",
-      "title": "Word instrument",
-      "description": "An instrument for reading a dictionary one word at a time, in depth, through five lenses: compare it, define it, transform it, dissect it and pronounce it.",
-      "date": "2026-12-16",
-      "status": "published",
-      "listed": true,
-      "tags": [
-        "Typography",
-        "Pointer",
-        "Sound"
-      ],
-      "url": "prototypes/word-instrument/index.html",
-      "preview": "prototypes/word-instrument/preview.jpg"
     },
     {
       "slug": "word-map",
