@@ -48,4 +48,5 @@ One dated entry per task, oldest first, each naming the subproject it belongs to
 | [2026-12-25-1730-why-a-dictionary.md](2026-12-25-1730-why-a-dictionary.md) | Word instrument gets an About page, and with it the reason it exists, a dictionary app that stopped being free. | dictionary |
 | [2026-12-26-1605-drawing-sound-before-making-it.md](2026-12-26-1605-drawing-sound-before-making-it.md) | Word instrument's sounds are planned on paper as points and lines, then remade from eight synth tones into sixteen clean knocks and ticks. | dictionary |
 | [2026-12-26-1608-escape-that-left-the-room.md](2026-12-26-1608-escape-that-left-the-room.md) | Escape in Word instrument took the keyboard away with it, because the page showing the dictionary was listening too. | dictionary |
+| [2026-12-26-1645-liver-is-not-a-form-of-live.md](2026-12-26-1645-liver-is-not-a-form-of-live.md) | Alex finds liver among the forms of live, and 283 words that only look related leave each other's rings. | dictionary |
 <!-- routing:end -->
