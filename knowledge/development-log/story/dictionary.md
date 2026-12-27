@@ -8,7 +8,9 @@ description: The dictionary's story, from one word explored four ways to an inst
 Also called Word instrument.
 
 ## Before the first word
-Alex had a dictionary app on their phone, with favourite words saved in it. It was free, "until one day it was not free anymore". They started a simple, free one of their own, then thought about what dictionaries leave out, morphemes above all, and about how alike the apps are: ["they all work the same"](../entries/2026-12-25-1730-why-a-dictionary.md). The question that followed was whether a language could be explored in a visual, interactive way.
+Alex used the Oxford Dictionary app on their phone, with favourite words saved in it. It was free, "until one day it was not free anymore", and the words were behind a paywall. Only later did they notice [an "almost invisible x"](../entries/2026-12-27-1735-the-app-that-became-a-study.md) that closed it.
+
+So they started a simple, free app of their own, to keep their words, then thought about what dictionaries leave out, morphemes above all, and about how alike the apps are: ["they all work the same"](../entries/2026-12-25-1730-why-a-dictionary.md). They stopped developing the app and made a study instead, still shaped like a dictionary: could a language be explored in a visual, interactive way?
 
 ## 1. A mood, not a palette
 It began at night, on a phone, with a video and an idea. Asked to describe the video's style, Claude listed colours and shapes. "You’re not describing a style," Alex wrote. The words they reached instead, *instrument-grade, austere, nocturnal, clinical*, became the brief. Alex asked for three ideas before showing their own, so as not to steer them. Four instruments for one word, *introspection*, existed within the hour, and [a fifth combined them](../entries/2026-12-16-0110-one-word-four-ways.md).
