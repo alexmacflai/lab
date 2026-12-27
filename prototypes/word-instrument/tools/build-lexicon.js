@@ -614,7 +614,8 @@ if (process.argv.includes('--affixes')) console.log(Object.keys(USED).sort().joi
 const banner = `/* Built by tools/build-lexicon.js. Do not edit by hand: change the sources or the script and build again.
    Meanings, examples, synonyms, antonyms and related forms: WordNet 3.1, copyright Princeton University.
    Entries WordNet lacks, extra antonyms and the pieces of words: Wiktionary, through Kaikki.org, under CC BY-SA 4.0.
-   Words found beside a word: the Datamuse API, from Google Books Ngrams. Sounds: eSpeak NG. Breaks: TeX hyphenation patterns. */\n`;
+   Words found beside a word: the Datamuse API, from Google Books Ngrams. Sounds: eSpeak NG. Breaks: TeX hyphenation patterns.
+   This list and data/ are under CC BY-SA 4.0. The notices that must stay with them are in LICENSE.md. */\n`;
 /* The page does not load every word when it opens. lexicon-index.js is the list of words, which is all the Find
    level needs; each word's details are in data/, in files of PER words that follow the index's order, and each
    comes with its forms, so that one file is enough to open a word. The words that share a piece are in files of

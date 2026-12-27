@@ -5,7 +5,7 @@ description: The dictionary's story, from one word explored four ways to an inst
 
 # The dictionary
 
-Also called Word instrument. Work in progress.
+Also called Word instrument.
 
 ## Before the first word
 Alex had a dictionary app on their phone, with favourite words saved in it. It was free, "until one day it was not free anymore". They started a simple, free one of their own, then thought about what dictionaries leave out, morphemes above all, and about how alike the apps are: ["they all work the same"](../entries/2026-12-25-1730-why-a-dictionary.md). The question that followed was whether a language could be explored in a visual, interactive way.
@@ -25,6 +25,8 @@ Search arrived as [a place to move through, not a filter](../entries/2026-12-21-
 ## 5. The feel of it
 Then came what you notice only when it is wrong: [dials that ran on](../entries/2026-12-22-1804-small-faults-by-hand-and-ear.md), [a heart that fills by cells](../entries/2026-12-22-1722-a-heart-made-of-cells.md), [keys that explain themselves](../entries/2026-12-22-2328-keys-that-explain-themselves.md), [letters that travel](../entries/2026-12-23-1323-the-word-travels.md). One evening brought every screen to [its final design](../entries/2026-12-25-0106-the-final-design-round.md), and the next morning [it fitted in a hand](../entries/2026-12-25-0941-the-instrument-in-a-hand.md).
 
+## 6. Out of the workshop
+What was left was to explain it. [About](../entries/2026-12-25-1730-why-a-dictionary.md) told why it exists. The sounds were [drawn before they were remade](../entries/2026-12-26-1605-drawing-sound-before-making-it.md), then given [a page of their own](../entries/2026-12-27-1740-a-page-for-the-sounds.md). Last came [the licences](../entries/2026-12-27-1745-free-with-its-papers-in-order.md), and the mark that said *in progress* came off.
+
 ## Still open
-- The licences and the launch.
 - Ask Alex: why *introspection*?
