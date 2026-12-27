@@ -25,11 +25,13 @@ The gallery had been the ticket all along. It waited while the sounds themselves
 - **A drawing is a guide, not a measurement.** The marks stay as designed even where the sound has since changed. Only Riffle and Favourite were redrawn, because the sounds they showed no longer exist: the riffle is three falling ticks now, and the favourite four knocks.
 - **One face at a time.** Starting a face stops the one before.
 - **Click, not hover.** Alex was unsure which was best for the faces. The design's own words say click.
-- **No door yet.** Nothing in the dictionary links to the pages. Where they are reached from is Alex's to decide.
+- **The door was already there.** About lists Earcons among the experiments, a title without a link, waiting for the page. Claude built the pages, missed that, and asked Alex where they should open from.
 
 ## Alex
 - "The earcon visual representation is not exact. It's a guidance representation of the sound."
 - "Things are like the two directions are always together, and they're not shown with anything else in the row."
+
+- "What do you mean nothing links to it.", when told the pages had no way in
 
 ## Output
 - 17 earcons in 9 rows, each drawn two ways.
