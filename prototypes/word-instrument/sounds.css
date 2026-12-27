@@ -1,0 +1,55 @@
+/* The two pages of sounds: Earcons (sounds.html) and Articulations (articulations.html). Tokens come from style.css. */
+body.snd{display:block;max-width:none;height:auto;min-height:100%;overflow:visible;font:var(--body-m);color:var(--foreground-secondary)}
+html:has(body.snd){height:auto;min-height:100%;overscroll-behavior:auto}
+.snd button{min-height:0;padding:0;border:0;text-align:left;white-space:normal}
+.hop{position:absolute;top:28px;right:40px;display:flex;align-items:center;gap:10px;min-height:32px;font:var(--label-m);color:var(--foreground-secondary);text-decoration:none}
+.hop:hover{color:var(--foreground-primary)}
+.hop:focus-visible{outline:1px solid var(--interaction-active);outline-offset:4px}
+.hop .ic,.lead .ic,.ear .ic{stroke:var(--interaction-active)}
+.scol{display:block;width:min(640px,calc(100% - 48px));margin:0 auto;padding:92px 0 120px;overflow:visible}
+.scol h1{margin:0;font:400 96px/96px var(--serif);color:var(--foreground-primary)}
+.snd .segs{position:static;margin:24px 0 0;padding:0}
+.snd .segs button[aria-pressed=true]{color:var(--interaction-active)}
+.lead{margin:24px 0 0}
+.lead .ic{display:inline-block;vertical-align:-4px;margin-left:8px}
+
+/* Earcons. Sounds that belong together share a row and nothing else is put on it */
+#ears{margin-top:32px;display:grid;gap:80px}
+.pair{display:grid;grid-template-columns:280px 280px;gap:80px}
+.ear{display:block;width:280px;color:var(--foreground-primary);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ear .plot{position:relative;display:block;height:97px}
+.ear svg.fr{display:block;overflow:visible}
+.ear .ax{stroke:var(--instrument-minor-tick)}
+.ear .ax.maj{stroke:var(--instrument-major-tick)}
+.ear .base{stroke:var(--instrument-border)}
+.ear .mk > *{fill:var(--foreground-primary);transition:fill .08s}
+.ear .mk > .on{fill:var(--interaction-active)}
+.ear canvas{position:absolute;left:30px;top:0;width:250px;height:96px;display:none}
+[data-view=wave] .ear canvas{display:block}
+[data-view=wave] .ear .mk{display:none}
+.ear .nm{display:flex;align-items:center;gap:12px;margin-top:16px;font:var(--display-s);transition:color .08s}
+.ear .nm .ic{margin-top:4px}
+.ear.live .nm{color:var(--interaction-active)}
+.ear .ds{display:block;margin-top:6px;font:var(--body-xs);font-stretch:var(--condensed);color:var(--foreground-secondary)}
+.ear[data-rep]{cursor:ew-resize}
+
+/* Articulations */
+#faces{margin:8px -32px 0;display:grid;grid-template-columns:repeat(3,223px);justify-content:center;gap:12px 0}
+.face{display:grid;justify-items:center}
+.face .mo{display:block;cursor:pointer}
+.face canvas{display:block;width:255px;margin:0 -16px;aspect-ratio:248/238}
+.face .sy{position:relative;display:flex;justify-content:center;gap:4px;min-height:28px;margin-top:-15px}
+.face .sy button,.face .sy span{min-width:28px;padding:0 6px;font:var(--ipa);color:var(--foreground-primary);text-align:center}
+.face .sy button:hover{color:var(--foreground-secondary)}
+.face .sy .on{color:var(--interaction-active)}
+.face .sy .az{font:var(--label-l);line-height:28px}
+
+@media(max-width:700px){
+  .hop{right:24px}
+  .pair{grid-template-columns:280px;gap:56px}
+  #ears{gap:56px}
+  #faces{margin:8px 0 0;grid-template-columns:repeat(2,1fr);gap:12px 0}
+  .face canvas{width:100%;margin:0}
+  .face .mo{width:116%;margin:0 -8%}
+  .scol h1{font:400 56px/64px var(--serif)}
+}

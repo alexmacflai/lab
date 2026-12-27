@@ -15,7 +15,7 @@
                each longer than the last for slower
    charge      the heart fills under a held press: a dot that climbs faster the fuller it is */
 window.Sound = (() => {
-  let ctx = null, out = null, on = true, lastHaptic = 0;
+  let ctx = null, out = null, on = true, lastHaptic = 0, quiet = false;
   const sw = document.createElement('label');
   sw.setAttribute('aria-hidden', 'true');
   sw.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
@@ -60,7 +60,7 @@ window.Sound = (() => {
 
   function haptic(ms) {
     const now = performance.now();
-    if (now - lastHaptic < 35 || !(navigator.userActivation?.hasBeenActive ?? true)) return;
+    if (quiet || now - lastHaptic < 35 || !(navigator.userActivation?.hasBeenActive ?? true)) return;
     lastHaptic = now;
     if (navigator.vibrate) navigator.vibrate(ms);
     /* The hidden switch gives a tap on iPhones, which have no vibrate. Clicking it takes the keyboard's focus,
@@ -125,7 +125,7 @@ window.Sound = (() => {
   }
 
   /* a context the browser has put to sleep is woken as soon as a sound is asked for */
-  const ready = () => { if (on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return on && ctx && ctx.state !== 'closed'; };
+  const ready = () => { if (!quiet && on && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return on && ctx && ctx.state !== 'closed'; };
   const api = {
     /* a letter typed. p shifts the pitch, 0..1 */
     type(p = 0.5) {
@@ -223,6 +223,14 @@ window.Sound = (() => {
     },
     get on() { return on; },
     set on(v) { on = v; if (v) wake(); }
+  };
+  /* What play() sounds like, as samples: it is run against a context that renders to memory, in silence.
+     For pages that draw the sounds. play gets this object and calls the sounds it wants */
+  api.offline = (play, seconds = 0.6) => {
+    const live = [ctx, out, on], OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new OC(1, Math.ceil(seconds * 48000), 48000);
+    ctx = c; out = c.destination; on = true; quiet = true;
+    try { play(api); } finally { [ctx, out, on] = live; quiet = false; }
+    return c.startRendering().then(b => b.getChannelData(0));
   };
   /* the shared audio graph, for other synthesisers on the page */
   api.graph = () => (ctx && on ? { ctx, out } : null);
