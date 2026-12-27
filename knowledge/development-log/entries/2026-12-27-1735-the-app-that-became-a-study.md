@@ -29,6 +29,6 @@ In the order Alex gave:
 - The story went from Alex's own app to the question behind the prototype without saying that the first was dropped for the second.
 
 ## Sources
-- [Thread](https://claude.ai/code/project/chan_015rXb8xiGYhtBro26jqF33g?thread=cmsg_015rXb8xiGYhtBro26jqF33gBvQtL6Z92JnqDsPseCSJyK)
+- [Pull request 129](https://github.com/alexmacflai/lab/pull/129), [thread](https://claude.ai/code/project/chan_015rXb8xiGYhtBro26jqF33g?thread=cmsg_015rXb8xiGYhtBro26jqF33gBvQtL6Z92JnqDsPseCSJyK)
 - Name at the time: Word instrument
 - Provenance: live
