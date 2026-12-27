@@ -2,7 +2,7 @@
 title: Word instrument
 description: An instrument for reading a dictionary one word at a time, in depth, through five lenses: compare it, define it, transform it, dissect it and pronounce it.
 date: 2026-12-16
-status: in progress
+status: published
 tags: Typography, Pointer, Sound
 ---
 
@@ -55,6 +55,10 @@ How to build its interface, from type and colour to controls, states and copy, i
 - Sound starts on the first tap. Every sound is short and dry, like something small being touched. Typing a letter is a dry tap, and deleting one is the same tap lower. A tick is something crossed or shown: the dial's marks passing, the ring's needle, the parts of a word appearing under the pointer. A heavier step is a control moving one value: the next entry in the index, a level passed in the drag. A riffle, three light ticks falling away, is one word giving way to the next in a list. Two knocks rising mean something opened or was chosen, and two duller knocks falling mean going back. A dull thud means there is nowhere to go. Saving a word is four bright knocks climbing. Letting it go is a soft knock and a tone that droops. Holding a heart ticks faster and higher until the index and the favourites change places, with three bright knocks that rise on the way in and fall on the way back. The speed lever plays three metallic steps, up for faster, down and slowing for slower.
 - The voice lives in `vendor/espeak-ng` (GPL-3.0) and `vendor/klatt-syn` (MIT); see the notes in each. `formant.js` holds the targets for each sound.
 - The speed lever flips on a click, or drag it down for half speed and up for full speed.
+
+## Licence
+
+The source code is under GPL-3.0, because the voice runs eSpeak NG. The design, the original content and the word data are under CC BY-SA 4.0. [LICENSE.md](LICENSE.md) has the details and the notices of every source.
 
 ## Experiments
 

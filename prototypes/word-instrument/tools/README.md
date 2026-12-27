@@ -77,9 +77,9 @@ Words added this way stand a little further off than the ones a source lists. 70
 
 ## Credit
 
-- WordNet 3.1, copyright Princeton University. Its licence asks that its notice stays with the data: see `node_modules/wordnet-db/LICENSE`.
+- WordNet 3.1, copyright Princeton University. Its licence asks that its notice stays with the data: see [WordNet.txt](../licences/WordNet.txt).
 - Wiktionary, under CC BY-SA 4.0, extracted by Kaikki.org (Tatu Ylonen, *Wiktextract: Wiktionary as Machine-Readable Structured Data*, LREC 2022). Text taken from Wiktionary stays under that licence.
 - The Datamuse API, whose neighbours come from Google Books Ngrams.
 - eSpeak NG, GPL-3.0, and the TeX hyphenation patterns.
 
-The open questions about these licences are in tickets #62 and #63.
+The word data as a whole is under CC BY-SA 4.0: see [LICENSE.md](../LICENSE.md).

@@ -50,4 +50,5 @@ One dated entry per task, oldest first, each naming the subproject it belongs to
 | [2026-12-26-1608-escape-that-left-the-room.md](2026-12-26-1608-escape-that-left-the-room.md) | Escape in Word instrument took the keyboard away with it, because the page showing the dictionary was listening too. | dictionary |
 | [2026-12-26-1645-liver-is-not-a-form-of-live.md](2026-12-26-1645-liver-is-not-a-form-of-live.md) | Alex finds liver among the forms of live, and 283 words that only look related leave each other's rings. | dictionary |
 | [2026-12-27-1740-a-page-for-the-sounds.md](2026-12-27-1740-a-page-for-the-sounds.md) | Word instrument gets a page for its sounds, in two views: Earcons, drawn as marks and waveforms, and Articulations, fifteen faces that speak. | dictionary |
+| [2026-12-27-1745-free-with-its-papers-in-order.md](2026-12-27-1745-free-with-its-papers-in-order.md) | Word instrument gets its licences, a new preview and a published place on the lab, all three in one round. | dictionary |
 <!-- routing:end -->
