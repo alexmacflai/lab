@@ -9,17 +9,25 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sounds.css">
 </head>
-<body class="snd" data-view="mark">
-<a class="hop" href="articulations.html">Articulations<i data-ic="right"></i></a>
-<main class="scol">
+<body class="snd" data-view="mark" data-page="earcons">
+<main class="scol" id="p-earcons">
+  <a class="hop" href="#articulations">Articulations<i data-ic="right"></i></a>
   <h1>Earcons</h1>
   <div class="segs" role="group" aria-label="How the sounds are drawn"><button type="button" data-view="mark" aria-pressed="true">Mark</button><button type="button" data-view="wave" aria-pressed="false">Waveform</button></div>
   <p class="lead">Click to play. Drag or scroll sideways to repeat sounds marked <i data-ic="sides"></i></p>
   <div id="ears"></div>
 </main>
+<main class="scol" id="p-articulations" hidden>
+  <a class="hop" href="#earcons"><i data-ic="left"></i>Earcons</a>
+  <h1>Articulations</h1>
+  <p class="lead">Click a face to hear its sounds, or pick a symbol to hear just one.<br>The resting face plays the alphabet.</p>
+  <div id="faces"></div>
+</main>
 <script src="icons.js"></script>
 <script src="sound.js"></script>
+<script src="mouth.js"></script>
 <script src="earcon-marks.js"></script>
 <script src="earcons.js"></script>
+<script src="articulations.js"></script>
 </body>
 </html>

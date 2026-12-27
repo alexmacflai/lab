@@ -1,4 +1,4 @@
-/* The two pages of sounds: Earcons (sounds.html) and Articulations (articulations.html). Tokens come from style.css. */
+/* The page of sounds, sounds.html, and its two views: Earcons and Articulations. Tokens come from style.css. */
 body.snd{display:block;max-width:none;height:auto;min-height:100%;overflow:visible;font:var(--body-m);color:var(--foreground-secondary)}
 html:has(body.snd){height:auto;min-height:100%;overscroll-behavior:auto}
 .snd button{min-height:0;padding:0;border:0;text-align:left;white-space:normal}

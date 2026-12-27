@@ -1,13 +1,13 @@
 ---
 kind: report
-description: Word instrument gets two pages for its sounds: Earcons, drawn as marks and waveforms, and Articulations, fifteen faces that speak.
+description: Word instrument gets a page for its sounds, in two views: Earcons, drawn as marks and waveforms, and Articulations, fifteen faces that speak.
 project: dictionary
 ---
 
 # A page for the sounds
 
 ## Summary
-Word instrument is a dictionary where one word is shown through five lenses. It now has two pages that show its sounds on their own. Earcons draws and plays every interface sound. Articulations shows the fifteen positions of the mouth, each with the sounds made in it.
+Word instrument is a dictionary where one word is shown through five lenses. It now has a page that shows its sounds on their own, in two views. Earcons draws and plays every interface sound. Articulations shows the fifteen positions of the mouth, each with the sounds made in it.
 
 ## Why
 The gallery had been the ticket all along. It waited while the sounds themselves were planned on paper and remade. With the library settled, Alex designed both pages in Figma and asked for them to be built.
@@ -19,7 +19,9 @@ The gallery had been the ticket all along. It waited while the sounds themselves
 
 **Repeating.** Five sounds are heard in runs in the dictionary, seldom alone: typing, deleting, the tick, the step and the riffle. Those repeat as the pointer is dragged across them or scrolled sideways.
 
-**Articulations.** Fifteen wireframe faces, the same one Pronounce uses. A click on a face says its sounds one after the other. A click on a symbol says that one. The face at rest says the alphabet and takes the position of each sound as it goes. A consonant is said with a neutral vowel after it, since a "p" alone is hardly a sound.
+**Articulations.** Fifteen wireframe faces, the same one Pronounce uses. A click on a face says its sounds one after the other. A click on a symbol says that one. The face at rest says the alphabet and takes the position of each sound as it goes. A consonant is said with a neutral vowel after it, since a "p" alone is hardly a sound, and the face moves from the consonant to the vowel as it says them.
+
+**One page, not two.** They were first built as two pages with a link between them. In the artifact Alex tests in, going from one to the other was slow, because every file was fetched again. They became two views of one page, and the voice, which is large, is fetched in the background while the first view is already on screen.
 
 ## Decisions
 - **A drawing is a guide, not a measurement.** The marks stay as designed even where the sound has since changed. Only Riffle and Favourite were redrawn, because the sounds they showed no longer exist: the riffle is three falling ticks now, and the favourite four knocks.
@@ -32,6 +34,8 @@ The gallery had been the ticket all along. It waited while the sounds themselves
 - "Things are like the two directions are always together, and they're not shown with anything else in the row."
 
 - "What do you mean nothing links to it.", when told the pages had no way in
+
+- "For the faces, they should animate too, no? Like f and v is not only f and v, but it says \"ffffe\" \"vvve\", right?"
 
 ## Output
 - 17 earcons in 9 rows, each drawn two ways.
